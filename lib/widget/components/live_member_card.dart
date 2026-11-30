@@ -165,23 +165,36 @@ class LiveMemberCard extends StatelessWidget {
             ],
             const SizedBox(height: 10),
             // 시청자 수 / 업타임 / 바로가기
-            Row(
-              children: [
-                // 남는 폭 안에서 줄바꿈 — 오른쪽 "치지직에서 보기"와 겹쳐 넘치지 않게.
-                Expanded(child: LiveStatsRow(status: status)),
-                const SizedBox(width: 8),
-                Text(
-                  '치지직에서 보기',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: context.textFaint,
+            // 한 줄에 다 들어가면 양 끝에 두고, 큰 글꼴·좁은 폭이면 "치지직에서
+            // 보기"를 다음 줄로 내린다. Row+Expanded였을 때는 시청자·경과 시간
+            // 항목 하나가 남은 폭보다 넓으면 오른쪽 문구 위로 겹쳐 그려졌다.
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  LiveStatsRow(status: status),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '치지직에서 보기',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: context.textFaint,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(Icons.arrow_forward_ios_rounded,
+                          size: 11, color: context.textFaint),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 2),
-                Icon(Icons.arrow_forward_ios_rounded,
-                    size: 11, color: context.textFaint),
-              ],
+                ],
+              ),
             ),
           ],
         ),

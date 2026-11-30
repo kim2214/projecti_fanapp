@@ -97,12 +97,17 @@ class FollowerTrendChart extends StatelessWidget {
                     height: 1.1,
                   ),
                 ),
-                const Spacer(),
-                if (delta.isNotEmpty)
-                  Text(
+                const SizedBox(width: 8),
+                // 남는 폭만 쓴다 — 큰 글꼴에서 증감 문구가 카드 밖으로 넘치지 않게.
+                Expanded(
+                  child: Text(
                     delta,
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: context.textFaint),
                   ),
+                ),
               ],
             ),
             if (points.length >= 2) ...[

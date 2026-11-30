@@ -27,6 +27,12 @@ class AppColors {
   static const Color favorite = Color(0xFFFFB300);
   static const Color birthday = Color(0xFFFFA000);
 
+  /// 생일 호박색을 채운 면 위의 글자·아이콘 (대비 6:1 — 흰 글자는 2:1).
+  static const Color onBirthday = Color(0xFF4A2C00);
+
+  /// 밝은 배경 위 생일 글자용 진한 호박색 (대비 5:1 — [birthday]는 2:1).
+  static const Color birthdayTextLight = Color(0xFF9A5B00);
+
   // ── 시맨틱 (라이트 보조) ──
   static const Color lightTextSecondary = Color(0xFF757575); // grey[600]
   // 흐린 글자지만 방송 시간·링크·설명처럼 정보를 담는 곳이 많다. 예전 grey[500]
@@ -63,6 +69,11 @@ class AppColors {
   /// 그룹 브랜드색 면 위의 글자색 (허니즈는 흰색, 아카시아 라일락은 [onAcaxia]).
   static Color onBrand(Color brand) =>
       brand == acaxia ? onAcaxia : Colors.white;
+
+  /// 그룹 브랜드색 면 위의 보조 글자색. 라일락 위에서는 [onAcaxia]를 반투명으로
+  /// 쓰면 배경과 섞여 대비가 3:1 안팎으로 떨어지므로 그대로 쓴다.
+  static Color onBrandSub(Color brand) =>
+      brand == acaxia ? onAcaxia : Colors.white.withAlpha(180);
 }
 
 /// 밝기(brightness)에 따라 전환되는 시맨틱 컬러.
@@ -102,6 +113,10 @@ extension AppColorsX on BuildContext {
         Group.honeyz => AppColors.honeyzDark,
         Group.acaxia => acaxiaInk,
       };
+
+  /// 생일 글자·아이콘색 (연한 면 위). 라이트는 진한 톤, 다크는 호박색 그대로.
+  Color get birthdayInk =>
+      isDark ? AppColors.birthday : AppColors.birthdayTextLight;
 
   /// 구분선/연한 보더 (기존 grey[300])
   Color get divider => isDark ? AppColors.darkDivider : AppColors.lightDivider;

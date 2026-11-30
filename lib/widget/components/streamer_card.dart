@@ -292,14 +292,14 @@ class StreamerCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cake_rounded, size: 12, color: Colors.white),
+          const Icon(Icons.cake_rounded, size: 12, color: AppColors.onBirthday),
           const SizedBox(width: 4),
           Text(
             isToday ? '오늘' : 'D-$days',
             style: const TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w800,
-              color: Colors.white,
+              color: AppColors.onBirthday,
             ),
           ),
         ],

@@ -221,7 +221,7 @@ class HomeBirthdaySection extends StatelessWidget {
       BuildContext context, BirthdayEntry entry, Color themeColorDark) {
     final bg =
         entry.isToday ? AppColors.birthday : themeColorDark.withAlpha(30);
-    final fg = entry.isToday ? Colors.white : themeColorDark;
+    final fg = entry.isToday ? AppColors.onBirthday : themeColorDark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(

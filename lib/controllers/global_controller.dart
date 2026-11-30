@@ -59,6 +59,12 @@ class GlobalController extends GetxController {
   // 홈스크린 위젯(LiveWidgetService)도 같은 기준으로 stale을 판정한다.
   static const Duration serverStatusMaxAge = Duration(minutes: 5);
 
+  /// 집계 문서가 이보다 오래 멈춰 있어야 "알림 발송 중단"으로 안내한다.
+  /// 직접 폴링 폴백 기준([serverStatusMaxAge])은 기기 시계와 비교하므로, 시계가
+  /// 몇 분 빠른 기기는 서버가 정상이어도 늘 오래된 것으로 본다 — 폴백은 해가
+  /// 없지만 경고는 거짓이 되므로 여유를 크게 둔다.
+  static const Duration pushDownMaxAge = Duration(minutes: 30);
+
   /// 멤버별 라이브 상태를 마지막으로 확인한 시각 (서버 집계 반영·직접 조회 성공).
   /// 직접 폴링에서 조회가 계속 실패한 멤버의 직전 값을 언제까지 믿을지 판단한다
   /// ([mergeDirectPoll]).
@@ -596,6 +602,15 @@ class GlobalController extends GetxController {
     });
   }
 
+  /// 위젯 갱신 푸시(방송 시작·종료)를 받았을 때의 전체 갱신. 진행 중인 갱신에
+  /// 그대로 합류하면, 그 갱신이 서버가 문서를 쓰기 전에 읽은 것일 때 변경이 다음
+  /// 타이머(최대 2분)까지 화면에 안 나온다 — 끝나길 기다린 뒤 새로 읽는다.
+  Future<void> refreshAllLiveStatusAfterPush() async {
+    final inFlight = _liveRefreshInFlight;
+    if (inFlight != null) await inFlight.catchError((Object _) {});
+    await refreshAllLiveStatus();
+  }
+
   Future<void> _trackLiveRefresh(
       Group? scope, Future<void> Function() refresh) {
     late final Future<void> tracked;
@@ -633,7 +648,8 @@ class GlobalController extends GetxController {
         // 429 백오프로 잠시 쉬는 중인 것도 중단이 아니다(스케줄·생일 푸시는 정상).
         if (!snapshot.metadata.isFromCache) {
           pushServiceDown.value =
-              !isServerBackingOff(data['rateLimitedUntil'], now);
+              isAggregateStale(data['updatedAt'], now, pushDownMaxAge) &&
+                  !isServerBackingOff(data['rateLimitedUntil'], now);
         }
         return false;
       }
@@ -788,9 +804,28 @@ class GlobalController extends GetxController {
 
   /// 홈스크린 위젯에 현재 라이브 상태(양 그룹 합본)를 반영한다. 라이브 캐시가
   /// 바뀌는 두 경로(서버 집계·직접 폴링) 끝에서 호출. 실패는 서비스가 흡수한다.
+  ///
+  /// 한 그룹만 직접 폴링한 경우(집계가 오래됐을 때의 폴백)에는 다른 그룹 캐시가
+  /// 비었거나 오래됐을 수 있다. 그대로 합쳐 "방금 갱신"으로 쓰면 위젯에서 다른
+  /// 그룹의 방송 중 멤버가 사라지므로, 두 그룹 모두 최근에 확인했을 때만 쓴다.
   void _pushLiveWidget() {
+    final now = DateTime.now();
+    final allGroupsFresh = Group.values
+        .every((g) => hasRecentObservation(membersOf(g), _liveObservedAt, now));
+    if (!allGroupsFresh) return;
     unawaited(LiveWidgetService.push(
         {for (final g in Group.values) ...liveStatusOf(g)}));
+  }
+
+  /// [members] 중 한 명이라도 [serverStatusMaxAge] 안에 확인됐는지 — 그 그룹을
+  /// 최근에 조회했다는 뜻이다. (순수 판정 — 테스트 대상)
+  @visibleForTesting
+  static bool hasRecentObservation(
+      List<Member> members, Map<String, DateTime> observedAt, DateTime now) {
+    return members.any((m) {
+      final at = observedAt[m.key];
+      return at != null && now.difference(at) <= serverStatusMaxAge;
+    });
   }
 
   /// 두 그룹을 통합한 현재 방송 중(LIVE) 멤버 목록.

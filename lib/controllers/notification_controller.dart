@@ -342,7 +342,7 @@ class NotificationController extends GetxController {
     // 화면이 바로 바뀌고, GlobalController가 위젯도 함께 갱신한다.
     if (message.data['type'] == widgetRefreshType) {
       if (Get.isRegistered<GlobalController>()) {
-        Get.find<GlobalController>().refreshAllLiveStatus();
+        Get.find<GlobalController>().refreshAllLiveStatusAfterPush();
       }
       return;
     }

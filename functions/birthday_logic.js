@@ -25,10 +25,17 @@ function birthdayKeysOn(date, profiles) {
   const kst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
   const month = kst.getUTCMonth() + 1;
   const day = kst.getUTCDate();
+  // 2월 29일생은 평년엔 2월 28일에 축하한다 — 앱(StreamerModel._birthdayIn)과
+  // 같은 규칙. 없으면 앱은 "오늘 생일"인데 푸시는 4년에 한 번만 간다.
+  const year = kst.getUTCFullYear();
+  const isLeap = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1;
+  const leapDayToday = !isLeap && month === 2 && day === 28;
   return Object.entries(profiles)
     .filter(([, p]) => {
       const md = parseMonthDay(p && p.birthday);
-      return md !== null && md.month === month && md.day === day;
+      if (md === null) return false;
+      if (md.month === month && md.day === day) return true;
+      return leapDayToday && md.month === 2 && md.day === 29;
     })
     .map(([key]) => key);
 }

@@ -81,6 +81,8 @@
             android:textStyle="bold"
             android:textColor="@color/widget_text"
             android:maxLines="1"
+            android:maxWidth="120dp"
+            android:ellipsize="end"
             android:paddingEnd="8dp" />
         <TextView
             android:id="@+id/title1"
@@ -123,6 +125,8 @@
             android:textStyle="bold"
             android:textColor="@color/widget_text"
             android:maxLines="1"
+            android:maxWidth="120dp"
+            android:ellipsize="end"
             android:paddingEnd="8dp" />
         <TextView
             android:id="@+id/title2"
@@ -165,6 +169,8 @@
             android:textStyle="bold"
             android:textColor="@color/widget_text"
             android:maxLines="1"
+            android:maxWidth="120dp"
+            android:ellipsize="end"
             android:paddingEnd="8dp" />
         <TextView
             android:id="@+id/title3"
@@ -207,6 +213,8 @@
             android:textStyle="bold"
             android:textColor="@color/widget_text"
             android:maxLines="1"
+            android:maxWidth="120dp"
+            android:ellipsize="end"
             android:paddingEnd="8dp" />
         <TextView
             android:id="@+id/title4"

@@ -148,7 +148,7 @@ class _BirthdayChip extends StatelessWidget {
           Icon(
             Icons.cake_rounded,
             size: 16,
-            color: isToday ? Colors.white : AppColors.birthday,
+            color: isToday ? AppColors.onBirthday : context.birthdayInk,
           ),
           const SizedBox(width: 6),
           Text(
@@ -156,7 +156,7 @@ class _BirthdayChip extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: isToday ? Colors.white : AppColors.birthday,
+              color: isToday ? AppColors.onBirthday : context.birthdayInk,
             ),
           ),
         ],

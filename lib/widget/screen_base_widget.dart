@@ -360,7 +360,7 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(_navItems.length, (index) {
@@ -405,40 +405,44 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(
-            horizontal: isSelected ? 20 : 16,
-            vertical: 10,
-          ),
-          decoration: BoxDecoration(
-            color: isSelected ? themeColor.withAlpha(25) : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                item.icon,
-                size: 22,
-                color: isSelected ? themeColorDark : context.textFaint,
-              ),
-              if (isSelected) ...[
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: themeColorDark,
+        // 보이는 알약(42)은 그대로 두고 위아래 3씩 터치 영역만 넓혀 48을 맞춘다.
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: EdgeInsets.symmetric(
+              horizontal: isSelected ? 20 : 16,
+              vertical: 10,
+            ),
+            decoration: BoxDecoration(
+              color: isSelected ? themeColor.withAlpha(25) : Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  item.icon,
+                  size: 22,
+                  color: isSelected ? themeColorDark : context.textFaint,
+                ),
+                if (isSelected) ...[
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: themeColorDark,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

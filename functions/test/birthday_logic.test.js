@@ -54,3 +54,13 @@ test("birthdayKeysOn: UTC와 KST의 날짜가 다른 시각(자정 직후)에도
     []
   );
 });
+
+test("birthdayKeysOn: 2월 29일생은 평년엔 2월 28일, 윤년엔 2월 29일에만", () => {
+  const profiles = { leap: { birthday: "02-29" }, feb28: { birthday: "02-28" } };
+  // 평년 2027: KST 2/28 정오 → 둘 다, 3/1 → 없음
+  assert.deepEqual(birthdayKeysOn(new Date(Date.UTC(2027, 1, 28, 3, 0)), profiles), ["leap", "feb28"]);
+  assert.deepEqual(birthdayKeysOn(new Date(Date.UTC(2027, 2, 1, 3, 0)), profiles), []);
+  // 윤년 2028: 2/28엔 feb28만, 2/29엔 leap만
+  assert.deepEqual(birthdayKeysOn(new Date(Date.UTC(2028, 1, 28, 3, 0)), profiles), ["feb28"]);
+  assert.deepEqual(birthdayKeysOn(new Date(Date.UTC(2028, 1, 29, 3, 0)), profiles), ["leap"]);
+});

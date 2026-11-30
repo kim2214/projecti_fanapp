@@ -303,6 +303,7 @@ class ScheduleCard extends StatelessWidget {
     final onHeader = AppColors.onBrand(themeColor);
 
     return TapSemantics(
+        button: hasSchedule,
         child: GestureDetector(
       onTap: hasSchedule
           ? () {
@@ -383,7 +384,7 @@ class ScheduleCard extends StatelessWidget {
                               registeredAt: registeredAt),
                           style: TextStyle(
                             fontSize: 11,
-                            color: onHeader.withAlpha(180),
+                            color: AppColors.onBrandSub(themeColor),
                             fontWeight: FontWeight.w500,
                           ),
                         ),

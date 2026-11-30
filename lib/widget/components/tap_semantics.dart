@@ -8,12 +8,16 @@ import 'package:flutter/material.dart';
 class TapSemantics extends StatelessWidget {
   final String? label;
   final bool? selected;
+
+  /// 탭해도 동작이 없는 상태면 false — 스크린리더가 동작 없는 "버튼"으로 읽지 않게.
+  final bool button;
   final Widget child;
 
   const TapSemantics({
     super.key,
     this.label,
     this.selected,
+    this.button = true,
     required this.child,
   });
 
@@ -21,7 +25,7 @@ class TapSemantics extends StatelessWidget {
   Widget build(BuildContext context) {
     return MergeSemantics(
       child: Semantics(
-        button: true,
+        button: button,
         label: label,
         selected: selected,
         child: child,

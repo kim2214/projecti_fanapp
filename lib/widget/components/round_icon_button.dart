@@ -4,6 +4,7 @@ import 'package:projecti_fan_app/theme/app_colors.dart';
 import 'package:projecti_fan_app/widget/components/tap_semantics.dart';
 
 /// 상세 화면 상단의 44×44 둥근 표면 버튼 (뒤로가기·최애 등).
+/// 보이는 크기는 44지만 터치 영역은 둘레 2씩 넓혀 48×48로 잡는다.
 /// 아이콘만 있으므로 스크린리더용 [label]을 반드시 준다.
 class RoundIconButton extends StatelessWidget {
   final IconData icon;
@@ -36,15 +37,19 @@ class RoundIconButton extends StatelessWidget {
       label: label,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: context.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: AppColors.softShadow,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: context.surface,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: AppColors.softShadow,
+            ),
+            child: Icon(icon, color: color, size: iconSize),
           ),
-          child: Icon(icon, color: color, size: iconSize),
         ),
       ),
     );

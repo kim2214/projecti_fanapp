@@ -309,7 +309,7 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 2,
-                              color: foreground.withAlpha(180),
+                              color: AppColors.onBrandSub(color),
                             ),
                           ),
                           const SizedBox(height: 4),

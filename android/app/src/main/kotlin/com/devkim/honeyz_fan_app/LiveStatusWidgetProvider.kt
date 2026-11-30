@@ -143,7 +143,13 @@ class LiveStatusWidgetProvider : HomeWidgetProvider() {
     // 보인다 — 갱신된 절대 시각("10:41 기준")이 유일하게 정직한 표기다.
     private fun updatedLabel(context: Context, updatedAt: Long): String {
         if (updatedAt <= 0L) return context.getString(R.string.widget_updated_pending)
-        val time = SimpleDateFormat("HH:mm", Locale.KOREA).format(Date(updatedAt))
+        // 오프라인 등으로 갱신이 멈추면 지난 스냅샷이 그대로 남는다 — 날짜가 바뀌었으면
+        // 날짜까지 보여 어제의 "방송 중"이 지금 것으로 읽히지 않게 한다.
+        val then = Date(updatedAt)
+        val dayFormat = SimpleDateFormat("yyyyMMdd", Locale.KOREA)
+        val sameDay = dayFormat.format(then) == dayFormat.format(Date())
+        val time = SimpleDateFormat(if (sameDay) "HH:mm" else "M/d HH:mm", Locale.KOREA)
+            .format(then)
         return context.getString(R.string.widget_updated_at, time)
     }
 

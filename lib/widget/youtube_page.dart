@@ -28,6 +28,7 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
 
   Worker? _groupChangeWorker;
   Worker? _memberChangeWorker;
+  Worker? _loadingWorker;
 
   /// 선택된 멤버 칩. 프로필의 "더보기"로 뒤쪽 멤버가 선택되면 칩 줄 밖에 있어
   /// 누가 선택됐는지 안 보였다 — 선택이 바뀌면 이 칩이 보이게 스크롤한다.
@@ -66,7 +67,12 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
       if (_scrollController.hasClients) {
         _scrollController.jumpTo(0);
       }
+      _revealSelectedChip();
     });
+    // 로딩 화면과 본문은 서로 다른 트리라, 로딩이 끝나면 칩 줄이 새로 만들어져
+    // 맨 앞으로 돌아간다 — 선택 칩이 화면 밖에 남지 않게 다시 맞춘다.
+    _loadingWorker =
+        ever(youtubeController.isLoading, (_) => _revealSelectedChip());
     _memberChangeWorker =
         ever(youtubeController.selectedMemberKey, (_) => _revealSelectedChip());
     _revealSelectedChip();
@@ -76,6 +82,7 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
   void dispose() {
     _groupChangeWorker?.dispose();
     _memberChangeWorker?.dispose();
+    _loadingWorker?.dispose();
     _chipScrollController.dispose();
     _scrollController.dispose();
     super.dispose();

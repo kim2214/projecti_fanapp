@@ -263,11 +263,12 @@ class _SplashScreenState extends State<SplashScreen>
       ),
       child: Text(
         name,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: 1,
-          color: Colors.white,
+          // 라일락(ACAXIA) 위 흰 글자는 대비 1.5:1이라 거의 안 읽힌다.
+          color: AppColors.onBrand(color),
         ),
       ),
     );

@@ -439,6 +439,30 @@ void main() {
     });
   });
 
+  group('hasRecentObservation (위젯에 쓰기 전 그룹별 최근 확인 여부)', () {
+    final now = DateTime.utc(2026, 11, 30, 3);
+    final members = GlobalController.acaxiaMembers;
+
+    test('한 명이라도 최근에 확인했으면 true', () {
+      // 한 멤버만 계속 실패해도 그룹 자체는 방금 조회한 것이다.
+      expect(
+          GlobalController.hasRecentObservation(
+              members, {members.first.key: now}, now),
+          isTrue);
+    });
+
+    test('확인 기록이 없거나 전부 오래됐으면 false', () {
+      // 한 그룹만 직접 폴링했을 때의 다른 그룹 — 위젯에 합쳐 쓰면 안 된다.
+      expect(GlobalController.hasRecentObservation(members, {}, now), isFalse);
+      final old = now.subtract(
+          GlobalController.serverStatusMaxAge + const Duration(seconds: 1));
+      expect(
+          GlobalController.hasRecentObservation(
+              members, {for (final m in members) m.key: old}, now),
+          isFalse);
+    });
+  });
+
   group('isServerBackingOff (429 백오프는 서버 중단이 아님)', () {
     final now = DateTime.utc(2026, 11, 19, 3);
     int msFromNow(Duration d) => now.add(d).millisecondsSinceEpoch;
