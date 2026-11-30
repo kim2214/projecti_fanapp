@@ -261,10 +261,16 @@ class YouTubeController extends GetxController {
     bool forceRefresh = false,
     int limit = 5,
   }) async {
+    // 보여줄 영상이 아직 없으면 캐시 복원을 기다리는 동안에도 스켈레톤을 띄운다.
+    // 그러지 않으면 앱을 켠 직후 "불러올 수 없습니다"가 잠깐 보였다가 영상으로 바뀐다.
+    if (groupLatestVideos.isEmpty) isGroupVideosLoading.value = true;
     await _restoreFuture; // 영속 캐시 복원 완료 보장 (null이면 즉시 통과)
 
     final group = _globalController.selectedGroup.value;
-    if (group == null) return;
+    if (group == null) {
+      isGroupVideosLoading.value = false;
+      return;
+    }
 
     // 캐시(영속화 포함)가 있으면 즉시 표시 — 콜드스타트에서도 스피너 없이 바로 보인다.
     // 영속 캐시의 키는 그룹 id 문자열이다 (기존 저장 데이터와 호환).
