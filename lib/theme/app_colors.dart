@@ -9,6 +9,12 @@ class AppColors {
   // ── 그룹 브랜드 ──
   static const Color honeyz = Color(0xFFFF5E88);
   static const Color honeyzDark = Color(0xFFE84A75);
+  /// 허니즈 브랜드색(분홍) 면 위의 글자 (분홍 대비 6:1, 진한 분홍 대비 4.7:1 —
+  /// 흰 글자는 2.9:1). 아카시아의 [onAcaxia]와 같은 밝기의 아주 진한 톤.
+  static const Color onHoneyz = Color(0xFF3D0019);
+
+  /// 밝은 배경 위 허니즈 글자·아이콘 (흰 배경 대비 4.6:1 — honeyzDark는 3.7:1).
+  static const Color honeyzTextLight = Color(0xFFD6336C);
   static const Color acaxia = Color(0xFFCCD1F9);
   static const Color acaxiaDark = Color(0xFFB8BEF0);
 
@@ -18,8 +24,10 @@ class AppColors {
   /// 밝은 배경 위 아카시아 글자·아이콘 (흰 배경 대비 5.5:1 — acaxiaText는 3:1).
   static const Color acaxiaTextLight = Color(0xFF5A60B8);
 
-  /// 아카시아 브랜드색(라일락) 면 위의 글자 (대비 6:1 — 흰 글자는 1.5:1).
-  static const Color onAcaxia = Color(0xFF3D4380);
+  /// 아카시아 브랜드색(라일락) 면 위의 글자 (대비 11:1 — 흰 글자는 1.5:1).
+  /// 허니즈의 [onHoneyz]와 같은 밝기로 맞췄다 — 예전 #3D4380은 두 그룹을 나란히
+  /// 놓으면 아카시아 쪽 글자만 옅어 보였다.
+  static const Color onAcaxia = Color(0xFF15184A);
 
   // ── 시맨틱 (라이트) ──
   static const Color textPrimary = Color(0xFF1A3A4A);
@@ -66,14 +74,15 @@ class AppColors {
         Group.acaxia => acaxiaDark,
       };
 
-  /// 그룹 브랜드색 면 위의 글자색 (허니즈는 흰색, 아카시아 라일락은 [onAcaxia]).
+  /// 그룹 브랜드색 면 위의 글자색 (허니즈는 [onHoneyz], 아카시아는 [onAcaxia]).
+  /// 흰 글자는 분홍 위 2.9:1, 라일락 위 1.5:1이라 쓰지 않는다.
   static Color onBrand(Color brand) =>
-      brand == acaxia ? onAcaxia : Colors.white;
+      brand == acaxia ? onAcaxia : onHoneyz;
 
-  /// 그룹 브랜드색 면 위의 보조 글자색. 라일락 위에서는 [onAcaxia]를 반투명으로
-  /// 쓰면 배경과 섞여 대비가 3:1 안팎으로 떨어지므로 그대로 쓴다.
+  /// 그룹 브랜드색 면 위의 보조 글자색. 반투명으로 쓰면 배경과 섞여 대비가
+  /// 3:1 안팎으로 떨어지므로 [onBrand]와 같은 색을 그대로 쓴다(크기·굵기로 구분).
   static Color onBrandSub(Color brand) =>
-      brand == acaxia ? onAcaxia : Colors.white.withAlpha(180);
+      brand == acaxia ? onAcaxia : onHoneyz;
 }
 
 /// 밝기(brightness)에 따라 전환되는 시맨틱 컬러.
@@ -108,9 +117,11 @@ extension AppColorsX on BuildContext {
   Color get acaxiaInk =>
       isDark ? AppColors.acaxiaText : AppColors.acaxiaTextLight;
 
-  /// 그룹색 글자·아이콘 톤 (흰 배경 위). 아카시아는 [acaxiaInk].
+  /// 그룹색 글자·아이콘 톤 (흰 배경 위). 허니즈는 라이트에서 진한 분홍
+  /// ([AppColors.honeyzTextLight]), 아카시아는 [acaxiaInk].
   Color groupInk(Group group) => switch (group) {
-        Group.honeyz => AppColors.honeyzDark,
+        Group.honeyz =>
+          isDark ? AppColors.honeyzDark : AppColors.honeyzTextLight,
         Group.acaxia => acaxiaInk,
       };
 
