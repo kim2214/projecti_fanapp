@@ -26,6 +26,9 @@ Project I(프로젝트아이) 비공식 팬앱 — Flutter + GetX + Firebase.
 
 - 커밋 메시지는 **`YY.MM.DD - 내용`** 형식으로 작성한다 (예: `26.07.16 - 라이브 폴링 타임아웃 조정`).
 - 날짜는 커밋 시점의 실제 날짜를 쓴다.
+- 제목은 **한 줄**로 쓴다 (날짜만 쓰고 줄을 바꾸지 않는다). 본문이 필요하면 빈 줄 뒤에 이유와 변경 요약을 쓴다.
+- 커밋 메시지는 **한글**로 쓴다.
+- author/committer는 개인 계정(`kim2214 <anzel21@naver.com>`)의 git 설정을 그대로 쓴다. `--author`나 환경변수로 바꾸지 않는다. 다른 이메일(회사 계정 등)로 잡혀 있으면 커밋 전에 알린다.
 - **Claude co-author/기여자 트레일러를 넣지 않는다** (`Co-Authored-By: Claude ...`, `Generated with Claude Code` 등 모두 제거).
 
 ## 핵심 규칙 (skill에 상세)
