@@ -159,10 +159,18 @@ class HomeLiveSection extends StatelessWidget {
 
   /// 라이브 카드 폭. 글꼴을 키우면 이름이 별·LIVE 배지에 밀려 잘리므로 글꼴 배율에
   /// 맞춰 넓히되, 좁은 화면에서 카드가 화면보다 넓어지지 않게 막는다.
-  static double _liveCardWidth(BuildContext context) =>
-      homeRowHeight(context, 270)
-          .clamp(270.0, MediaQuery.sizeOf(context).width - 56)
-          .toDouble();
+  static double _liveCardWidth(BuildContext context) => liveCardWidthFor(
+      homeRowHeight(context, 270), MediaQuery.sizeOf(context).width);
+
+  /// [scaledWidth]를 기본 폭 270 ~ (화면 폭 - 56) 사이로 맞춘다. 화면 폭이 326보다
+  /// 좁으면 상한이 기본 폭보다 작아지는데, 그대로 clamp에 넘기면 ArgumentError가
+  /// 나므로 그때는 기본 폭을 쓴다. (순수 계산 — 테스트 대상)
+  @visibleForTesting
+  static double liveCardWidthFor(double scaledWidth, double screenWidth) {
+    const base = 270.0;
+    final max = screenWidth - 56;
+    return max <= base ? base : scaledWidth.clamp(base, max).toDouble();
+  }
 
   Widget _buildLiveCard(
     BuildContext context, {

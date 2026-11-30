@@ -345,13 +345,18 @@ class GlobalController extends GetxController {
   /// 조회 실패(오프라인·unavailable 등) 시 null. 호출부는 캐시를 그대로 두고
   /// 다음 호출에서 재시도한다 — 예외를 그대로 던지면 fire-and-forget 호출부
   /// (initState·RefreshIndicator·onTap)에서 아무도 잡지 못해 fatal로 집계된다.
-  Future<Map<String, Map<String, dynamic>>?> _fetchDocsByKey(
-      String collection) async {
+  Future<({Map<String, Map<String, dynamic>> docs, bool fromCache})?>
+      _fetchDocsByKey(String collection) async {
     try {
       // 타임아웃이 없으면 불안정 네트워크에서 호출부(그룹 선택 버튼 등)가
       // 무한정 "로딩 중"에 갇힌다 — 집계/치지직 조회와 동일한 8초 상한.
       final snapshot = await _queryOnline(_fireStore.collection(collection));
-      return {for (final doc in snapshot.docs) doc.id: doc.data()};
+      return (
+        docs: {for (final doc in snapshot.docs) doc.id: doc.data()},
+        // 오프라인이라 로컬 캐시로 답한 경우 — 화면에는 쓰되 호출부가 "방금
+        // 서버에서 읽음"으로 기록하지 않게 알린다.
+        fromCache: snapshot.metadata.isFromCache,
+      );
     } on OfflineEmptyResultException {
       developer.log(
         'Firestore 컬렉션이 비어 있고 캐시 응답 → 오프라인으로 판단: $collection',
@@ -434,9 +439,10 @@ class GlobalController extends GetxController {
         isScheduleStale(_scheduleLoadedAt[group], DateTime.now())) {
       // 보여줄 캐시가 있으면 새로고침 중에도 화면은 그대로 둔다.
       if (cache.isEmpty) scheduleStatus[group] = LoadStatus.loading;
-      final docsByKey = await _fetchDocsByKey(collection);
+      final fetched = await _fetchDocsByKey(collection);
       // 조회 실패 시 기존 캐시를 빈 값으로 덮어쓰지 않는다.
-      if (docsByKey != null) {
+      if (fetched != null) {
+        final docsByKey = fetched.docs;
         // member.key로 조회하는 맵으로 보관한다. 문서가 없는 멤버는 맵에 없을 뿐이며,
         // UI는 카탈로그를 순서·구성의 단일 소스로 삼아 "스케줄 등록 전"으로 표시한다.
         cache.value = {
@@ -444,7 +450,9 @@ class GlobalController extends GetxController {
             if (docsByKey[member.key] != null)
               member.key: ScheduleModel.fromJson(docsByKey[member.key]!),
         };
-        _scheduleLoadedAt[group] = DateTime.now();
+        // 오프라인 캐시 응답이면 시각을 찍지 않는다 — 찍으면 네트워크가 돌아와도
+        // scheduleMaxAge 동안 다시 읽지 않아 지난 스케줄이 남는다.
+        if (!fetched.fromCache) _scheduleLoadedAt[group] = DateTime.now();
         scheduleStatus[group] = LoadStatus.loaded;
       } else if (cache.isEmpty) {
         scheduleStatus[group] = LoadStatus.failed;
@@ -463,9 +471,10 @@ class GlobalController extends GetxController {
     if (forceRefresh ||
         cache.isEmpty ||
         isStreamerStale(_streamersLoadedAt[group], DateTime.now())) {
-      final docsByKey = await _fetchDocsByKey(group.streamerCollection);
+      final fetched = await _fetchDocsByKey(group.streamerCollection);
       // 조회 실패 시 기존 캐시를 빈 값으로 덮어쓰지 않는다.
-      if (docsByKey != null) {
+      if (fetched != null) {
+        final docsByKey = fetched.docs;
         // member.key로 조회하는 맵으로 보관한다. 문서가 없는 멤버는 맵에 없을 뿐이며,
         // UI는 이름/프로필을 카탈로그에서 가져오므로(group_page) 누락돼도 안전하다.
         cache.value = {
@@ -473,7 +482,8 @@ class GlobalController extends GetxController {
             if (docsByKey[member.key] != null)
               member.key: StreamerModel.fromJson(docsByKey[member.key]!),
         };
-        _streamersLoadedAt[group] = DateTime.now();
+        // 오프라인 캐시 응답이면 시각을 찍지 않는다 (스케줄과 같은 이유).
+        if (!fetched.fromCache) _streamersLoadedAt[group] = DateTime.now();
       } else if (cache.isEmpty) {
         _notifyLoadFailed();
       }

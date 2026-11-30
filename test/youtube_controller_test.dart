@@ -210,6 +210,56 @@ void main() {
       await acaxiaLoad;
       expect(c.isGroupVideosLoading.value, isFalse);
     });
+
+    test('새로고침에서 일부 채널만 성공하면 이전 캐시의 영상을 이어 쓴다', () async {
+      final firstLoad = c.loadGroupLatestVideos();
+      await pumpEventQueue();
+      for (var i = 0; i < honeyzChannels.length; i++) {
+        service.pending[honeyzChannels[i]]!.complete([
+          YouTubeVideoModel(
+              videoId: 'old_$i', publishedAt: DateTime.utc(2026, 1, 1 + i)),
+        ]);
+      }
+      await firstLoad;
+      final before = [for (final v in c.groupLatestVideos) v.videoId];
+      expect(before, hasLength(honeyzChannels.length));
+
+      final refresh = c.loadGroupLatestVideos(forceRefresh: true);
+      await pumpEventQueue();
+      // 첫 채널만 새 영상으로 성공 — 끝나기 전에는 보여주던 목록을 그대로 둔다.
+      service.pending[honeyzChannels.first]!.complete([
+        YouTubeVideoModel(videoId: 'new_0', publishedAt: DateTime.utc(2026, 2)),
+      ]);
+      await pumpEventQueue();
+      expect([for (final v in c.groupLatestVideos) v.videoId], before);
+
+      for (final id in honeyzChannels.skip(1)) {
+        service.pending[id]!.completeError(Exception('404'));
+      }
+      await refresh;
+
+      final after = [for (final v in c.groupLatestVideos) v.videoId];
+      expect(after.first, 'new_0');
+      // 실패한 채널의 영상이 사라지지 않는다.
+      expect(after, containsAll(['old_4', 'old_3', 'old_2']));
+      expect(after, hasLength(5));
+    });
+
+    test('새로고침에서 전부 실패하면 보여주던 캐시를 유지한다', () async {
+      final firstLoad = c.loadGroupLatestVideos();
+      await pumpEventQueue();
+      completeAll(honeyzChannels, 'h');
+      await firstLoad;
+      final before = [for (final v in c.groupLatestVideos) v.videoId];
+
+      final refresh = c.loadGroupLatestVideos(forceRefresh: true);
+      await pumpEventQueue();
+      for (final id in honeyzChannels) {
+        service.pending[id]!.completeError(Exception('500'));
+      }
+      await refresh;
+      expect([for (final v in c.groupLatestVideos) v.videoId], before);
+    });
   });
 
   group('영속 캐시 복원', () {

@@ -62,14 +62,15 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
   Future<void> _switchGroup(Group group) async {
     await _globalController.selectGroup(group);
 
-    // 스케줄 데이터만 로드한다. 멤버·라이브 상태는 홈 대시보드의
-    // ever(selectedGroup)가, 그룹 영상은 YouTubeController가 각각 재로드한다.
-    await _globalController.loadScheduleFireStore();
-
-    // 홈 페이지로 이동
+    // 홈 페이지로 이동 — 스케줄 조회(느린 네트워크에서 최대 8초)를 기다리지 않는다.
+    // 조회 뒤에 두면 그룹만 먼저 바뀌고 몇 초 뒤 갑자기 홈으로 넘어간다.
     if (_currentIndex != 0) {
       _onNavTap(0);
     }
+
+    // 스케줄 데이터만 로드한다. 멤버·라이브 상태는 홈 대시보드의
+    // ever(selectedGroup)가, 그룹 영상은 YouTubeController가 각각 재로드한다.
+    await _globalController.loadScheduleFireStore();
   }
 
   /// 스케줄·생일 알림 탭 대기열 구독. 앱이 살아 있을 때 들어오는 탭을 받는다.

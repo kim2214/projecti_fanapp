@@ -285,6 +285,7 @@ class YouTubeController extends GetxController {
       // 그룹 변경에 대비해 대상 멤버를 고정한다.
       final members = currentMembers;
       final collected = <YouTubeVideoModel>[];
+      var anyFailed = false;
 
       // 점진적 표시: 각 채널 RSS를 병렬 조회하되, 모두 기다리지 않고
       // 도착하는 대로 병합·정렬해 화면을 갱신한다. 가장 느린 채널이 전체
@@ -303,17 +304,28 @@ class YouTubeController extends GetxController {
             // 조회 도중 그룹이 바뀌었으면 결과를 반영하지 않는다.
             if (_globalController.selectedGroup.value != group) return;
             collected.addAll(vids);
-            if (collected.isNotEmpty) {
+            // 보여주던 캐시가 있으면 전부 끝난 뒤 한 번에 바꾼다 — 첫 채널 응답만으로
+            // 덮어쓰면 목록이 잠깐 한 멤버 영상으로 바뀐다.
+            if (cached == null && collected.isNotEmpty) {
               groupLatestVideos.value = _sortedLatest(collected, limit);
               isGroupVideosLoading.value = false; // 첫 결과 도착 → 스켈레톤 해제
             }
           } catch (_) {
             // 개별 채널 실패는 무시 (다른 채널 결과로 채운다)
+            anyFailed = true;
           }
         }),
       );
 
       if (_globalController.selectedGroup.value != group) return;
+
+      // 일부 채널만 실패했으면 이전 캐시의 영상을 이어 쓴다. 성공한 채널 것만 새
+      // 캐시로 저장하면 온전했던 목록이 한두 멤버 영상으로 바뀐 채 10분간 남는다.
+      // (전부 실패는 아래에서 캐시를 그대로 두고 다음 조회에 다시 시도한다.)
+      if (anyFailed && cached != null && collected.isNotEmpty) {
+        final ids = {for (final v in collected) v.videoId};
+        collected.addAll(cached.videos.where((v) => !ids.contains(v.videoId)));
+      }
 
       final latest = _sortedLatest(collected, limit);
       if (latest.isNotEmpty) {

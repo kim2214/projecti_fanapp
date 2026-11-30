@@ -109,15 +109,19 @@ class NotificationController extends GetxController {
     if (_initialized) return;
 
     await _step(_initLocalNotifications, '로컬 알림 채널 생성');
-    await _step(_requestPermission, 'FCM 권한 요청');
-    await _step(_loadAndApplySubscriptions, '스케줄 토픽 구독');
 
+    // 수신·탭 처리는 권한 다이얼로그나 네트워크를 기다리는 단계보다 먼저 등록한다.
+    // 뒤에 두면 느린 네트워크에서 알림을 눌러 앱을 켰을 때 토픽 구독이 끝날
+    // 때까지(오프라인이면 연결될 때까지) 해당 화면으로 이동하지 않는다.
     // 포그라운드 수신 시 로컬 알림으로 직접 표시
     FirebaseMessaging.onMessage.listen(showForegroundMessage);
 
     // 알림 탭(백그라운드/종료 상태)으로 앱이 열렸을 때의 처리
     _setupInteraction();
     await _step(_handleLocalNotificationLaunch, '로컬 알림 탭 콜드스타트 진입 조회');
+
+    await _step(_requestPermission, 'FCM 권한 요청');
+    await _step(_loadAndApplySubscriptions, '스케줄 토픽 구독');
 
     // 모든 단계를 시도한 뒤에만 완료로 표시한다.
     _initialized = true;
@@ -196,12 +200,15 @@ class NotificationController extends GetxController {
   /// 저장된 설정을 읽어 스케줄 토픽 구독 상태를 동기화한다.
   Future<void> _loadAndApplySubscriptions() async {
     final prefs = await SharedPreferences.getInstance();
+    // 저장값을 먼저 전부 화면 상태에 반영한다 — 구독은 네트워크를 기다리므로,
+    // 번갈아 하면 앞 그룹 구독이 끝나기 전까지 뒤 그룹 스위치가 기본값(켜짐)으로 보인다.
     for (final group in Group.values) {
       // 저장 키·토픽은 그룹 id 문자열 (기존 설정과 호환).
-      final enabled =
+      scheduleEnabled[group] =
           prefs.getBool('$_prefsPrefix${group.id}') ?? true; // 기본 ON
-      scheduleEnabled[group] = enabled;
-      await _applySubscription(group, enabled);
+    }
+    for (final group in Group.values) {
+      await _applySubscription(group, scheduleEnabled[group] ?? true);
     }
     // 홈 위젯 즉시 갱신용 무음 data 푸시 토픽 — 알림을 띄우지 않으므로 사용자
     // 설정과 무관하게 항상 구독한다 (위젯 미설치 기기는 수신 후 바로 무시).
