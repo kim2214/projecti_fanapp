@@ -61,8 +61,9 @@ dependencies:
 
 # 26.11.19 jni 1.2.0은 path_provider_android 2.3.1(생성된 JNI 바인딩)과 맞지 않아
 # 임시 폴더 조회가 ClassNotFoundException("Landroid/content/Context;")으로 실패한다
-# — 스케줄 이미지 저장·공유와 이미지 디스크 캐시가 깨진다(실기기 확인). pubspec.lock이
-# 커밋되지 않으므로 여기서 고정한다. path_provider_android가 jni 1.2에 맞춰 올라오면 제거.
+# — 스케줄 이미지 저장·공유와 이미지 디스크 캐시가 깨진다(실기기 확인). pubspec.lock을
+# 커밋해도(26.11.30부터) `flutter pub upgrade`가 다시 올릴 수 있으므로 여기서 고정한다.
+# path_provider_android가 jni 1.2에 맞춰 올라오면 제거.
 dependency_overrides:
   jni: 1.1.1
   jni_flutter: 1.0.4+1

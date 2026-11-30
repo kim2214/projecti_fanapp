@@ -59,6 +59,3 @@ app.*.map.json
 /functions/node_modules/
 firebase-debug.log
 .firebase/
-
-# Dependency lockfile (추적 제외 - flutter pub get 시 자동 갱신 노이즈 방지)
-/pubspec.lock
