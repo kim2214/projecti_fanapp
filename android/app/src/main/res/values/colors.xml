@@ -8,4 +8,6 @@
     <color name="widget_live">#FFFF3B30</color>
     <!-- 런처 적응형 아이콘 배경 — 다크 모드에서도 흰색 유지 (values-night에 두지 않는다) -->
     <color name="launcher_icon_background">#FFFFFFFF</color>
+    <!-- 알림 강조색 — Project I 로고의 하늘색. AppColors.projectI(dart)와 맞춘다. -->
+    <color name="notification_accent">#FF31BDEF</color>
 </resources>

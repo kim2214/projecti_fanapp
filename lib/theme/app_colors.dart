@@ -30,6 +30,8 @@ class AppColors {
   static const Color onAcaxia = Color(0xFF15184A);
 
   // ── 시맨틱 (라이트) ──
+  // Project I 로고의 하늘색 — 알림 강조색(colors.xml notification_accent와 맞춘다)
+  static const Color projectI = Color(0xFF31BDEF);
   static const Color textPrimary = Color(0xFF1A3A4A);
   static const Color live = Color(0xFFFF3B30);
   static const Color favorite = Color(0xFFFFB300);

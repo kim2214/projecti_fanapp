@@ -10,6 +10,7 @@ import 'package:projecti_fan_app/controllers/global_controller.dart';
 import 'package:projecti_fan_app/model/group.dart';
 import 'package:projecti_fan_app/model/live_notification_mode.dart';
 import 'package:projecti_fan_app/model/notification_target.dart';
+import 'package:projecti_fan_app/theme/app_colors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:projecti_fan_app/utils/external_link.dart';
 
@@ -382,6 +383,7 @@ class NotificationController extends GetxController {
           importance: Importance.high,
           priority: Priority.high,
           icon: _smallIcon,
+          color: AppColors.projectI,
         ),
       ),
       payload: payload,
