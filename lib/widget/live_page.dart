@@ -197,37 +197,51 @@ class _LivePageWidgetState extends State<LivePageWidget> {
   Widget _buildSummary(int count) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
-      child: Row(
-        children: [
-          Icon(
-            count > 0 ? Icons.fiber_manual_record : Icons.nightlight_round,
-            size: 16,
-            color: count > 0 ? AppColors.live : context.textFaint,
-          ),
-          const SizedBox(width: 8),
-          // 큰 글꼴에서 오른쪽 안내 문구와 겹쳐 넘치지 않게 남는 폭만 쓴다.
-          Expanded(
-            child: Text(
-              count > 0 ? '지금 $count명 방송 중' : '방송 중인 멤버 없음',
+      // 한 줄에 다 들어가면 양 끝에 두고, 큰 글꼴이면 안내 문구를 다음 줄로 내린다.
+      // Row+Expanded였을 때는 글꼴 2.0배에서 "지금 1명 방…"으로 잘렸다.
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  count > 0
+                      ? Icons.fiber_manual_record
+                      : Icons.nightlight_round,
+                  size: 16,
+                  color: count > 0 ? AppColors.live : context.textFaint,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    count > 0 ? '지금 $count명 방송 중' : '방송 중인 멤버 없음',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: context.textMain,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              '당겨서 새로고침',
               style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: context.textMain,
+                fontSize: 11,
+                color: context.textFaint,
+                fontWeight: FontWeight.w500,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            '당겨서 새로고침',
-            style: TextStyle(
-              fontSize: 11,
-              color: context.textFaint,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
