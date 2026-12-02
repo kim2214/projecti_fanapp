@@ -6,6 +6,7 @@ import 'package:projecti_fan_app/controllers/global_controller.dart';
 import 'package:projecti_fan_app/model/group.dart';
 import 'package:projecti_fan_app/controllers/review_controller.dart';
 import 'package:projecti_fan_app/controllers/youtube_controller.dart';
+import 'package:projecti_fan_app/widget/components/status_message.dart';
 import 'package:projecti_fan_app/widget/components/video_card_skeleton.dart';
 import 'package:projecti_fan_app/widget/components/youtube_video_card.dart';
 import 'package:projecti_fan_app/widget/components/tap_semantics.dart';
@@ -374,12 +375,16 @@ class _HomeDashboardWidgetState extends State<HomeDashboardWidget>
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Center(
-            child: Text(
-              '최신 영상을 불러올 수 없습니다',
-              style: TextStyle(
-                fontSize: 13,
-                color: context.textFaint,
-              ),
+            // 채널이 여러 개라 목록이 통째로 비면 사실상 조회 실패다 — 당겨서
+            // 새로고침을 모르는 사용자도 다시 시도할 수 있게 버튼을 둔다.
+            child: StatusMessage(
+              compact: true,
+              icon: Icons.wifi_off_rounded,
+              iconColor: context.textFaint,
+              title: '최신 영상을 불러오지 못했어요',
+              onRetry: () =>
+                  _youtubeController.loadGroupLatestVideos(forceRefresh: true),
+              actionColor: context.groupInk(_globalController.currentGroup),
             ),
           ),
         ),

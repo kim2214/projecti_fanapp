@@ -924,6 +924,8 @@ class GlobalController extends GetxController {
       final label = streamer.birthdayLabel;
       if (days == null || label == null) continue;
       entries.add(BirthdayEntry(
+        group: group,
+        memberKey: member.key,
         memberName: member.name,
         assetPath: member.profileAssetPath,
         daysUntil: days,

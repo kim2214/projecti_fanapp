@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:projecti_fan_app/controllers/global_controller.dart';
 import 'package:projecti_fan_app/model/birthday_entry.dart';
 import 'package:projecti_fan_app/theme/app_colors.dart';
+import 'package:projecti_fan_app/widget/components/tap_semantics.dart';
 import 'package:projecti_fan_app/widget/home/home_section_title.dart';
 
 /// 홈 "다가오는 생일" — 데이터가 없으면 통째로 생략.
@@ -58,6 +60,25 @@ class HomeBirthdaySection extends StatelessWidget {
   }
 
   Widget _buildBirthdayCard(BuildContext context, BirthdayEntry entry,
+      Color themeColor, Color themeColorDark) {
+    // 생일 알림처럼 카드를 누르면 그 멤버의 프로필로 간다.
+    return TapSemantics(
+      label: '${entry.memberName} 프로필',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _openProfile(context, entry),
+        child:
+            _buildBirthdayCardBody(context, entry, themeColor, themeColorDark),
+      ),
+    );
+  }
+
+  static void _openProfile(BuildContext context, BirthdayEntry entry) {
+    context
+        .push('/streamerDetail?group=${entry.group.id}&key=${entry.memberKey}');
+  }
+
+  Widget _buildBirthdayCardBody(BuildContext context, BirthdayEntry entry,
       Color themeColor, Color themeColorDark) {
     return Container(
       // 글꼴을 키워도 이름이 잘리지 않게 폭도 함께 키운다.
@@ -168,41 +189,57 @@ class HomeBirthdaySection extends StatelessWidget {
                       itemCount: entries.length,
                       itemBuilder: (_, i) {
                         final entry = entries[i];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 20,
-                                backgroundColor: themeColorDark.withAlpha(30),
-                                backgroundImage: AssetImage(entry.assetPath),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      entry.memberName,
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                        color: context.textMain,
-                                      ),
+                        return TapSemantics(
+                          label: '${entry.memberName} 프로필',
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            // 시트를 닫고 프로필을 연다 — 시트의 context는 닫히면
+                            // 쓸 수 없으므로 홈의 context로 이동한다.
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              _openProfile(context, entry);
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 20,
+                                    backgroundColor:
+                                        themeColorDark.withAlpha(30),
+                                    backgroundImage:
+                                        AssetImage(entry.assetPath),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          entry.memberName,
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.bold,
+                                            color: context.textMain,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          entry.dateLabel,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: context.textSub,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      entry.dateLabel,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: context.textSub,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                  _buildDdayChip(
+                                      context, entry, themeColorDark),
+                                ],
                               ),
-                              _buildDdayChip(context, entry, themeColorDark),
-                            ],
+                            ),
                           ),
                         );
                       },

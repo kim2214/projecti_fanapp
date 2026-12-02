@@ -407,6 +407,9 @@ void main() {
       final result = c.upcomingBirthdays(Group.honeyz);
       expect(result.length, 1);
       expect(result.first.memberName, '오화요');
+      // 카드를 누르면 이 값으로 프로필을 연다.
+      expect(result.first.group, Group.honeyz);
+      expect(result.first.memberKey, 'ohwayo');
       expect(result.first.assetPath, 'assets/honeyz/ohwayo_profile.png');
       expect(result.first.dateLabel, '6월 15일');
     });
