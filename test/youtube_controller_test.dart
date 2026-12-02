@@ -116,6 +116,30 @@ void main() {
       expect(c.isLoading.value, isFalse);
     });
 
+    test('영상이 없는 채널은 에러가 아니라 빈 채널로 표시하고, 다시 로드하면 풀린다', () async {
+      await loadFirstMember();
+      expect(c.isChannelEmpty.value, isFalse);
+
+      final load = c.selectMember(damyui.key);
+      await pumpEventQueue();
+      expect(c.isChannelEmpty.value, isFalse); // 로딩 중
+      service.pending[damyui.youtubeChannelId]!.complete([]);
+      await load;
+
+      expect(c.videoList, isEmpty);
+      expect(c.hasError.value, isFalse);
+      expect(c.isChannelEmpty.value, isTrue);
+
+      // 빈 결과는 캐시하지 않으므로 다시 조회하고, 그동안은 빈 채널 표시를 내린다.
+      final reload = c.refresh();
+      await pumpEventQueue();
+      expect(c.isChannelEmpty.value, isFalse);
+      service.pending[damyui.youtubeChannelId]!.complete(_videos('damyui'));
+      await reload;
+      expect(c.videoList.single.videoId, 'damyui_1');
+      expect(c.isChannelEmpty.value, isFalse);
+    });
+
     test('새 멤버 조회가 실패하면 이전 목록 없이 에러 상태', () async {
       await loadFirstMember();
 

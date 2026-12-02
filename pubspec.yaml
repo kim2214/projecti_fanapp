@@ -1,5 +1,5 @@
 name: projecti_fan_app
-description: A new Flutter project.
+description: Project I(프로젝트아이) 비공식 팬앱 — 라이브 상태·스케줄·영상·알림.
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

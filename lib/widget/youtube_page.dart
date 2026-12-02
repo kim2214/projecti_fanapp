@@ -8,6 +8,7 @@ import 'package:projecti_fan_app/widget/youtube_theme.dart';
 import 'package:projecti_fan_app/widget/components/video_card_skeleton.dart';
 import 'package:projecti_fan_app/widget/components/youtube_video_card.dart';
 import 'package:projecti_fan_app/utils/external_link.dart';
+import 'package:projecti_fan_app/widget/components/status_message.dart';
 import 'package:projecti_fan_app/widget/components/tap_semantics.dart';
 
 class YouTubePageWidget extends StatefulWidget {
@@ -161,6 +162,33 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
               ),
             ),
           ),
+          // 채널에 영상이 없으면 빈 화면 대신 안내한다.
+          if (youtubeController.isChannelEmpty.value &&
+              youtubeController.videoList.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 32, 16, 0),
+                child: Column(
+                  children: [
+                    StatusMessage(
+                      compact: true,
+                      icon: Icons.videocam_off_rounded,
+                      iconColor: context.textFaint,
+                      title: '아직 올라온 영상이 없어요',
+                    ),
+                    if (youtubeController.currentChannelUrl != null)
+                      TextButton.icon(
+                        onPressed: _openChannelPage,
+                        icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                        label: const Text('YouTube에서 보기'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: context.textSub,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           // 전체 영상은 YouTube 채널에서
           if (youtubeController.videoList.isNotEmpty)
             SliverToBoxAdapter(

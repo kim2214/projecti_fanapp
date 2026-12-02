@@ -53,6 +53,10 @@ class YouTubeController extends GetxController {
   RxBool hasError = false.obs;
   RxString errorMessage = ''.obs;
 
+  /// 조회는 성공했는데 채널에 영상이 하나도 없을 때만 true.
+  /// (목록이 빈 것만으로는 첫 로드 전·로딩 중과 구분되지 않는다.)
+  RxBool isChannelEmpty = false.obs;
+
   /// 영상 목록 조회 실패 시 화면에 보여줄 문구. 피드는 정상 채널에도 404/500을
   /// 돌려주므로(유튜브 쪽 장애) 상태 코드 대신 할 수 있는 일을 알려준다.
   static const String fetchFailedMessage =
@@ -162,6 +166,7 @@ class YouTubeController extends GetxController {
 
     final memberKey = effectiveSelectedMemberKey;
     if (memberKey.isEmpty) return;
+    isChannelEmpty.value = false;
 
     final channelId = _memberByKey(memberKey)?.youtubeChannelId;
     if (channelId == null || channelId.isEmpty) {
@@ -209,6 +214,7 @@ class YouTubeController extends GetxController {
       } else if (cached == null && stillSelected) {
         // 캐시도 없는데 빈 결과면, 영상이 실제로 없는 채널로 보고 빈 목록을 표시.
         videoList.value = videos;
+        isChannelEmpty.value = true;
       }
       // 빈 결과 + 기존 캐시 있음: 보여주던 캐시를 유지하고 덮어쓰지 않는다.
     } catch (_) {
