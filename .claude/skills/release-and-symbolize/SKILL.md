@@ -54,5 +54,7 @@ scripts/symbolize.sh <version> stack.txt arm      # 32비트 기기면 arch 지�
 
 - [ ] `pubspec.yaml` version(특히 `+build`) 증가 확인
 - [ ] `scripts/build_release.sh`로 빌드 (직접 flutter build 금지 — clean은 스크립트가 수행)
-- [ ] 빌드 후 `release-symbols/<version>/` 파일 타임스탬프가 이번 빌드 시각인지 확인
+- [ ] 스크립트 끝의 "검증 통과" 줄 확인 — 심볼 3개가 이번 빌드에서 생성됐는지,
+      AAB가 업로드 키로 서명됐는지, 버전이 pubspec과 같은지를 스크립트가 검사하고
+      어긋나면 실패(exit 1)로 끝난다 (26.12.02부터). 실패한 산출물은 올리지 않는다.
 - [ ] `release-symbols/<version>/` 백업 완료

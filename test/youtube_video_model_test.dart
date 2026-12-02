@@ -18,6 +18,21 @@ void main() {
     test('방금 전 / 시간 / 일', () {
       expect(video(now).relativeTimeFrom(now), '방금 전');
       expect(
+          video(now.subtract(const Duration(seconds: 59)))
+              .relativeTimeFrom(now),
+          '방금 전');
+      // 게시 시각이 기기 시계보다 앞서도(시계 오차) 음수로 표시하지 않는다.
+      expect(video(now.add(const Duration(minutes: 5))).relativeTimeFrom(now),
+          '방금 전');
+      expect(
+          video(now.subtract(const Duration(minutes: 35)))
+              .relativeTimeFrom(now),
+          '35분 전');
+      expect(
+          video(now.subtract(const Duration(minutes: 59)))
+              .relativeTimeFrom(now),
+          '59분 전');
+      expect(
           video(now.subtract(const Duration(hours: 5))).relativeTimeFrom(now),
           '5시간 전');
       expect(video(now.subtract(const Duration(days: 3))).relativeTimeFrom(now),
