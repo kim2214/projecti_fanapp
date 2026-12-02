@@ -384,7 +384,7 @@ class ScheduleCard extends StatelessWidget {
                               registeredAt: registeredAt),
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.onBrandSub(themeColor),
+                            color: AppColors.onBrand(themeColor),
                             fontWeight: FontWeight.w500,
                           ),
                         ),

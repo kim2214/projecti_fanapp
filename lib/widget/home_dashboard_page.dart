@@ -296,7 +296,7 @@ class _HomeDashboardWidgetState extends State<HomeDashboardWidget>
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.onBrandSub(themeColor),
+                        color: AppColors.onBrand(themeColor),
                       ),
                     ),
                   ],

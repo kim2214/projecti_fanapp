@@ -78,12 +78,9 @@ class AppColors {
 
   /// 그룹 브랜드색 면 위의 글자색 (허니즈는 [onHoneyz], 아카시아는 [onAcaxia]).
   /// 흰 글자는 분홍 위 2.9:1, 라일락 위 1.5:1이라 쓰지 않는다.
+  /// 보조 글자도 이 색을 그대로 쓴다(크기·굵기로 구분) — 반투명으로 쓰면 배경과
+  /// 섞여 대비가 3:1 안팎으로 떨어진다.
   static Color onBrand(Color brand) =>
-      brand == acaxia ? onAcaxia : onHoneyz;
-
-  /// 그룹 브랜드색 면 위의 보조 글자색. 반투명으로 쓰면 배경과 섞여 대비가
-  /// 3:1 안팎으로 떨어지므로 [onBrand]와 같은 색을 그대로 쓴다(크기·굵기로 구분).
-  static Color onBrandSub(Color brand) =>
       brand == acaxia ? onAcaxia : onHoneyz;
 }
 
