@@ -8,14 +8,15 @@
 //
 // 사용법:
 //   node scripts/schedule.mjs list                       현재 스케줄 (자격 증명 불필요)
-//   node scripts/schedule.mjs set <멤버> <URL>           스케줄 등록 → 푸시 발송
+//   node scripts/schedule.mjs set <멤버> <URL> [<멤버> <URL> …]   스케줄 등록 → 푸시 발송
 //   node scripts/schedule.mjs clear <멤버|그룹|all>      "스케줄 등록 전"으로 되돌림
 //
 //   <멤버>  key(honeychurros) 또는 이름(허니츄러스)
 //   <URL>   이미지 주소, 또는 X 게시글 주소(https://x.com/…/status/…)
 //   옵션    --dry-run  쓰지 않고 바뀔 내용만 출력 (자격 증명 불필요)
 //           --yes      확인 질문 생략
-//           --image N  X 게시글에 이미지가 여러 장일 때 N번째(1부터)
+//           --image N  X 게시글에 이미지가 여러 장일 때 N번째(1부터, 한 명 등록할 때만)
+//           --older-than N  clear 에서 등록한 지 N일 넘은 스케줄만 비움 (지난 주 것 정리)
 //
 // 쓰기에는 관리자 자격 증명이 필요하다: 서비스 계정 키 파일 경로를
 // GOOGLE_APPLICATION_CREDENTIALS 로 주거나, 아래 DEFAULT_KEY_PATH 에 둔다.
@@ -73,6 +74,34 @@ export function resolveTargets(catalog, query) {
   if (query in SCHEDULE_COLLECTIONS) return catalog.filter((m) => m.group === query);
   const member = findMember(catalog, query);
   return member ? [member] : [];
+}
+
+/** set 인자 "멤버 URL 멤버 URL …"을 쌍으로 묶는다. 같은 멤버가 두 번 나오면 오류. */
+export function pairSetArgs(catalog, args) {
+  if (args.length === 0 || args.length % 2 !== 0) {
+    throw new Error("set 은 <멤버> <URL> 을 짝지어 줘야 합니다.");
+  }
+  const pairs = [];
+  for (let i = 0; i < args.length; i += 2) {
+    const member = findMember(catalog, args[i]);
+    if (!member) {
+      throw new Error(`멤버를 찾지 못했습니다: ${args[i]}\n  가능한 값: ${catalog.map((m) => m.key).join(", ")}`);
+    }
+    if (pairs.some((p) => p.member.key === member.key)) {
+      throw new Error(`같은 멤버가 두 번 들어 있습니다: ${member.name}`);
+    }
+    pairs.push({ member, input: args[i + 1] });
+  }
+  return pairs;
+}
+
+/**
+ * 등록한 지 [days]일이 넘었는지. 등록 시각이 없는 스케줄(시각을 남기기 전에 올린 것)은
+ * 그만큼 오래된 것이라 넘은 것으로 본다.
+ */
+export function isOlderThan(updatedAtIso, days, nowMs) {
+  if (!updatedAtIso) return true;
+  return nowMs - new Date(updatedAtIso).getTime() > days * 24 * 3600 * 1000;
 }
 
 export function docPath(member) {
@@ -214,38 +243,55 @@ async function cmdList(catalog, groupFilter) {
   }
 }
 
-async function cmdSet(catalog, memberQuery, input, opts) {
-  const member = findMember(catalog, memberQuery);
-  if (!member) {
-    throw new Error(`멤버를 찾지 못했습니다: ${memberQuery}\n  가능한 값: ${catalog.map((m) => m.key).join(", ")}`);
+async function cmdSet(catalog, args, opts) {
+  const pairs = pairSetArgs(catalog, args);
+  if (pairs.length > 1 && opts.image != null) {
+    throw new Error("--image 는 한 명만 등록할 때 쓸 수 있습니다.");
   }
-  const url = await resolveImageUrl(input, opts.image);
-  await assertIsImage(url);
-  const current = await readSchedule(member);
+  // 하나라도 잘못되면 아무것도 쓰지 않도록, 전부 확인한 뒤에 쓴다.
+  const rows = [];
+  for (const { member, input } of pairs) {
+    const url = await resolveImageUrl(input, opts.image);
+    await assertIsImage(url);
+    rows.push({ member, url, current: await readSchedule(member) });
+  }
 
-  console.log(`대상  ${member.name} (${docPath(member)})`);
-  console.log(`현재  ${current.image || "(등록 전)"}`);
-  console.log(`변경  ${url}`);
-  if (current.image === url) {
-    console.log("이미 같은 이미지가 등록돼 있습니다. 바꾸지 않습니다.");
-    return;
+  for (const { member, url, current } of rows) {
+    console.log(`대상  ${member.name} (${docPath(member)})`);
+    console.log(`현재  ${current.image || "(등록 전)"}`);
+    console.log(current.image === url ? "변경  없음 (이미 같은 이미지)" : `변경  ${url}`);
   }
-  console.log(`※ 등록하면 ${member.group} 스케줄 알림 구독자 전원에게 푸시가 나갑니다.`);
+  const changed = rows.filter(({ url, current }) => current.image !== url);
+  if (changed.length === 0) return console.log("바꿀 것이 없습니다.");
+
+  const groups = [...new Set(changed.map(({ member }) => member.group))].join("·");
+  console.log(`※ 등록하면 ${groups} 스케줄 알림 구독자 전원에게 푸시가 ${changed.length}건 나갑니다.`);
   if (opts.dryRun) return console.log("(--dry-run: 쓰지 않았습니다)");
-  if (!opts.yes && !(await confirm("등록할까요?"))) return console.log("취소했습니다.");
+  if (!opts.yes && !(await confirm(`${changed.length}명을 등록할까요?`))) return console.log("취소했습니다.");
 
-  await adminFirestore().doc(docPath(member)).set({ schedule_image: url }, { merge: true });
-  console.log("등록했습니다.");
+  const db = adminFirestore();
+  const batch = db.batch();
+  for (const { member, url } of changed) batch.set(db.doc(docPath(member)), { schedule_image: url }, { merge: true });
+  await batch.commit();
+  console.log(`${changed.length}명을 등록했습니다.`);
 }
 
 async function cmdClear(catalog, targetQuery, opts) {
   const targets = resolveTargets(catalog, targetQuery);
   if (targets.length === 0) throw new Error(`대상을 찾지 못했습니다: ${targetQuery} (멤버, honeyz, acaxia, all)`);
   const rows = await Promise.all(targets.map(async (m) => ({ m, s: await readSchedule(m) })));
-  const filled = rows.filter(({ s }) => s.image);
-  if (filled.length === 0) return console.log("비울 스케줄이 없습니다 (모두 등록 전).");
+  const days = opts.olderThan;
+  const now = Date.now();
+  const filled = rows.filter(({ s }) => s.image && (days == null || isOlderThan(s.updatedAt, days, now)));
+  if (filled.length === 0) {
+    return console.log(days == null ? "비울 스케줄이 없습니다 (모두 등록 전)." : `등록한 지 ${days}일 넘은 스케줄이 없습니다.`);
+  }
 
-  for (const { m, s } of filled) console.log(`비움  ${m.name} (${docPath(m)})  ${s.image}`);
+  for (const { m, s } of rows) {
+    if (!s.image) continue;
+    const mark = filled.some((f) => f.m.key === m.key) ? "비움" : "유지";
+    console.log(`${mark}  ${m.name} (${docPath(m)})  ${kstDate(s.updatedAt) || "날짜 없음"} 등록`);
+  }
   console.log("※ 비우는 것은 푸시가 나가지 않습니다.");
   if (opts.dryRun) return console.log("(--dry-run: 쓰지 않았습니다)");
   if (!opts.yes && !(await confirm(`${filled.length}명의 스케줄을 비울까요?`))) return console.log("취소했습니다.");
@@ -258,7 +304,7 @@ async function cmdClear(catalog, targetQuery, opts) {
 }
 
 export function parseArgs(argv) {
-  const opts = { dryRun: false, yes: false, image: null };
+  const opts = { dryRun: false, yes: false, image: null, olderThan: null };
   const positional = [];
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -267,6 +313,9 @@ export function parseArgs(argv) {
     else if (arg === "--image") {
       opts.image = Number(argv[++i]);
       if (!Number.isInteger(opts.image) || opts.image < 1) throw new Error("--image 뒤에는 1 이상의 숫자가 와야 합니다.");
+    } else if (arg === "--older-than") {
+      opts.olderThan = Number(argv[++i]);
+      if (!Number.isInteger(opts.olderThan) || opts.olderThan < 0) throw new Error("--older-than 뒤에는 0 이상의 날짜 수가 와야 합니다.");
     } else if (arg.startsWith("--")) throw new Error(`알 수 없는 옵션입니다: ${arg}`);
     else positional.push(arg);
   }
@@ -275,16 +324,17 @@ export function parseArgs(argv) {
 
 const USAGE = `사용법:
   node scripts/schedule.mjs list [honeyz|acaxia]
-  node scripts/schedule.mjs set <멤버> <이미지 URL | X 게시글 URL> [--image N] [--dry-run] [--yes]
-  node scripts/schedule.mjs clear <멤버|honeyz|acaxia|all> [--dry-run] [--yes]`;
+  node scripts/schedule.mjs set <멤버> <이미지 URL | X 게시글 URL> [<멤버> <URL> …] [--image N] [--dry-run] [--yes]
+  node scripts/schedule.mjs clear <멤버|honeyz|acaxia|all> [--older-than N] [--dry-run] [--yes]`;
 
 async function main() {
   const { positional, opts } = parseArgs(process.argv.slice(2));
   const [command, ...args] = positional;
   const catalog = parseMemberCatalog(readFileSync(FUNCTIONS_INDEX, "utf8"));
 
+  if (opts.olderThan != null && command !== "clear") throw new Error("--older-than 은 clear 에서만 씁니다.");
   if (command === "list" && args.length <= 1) return cmdList(catalog, args[0]);
-  if (command === "set" && args.length === 2) return cmdSet(catalog, args[0], args[1], opts);
+  if (command === "set" && args.length >= 2) return cmdSet(catalog, args, opts);
   if (command === "clear" && args.length === 1) return cmdClear(catalog, args[0], opts);
   console.log(USAGE);
   process.exitCode = command ? 1 : 0;

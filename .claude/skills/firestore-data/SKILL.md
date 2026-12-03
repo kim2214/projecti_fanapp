@@ -78,7 +78,9 @@ firebase deploy --only functions
 ```bash
 node scripts/schedule.mjs list                          # 현재 스케줄 (자격 증명 불필요)
 node scripts/schedule.mjs set <멤버> <URL> [--dry-run]   # 등록 → 푸시 발송
+node scripts/schedule.mjs set <멤버> <URL> <멤버> <URL>  # 여러 명을 한 번에 (확인 한 번, 푸시는 멤버마다)
 node scripts/schedule.mjs clear <멤버|honeyz|acaxia|all> # "등록 전"으로 (푸시 없음)
+node scripts/schedule.mjs clear all --older-than 7      # 등록한 지 7일 넘은 것만 비움 (지난 주 정리)
 ```
 
 - `<멤버>`는 key 또는 이름, `<URL>`은 이미지 주소나 X 게시글 주소(사진이 여러 장이면

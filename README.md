@@ -173,6 +173,24 @@ scripts/symbolize.sh <version> stack.txt arm      # 32비트 기기면 arch 지�
 
 ---
 
+## 스케줄 등록
+
+주간 스케줄은 Firestore 문서의 이미지 주소 하나로 관리한다. Firebase 콘솔 대신
+`scripts/schedule.mjs`로 등록한다. 등록하면 서버가 등록 시각을 남기고 그룹 구독자에게
+푸시를 보낸다.
+
+```bash
+scripts/schedule.mjs list                               # 현재 스케줄
+scripts/schedule.mjs set <멤버> <URL> [<멤버> <URL> …]   # 등록 (멤버는 key나 이름)
+scripts/schedule.mjs clear all --older-than 7           # 등록한 지 7일 넘은 것만 비움
+```
+
+쓰기 전에 바뀔 내용을 보여 주고 확인을 받는다(`--dry-run`으로 미리 보기). 쓰기에는
+`~/.config/projecti-fanapp/service-account.json`에 둔 서비스 계정 키가 필요하다
+(Cloud Datastore 사용자 역할). 키 파일은 저장소에 넣지 않는다.
+
+---
+
 ## 라이선스
 
 이 프로젝트는 개인 프로젝트이며, 프로젝트아이의 공식 어플리케이션이 아닙니다.

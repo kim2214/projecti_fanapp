@@ -7,6 +7,8 @@ import { test } from "node:test";
 import {
   docPath,
   findMember,
+  isOlderThan,
+  pairSetArgs,
   normalizeImageUrl,
   parseArgs,
   parseMemberCatalog,
@@ -98,10 +100,33 @@ test("게시글 응답에서 사진만 뽑는다", () => {
 test("인자 해석", () => {
   assert.deepEqual(parseArgs(["set", "ohwayo", "https://a/b", "--dry-run"]), {
     positional: ["set", "ohwayo", "https://a/b"],
-    opts: { dryRun: true, yes: false, image: null },
+    opts: { dryRun: true, yes: false, image: null, olderThan: null },
   });
   assert.equal(parseArgs(["set", "a", "b", "--image", "2", "-y"]).opts.image, 2);
   assert.equal(parseArgs(["clear", "all", "--yes"]).opts.yes, true);
   assert.throws(() => parseArgs(["--image", "0"]), /--image/);
   assert.throws(() => parseArgs(["--force"]), /알 수 없는 옵션/);
+  assert.equal(parseArgs(["clear", "all", "--older-than", "7"]).opts.olderThan, 7);
+  assert.throws(() => parseArgs(["clear", "all", "--older-than"]), /--older-than/);
+  assert.throws(() => parseArgs(["clear", "all", "--older-than", "-1"]), /--older-than/);
+});
+
+test("set 인자를 멤버·URL 쌍으로 묶는다", () => {
+  const pairs = pairSetArgs(catalog, ["허니츄러스", "https://a/1", "hasiyo", "https://a/2"]);
+  assert.deepEqual(
+    pairs.map((p) => [p.member.key, p.input]),
+    [["honeychurros", "https://a/1"], ["hasiyo", "https://a/2"]],
+  );
+  assert.throws(() => pairSetArgs(catalog, ["ohwayo"]), /짝지어/);
+  assert.throws(() => pairSetArgs(catalog, ["ohwayo", "https://a/1", "ayauke"]), /짝지어/);
+  assert.throws(() => pairSetArgs(catalog, ["nobody", "https://a/1"]), /찾지 못했습니다/);
+  assert.throws(() => pairSetArgs(catalog, ["ohwayo", "https://a/1", "오화요", "https://a/2"]), /두 번/);
+});
+
+test("등록한 지 N일 넘었는지 — 시각이 없으면 넘은 것으로 본다", () => {
+  const now = Date.parse("2026-12-03T06:00:00Z");
+  assert.equal(isOlderThan("2026-11-27T03:00:00Z", 5, now), true);
+  assert.equal(isOlderThan("2026-11-27T03:00:00Z", 7, now), false);
+  assert.equal(isOlderThan("2026-12-03T05:00:00Z", 0, now), true);
+  assert.equal(isOlderThan(null, 7, now), true);
 });
