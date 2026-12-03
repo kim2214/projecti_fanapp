@@ -97,6 +97,7 @@ class _SchedulePageWidgetState extends State<SchedulePageWidget>
                             memberName: members[index].name,
                             themeColor: themeColor,
                             themeColorDark: AppColors.groupDark(group),
+                            inkColor: themeColorDark,
                           ),
                         );
                       },
@@ -277,6 +278,9 @@ class ScheduleCard extends StatelessWidget {
   final Color themeColor;
   final Color themeColorDark;
 
+  /// 흰 배경 위 글자·버튼용 톤 (다시 시도 버튼).
+  final Color inkColor;
+
   const ScheduleCard({
     super.key,
     required this.imageURL,
@@ -284,6 +288,7 @@ class ScheduleCard extends StatelessWidget {
     required this.memberName,
     required this.themeColor,
     required this.themeColorDark,
+    required this.inkColor,
   });
 
   /// 카드 헤더의 상태 문구. 등록 시각이 있으면 "11/18 등록"처럼 날짜를 보여 줘
@@ -438,24 +443,27 @@ class ScheduleCard extends StatelessWidget {
                                 ),
                               );
                             case LoadState.failed:
+                              // 상세 화면에 들어가지 않아도 여기서 다시 시도할 수 있게 한다.
+                              // 높이는 최소만 정한다 — 큰 글꼴에서 넘치지 않게.
                               return Container(
-                                height: 200,
+                                width: double.infinity,
+                                constraints:
+                                    const BoxConstraints(minHeight: 200),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
                                 color: themeColor.withAlpha(15),
                                 child: Column(
+                                  // min: 바깥 최대 높이(400)까지 늘어나지 않게.
+                                  mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(
-                                      Icons.image_not_supported_rounded,
-                                      size: 40,
-                                      color: themeColor.withAlpha(150),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      '이미지를 불러올 수 없습니다',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: context.textFaint,
-                                      ),
+                                    StatusMessage(
+                                      compact: true,
+                                      icon: Icons.image_not_supported_rounded,
+                                      iconColor: themeColor.withAlpha(150),
+                                      actionColor: inkColor,
+                                      title: '이미지를 불러올 수 없습니다',
+                                      onRetry: state.reLoadImage,
                                     ),
                                   ],
                                 ),
