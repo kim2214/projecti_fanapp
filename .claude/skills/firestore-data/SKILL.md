@@ -72,6 +72,23 @@ firebase deploy --only functions
 
 ## 데이터 갱신
 
-스케줄 이미지 교체 등 데이터 변경은 Firebase 콘솔에서 해당 문서의 필드를
-수정한다. `schedule_image`를 바꾸면 위 트리거로 푸시가 자동 발송되므로,
+스케줄 이미지는 `scripts/schedule.mjs`로 등록한다 (26.12.03부터 — 콘솔에서 문서를
+찾아 고치는 것과 결과는 같다):
+
+```bash
+node scripts/schedule.mjs list                          # 현재 스케줄 (자격 증명 불필요)
+node scripts/schedule.mjs set <멤버> <URL> [--dry-run]   # 등록 → 푸시 발송
+node scripts/schedule.mjs clear <멤버|honeyz|acaxia|all> # "등록 전"으로 (푸시 없음)
+```
+
+- `<멤버>`는 key 또는 이름, `<URL>`은 이미지 주소나 X 게시글 주소(사진이 여러 장이면
+  `--image N`). 멤버 목록은 `functions/index.js`의 `MEMBER_CATALOG`를 읽는다.
+- 쓰기 전에 주소가 실제 이미지인지 확인하고, 바뀔 내용을 보여 준 뒤 확인을 받는다
+  (`--yes`로 생략). `--dry-run`과 `list`는 공개 읽기만 쓴다.
+- 쓰기에는 서비스 계정 키가 필요하다: `~/.config/projecti-fanapp/service-account.json`
+  또는 `GOOGLE_APPLICATION_CREDENTIALS`. **키 파일은 저장소에 넣지 않는다.**
+- 순수 로직 테스트: `node --test "scripts/test/*.test.mjs"`.
+
+그 밖의 데이터 변경(프로필·생일 등)은 Firebase 콘솔에서 해당 문서의 필드를 수정한다.
+어느 쪽으로든 `schedule_image`를 바꾸면 위 트리거로 푸시가 자동 발송되므로,
 푸시를 원치 않는 소규모 수정 시 유의한다.
