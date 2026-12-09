@@ -9,7 +9,7 @@ import 'package:projecti_fan_app/widget/components/round_icon_button.dart';
 import 'package:projecti_fan_app/widget/components/status_message.dart';
 
 /// 통합 LIVE 현황 화면.
-/// 그룹(허니즈/아카시아) 전환 없이 지금 방송 중인 모든 멤버를 한 화면에 보여준다.
+/// 그룹 전환 없이 지금 방송 중인 모든 멤버를 한 화면에 보여준다.
 class LivePageWidget extends StatefulWidget {
   const LivePageWidget({super.key});
 

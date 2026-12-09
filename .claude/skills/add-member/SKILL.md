@@ -10,7 +10,7 @@ description: 멤버 또는 그룹을 추가/수정/삭제할 때 흩어진 동�
 
 ## 멤버 추가/수정 시 반드시 함께 고칠 곳
 
-1. **`lib/controllers/global_controller.dart`** — `honeyzMembers` / `acaxiaMembers`
+1. **`lib/controllers/global_controller.dart`** — `honeyzMembers` / `acaxiaMembers` / `lymsltMembers`
    정적 카탈로그. `Member(key, name, group, chzzkBroadcastId, youtubeChannelId)`
    (`group`은 `Group` enum — functions 쪽 `group` 문자열은 `Group.id`와 일치).
    - `key`: Firestore 문서 키이자 shared_preferences 최애 저장 키 (변경 시 기존 최애 데이터 무효화 주의)
@@ -21,8 +21,8 @@ description: 멤버 또는 그룹을 추가/수정/삭제할 때 흩어진 동�
    폴링([[chzzk-live-polling]])이 함께 쓴다. dart 카탈로그의 key/name/group/
    `chzzkBroadcastId`와 **정확히 일치**해야 한다. 수정 후 재배포 필요:
    `firebase deploy --only functions`.
-3. **Firestore 데이터** — 멤버 프로필 문서(`honeyz/{key}` 또는 `acaxia/{key}`)와
-   스케줄 문서(`schedule/{key}` 또는 `schedule_acaxia/{key}`). 콘솔/Admin SDK로
+3. **Firestore 데이터** — 멤버 프로필 문서(`<그룹 id>/{key}` — `honeyz`·`acaxia`·`lymslt`)와
+   스케줄 문서(`schedule/{key}`(허니즈)·`schedule_acaxia/{key}`·`schedule_lymslt/{key}`). 콘솔/Admin SDK로
    추가. 자세한 스키마는 [[firestore-data]] 참고.
 4. **에셋** — 프로필 이미지가 필요하면 `assets/honeyz/` 등에 추가하고
    `pubspec.yaml`의 assets 목록 확인.

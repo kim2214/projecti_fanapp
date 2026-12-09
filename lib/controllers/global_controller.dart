@@ -76,7 +76,7 @@ class GlobalController extends GetxController {
   void onInit() {
     super.onInit();
 
-    // 포그라운드 상태에서 주기적으로 양쪽 그룹 라이브 상태 갱신 (통합 LIVE 화면 대응)
+    // 포그라운드 상태에서 주기적으로 모든 그룹 라이브 상태 갱신 (통합 LIVE 화면 대응)
     _startLiveRefreshTimer();
 
     // 백그라운드에서는 폴링을 멈추고, 복귀하면 즉시 갱신 후 폴링 재개한다.
@@ -602,7 +602,7 @@ class GlobalController extends GetxController {
   Group? _liveRefreshScope;
 
   /// 현재 선택된 그룹의 라이브 상태를 새로 조회해서 교체.
-  /// 서버 집계 문서는 양쪽 그룹을 한 번에 채우므로, 성공 시 그대로 반환하고
+  /// 서버 집계 문서는 모든 그룹을 한 번에 채우므로, 성공 시 그대로 반환하고
   /// 실패(문서 없음/오래됨/오류) 시에만 선택 그룹을 직접 폴링한다.
   Future<void> refreshLiveStatus() {
     final group = selectedGroup.value;
@@ -618,8 +618,8 @@ class GlobalController extends GetxController {
     });
   }
 
-  /// 양쪽 그룹(허니즈+아카시아)의 라이브 상태를 동시에 갱신 (통합 LIVE 화면용).
-  /// 서버 집계 우선, 실패 시 두 그룹을 직접 폴링으로 폴백.
+  /// 모든 그룹의 라이브 상태를 동시에 갱신 (통합 LIVE 화면용).
+  /// 서버 집계 우선, 실패 시 그룹마다 직접 폴링으로 폴백.
   Future<void> refreshAllLiveStatus() {
     final inFlight = _liveRefreshInFlight;
     if (inFlight != null && _liveRefreshScope == null) return inFlight;
@@ -653,7 +653,7 @@ class GlobalController extends GetxController {
     return tracked;
   }
 
-  /// 서버 집계 문서(`live_status/current`)에서 양쪽 그룹 상태를 채운다.
+  /// 서버 집계 문서(`live_status/current`)에서 모든 그룹 상태를 채운다.
   ///
   /// 성공하면 true. 문서가 없거나(서버 미배포), 너무 오래됐거나(서버 폴링 중단),
   /// 집계가 비었거나(문서 초기화·형식 오류), 조회에 실패하면 false를 반환해
@@ -831,12 +831,12 @@ class GlobalController extends GetxController {
     );
   }
 
-  /// 홈스크린 위젯에 현재 라이브 상태(양 그룹 합본)를 반영한다. 라이브 캐시가
+  /// 홈스크린 위젯에 현재 라이브 상태(모든 그룹 합본)를 반영한다. 라이브 캐시가
   /// 바뀌는 두 경로(서버 집계·직접 폴링) 끝에서 호출. 실패는 서비스가 흡수한다.
   ///
   /// 한 그룹만 직접 폴링한 경우(집계가 오래됐을 때의 폴백)에는 다른 그룹 캐시가
   /// 비었거나 오래됐을 수 있다. 그대로 합쳐 "방금 갱신"으로 쓰면 위젯에서 다른
-  /// 그룹의 방송 중 멤버가 사라지므로, 두 그룹 모두 최근에 확인했을 때만 쓴다.
+  /// 그룹의 방송 중 멤버가 사라지므로, 모든 그룹을 최근에 확인했을 때만 쓴다.
   void _pushLiveWidget() {
     final now = DateTime.now();
     final allGroupsFresh = Group.values
@@ -857,7 +857,7 @@ class GlobalController extends GetxController {
     });
   }
 
-  /// 두 그룹을 통합한 현재 방송 중(LIVE) 멤버 목록.
+  /// 모든 그룹을 통합한 현재 방송 중(LIVE) 멤버 목록.
   /// 시청자 수 내림차순으로 정렬되며, isLive인 멤버만 포함한다.
   List<LiveMemberEntry> get liveMembersAcrossGroups {
     final entries = <LiveMemberEntry>[];

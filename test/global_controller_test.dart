@@ -178,7 +178,7 @@ void main() {
       expect(c.liveCachesFromAggregate(const {}), isNull);
     });
 
-    test('한 그룹만 채워진 members도 null — 반대 그룹이 영구 스피너가 되지 않게', () {
+    test('한 그룹만 채워진 members도 null — 나머지 그룹이 영구 스피너가 되지 않게', () {
       final c = GlobalController();
       final members = <String, dynamic>{
         'damyui': {'status': 'OPEN'},

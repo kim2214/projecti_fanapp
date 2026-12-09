@@ -77,7 +77,7 @@ class LiveWidgetService {
     };
   }
 
-  /// 현재 라이브 상태(양 그룹 합본 map)로 위젯을 갱신한다.
+  /// 현재 라이브 상태(모든 그룹 합본 map)로 위젯을 갱신한다.
   /// 위젯은 보조 UI라 Android 외 플랫폼·실패는 조용히 무시한다.
   static Future<void> push(
     Map<String, LiveCheckModel> statusByKey, {

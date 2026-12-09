@@ -16,7 +16,7 @@ import 'package:projecti_fan_app/utils/external_link.dart';
 
 /// 푸시 알림(FCM) 권한·토픽 구독을 관리하고 설정을 기기에 영속화한다.
 ///
-/// - 스케줄 알림: 그룹별 토픽(`schedule_honeyz`, `schedule_acaxia`). 그룹별 on/off,
+/// - 스케줄 알림: 그룹별 토픽(`schedule_<그룹 id>` — 예: `schedule_honeyz`). 그룹별 on/off,
 ///   기본 ON. 생일 푸시도 이 토픽으로 온다.
 /// - 라이브 알림: 멤버별 토픽(`live_<memberKey>`). 서버 폴링(Cloud Function
 ///   pollLiveStatus)이 방송 시작을 감지해 발송한다. 구독 범위는 [liveMode]

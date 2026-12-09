@@ -58,7 +58,7 @@ GET https://api.chzzk.naver.com/polling/v2/channels/{broadcastId}/live-status
 - `ChzzkService.fetchLiveStatus(broadcastId)` — 단일 멤버 조회. 실패 시 `null` 반환.
 - `_refreshGroupLiveStatus(group)` — 그룹 전체를 `Future.wait`로 병렬 조회 후 캐시 교체.
 - `refreshLiveStatus()` — 현재 선택 그룹만.
-- `refreshAllLiveStatus()` — 허니즈+아카시아 동시 (통합 LIVE 화면용).
+- `refreshAllLiveStatus()` — 모든 그룹 동시 (통합 LIVE 화면용).
 - `liveCheck({forceRefresh})` — 캐시 우선, 비었거나 강제 시 갱신.
 - **진행 중 갱신 공유**: `refreshLiveStatus`/`refreshAllLiveStatus`는 범위가 겹치는
   갱신이 진행 중이면 그 Future를 반환한다(`_liveRefreshInFlight`). 전체 갱신은
@@ -139,7 +139,7 @@ chzzk API가 바뀌어 라이브가 안 뜬다는 리포트가 오면 이 Crashl
 
 ## 통합 LIVE 정렬
 
-`liveMembersAcrossGroups`: 양쪽 그룹에서 `isLive`인 멤버만 모아 **시청자 수
+`liveMembersAcrossGroups`: 모든 그룹에서 `isLive`인 멤버만 모아 **시청자 수
 내림차순**(null=0, 뒤로) 정렬. 최애 우선 노출은 화면단에서 `FavoritesController.favoritesFirst`로 처리 (통합 LIVE·홈 "지금 방송 중" 공통).
 
 ## 서버 폴링 & 라이브 방송 시작 푸시
