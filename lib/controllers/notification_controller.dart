@@ -281,8 +281,8 @@ class NotificationController extends GetxController {
       };
 
   static List<String> get _allMemberKeys => [
-        for (final m in GlobalController.honeyzMembers) m.key,
-        for (final m in GlobalController.acaxiaMembers) m.key,
+        for (final group in Group.values)
+          for (final m in GlobalController.catalogOf(group)) m.key,
       ];
 
   /// 진행 중인 재조정의 끝. 다음 재조정은 이 뒤에 이어 붙는다.

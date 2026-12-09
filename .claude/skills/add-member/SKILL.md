@@ -41,9 +41,16 @@ description: 멤버 또는 그룹을 추가/수정/삭제할 때 흩어진 동�
   단, 그룹별 캐시(`_schedules`·`_streamers`·`_liveStatus`)는 `Group.values`에서
   자동 생성되므로 **별도 RxMap을 추가할 필요가 없다** — 새 enum 값만 넣으면
   `schedulesOf`·`streamersOf`·`liveStatusOf`가 그대로 동작한다.
-- 컴파일러가 못 잡는 곳: 그룹 선택 화면 카드·상단바 그룹 토글·알림 설정 시트의
-  그룹별 스위치(`screen_base_widget.dart`, `group_select_widget.dart`)는 그룹을
-  하나씩 나열한다 — 새 그룹 항목을 직접 추가.
+- `Group` enum에 `tagline`(그룹 선택 카드의 한 줄 소개)도 함께 넣는다.
+  `context.groupSwitchColor`(알림 설정 스위치 색)도 `switch`라 컴파일 오류로
+  드러난다 — 브랜드색이 옅으면 글자용 진한 톤을 쓴다.
+- 그룹 선택 화면 카드·상단바 그룹 토글·알림 설정 시트의 그룹별 스위치·스플래시
+  배지·`allMembers`·생일 푸시(`functions`)는 `Group.values`/`GROUP_LABELS`를 따라
+  그려지므로 **코드를 따로 고칠 필요가 없다**(26.12.09). 다만 그룹 수가 늘면
+  상단바 토글 폭과 그룹 선택 카드 높이를 실기기에서 확인한다.
+- 컴파일러가 못 잡는 곳: `AppColors.onBrand`(브랜드색 면 위 글자색 — 색으로
+  분기하며 모르는 색은 허니즈 글자색으로 떨어진다), `scripts/schedule.mjs`의
+  `SCHEDULE_COLLECTIONS`, `test/group_test.dart`의 id·컬렉션 계약.
 - 로고 에셋 `assets/<id>_logo.png`, 멤버 에셋 폴더 `assets/<id>/`.
 
 ## 검증

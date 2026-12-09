@@ -388,7 +388,7 @@ exports.birthdayPush = onSchedule(
     const dateKey = kstDateKey(now);
     let failures = 0;
 
-    for (const group of ["honeyz", "acaxia"]) {
+    for (const group of Object.keys(GROUP_LABELS)) {
       // 스트리머 컬렉션 이름은 그룹 이름과 동일 (firestore-data skill 참고).
       const snapshot = await db.collection(group).get();
       const profiles = {};

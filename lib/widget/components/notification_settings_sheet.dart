@@ -142,29 +142,17 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
                 style: TextStyle(fontSize: 13, color: context.textFaint),
               ),
               const SizedBox(height: 12),
-              Obx(() => SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    activeThumbColor: AppColors.honeyz,
-                    title: Text('허니즈 스케줄 알림',
-                        style: TextStyle(color: context.textMain)),
-                    value:
-                        _notificationController.scheduleEnabled[Group.honeyz] ??
-                            true,
-                    onChanged: (v) => _notificationController
-                        .setScheduleEnabled(Group.honeyz, v),
-                  )),
-              Obx(() => SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    // 라일락 브랜드색은 켜짐이 꺼짐처럼 흐리게 보인다.
-                    activeThumbColor: context.acaxiaInk,
-                    title: Text('아카시아 스케줄 알림',
-                        style: TextStyle(color: context.textMain)),
-                    value:
-                        _notificationController.scheduleEnabled[Group.acaxia] ??
-                            true,
-                    onChanged: (v) => _notificationController
-                        .setScheduleEnabled(Group.acaxia, v),
-                  )),
+              for (final group in Group.values)
+                Obx(() => SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      activeThumbColor: context.groupSwitchColor(group),
+                      title: Text('${group.label} 스케줄 알림',
+                          style: TextStyle(color: context.textMain)),
+                      value: _notificationController.scheduleEnabled[group] ??
+                          true,
+                      onChanged: (v) =>
+                          _notificationController.setScheduleEnabled(group, v),
+                    )),
               const SizedBox(height: 8),
               down ? _buildServiceDownHelp() : _buildBatteryHelp(),
             ],

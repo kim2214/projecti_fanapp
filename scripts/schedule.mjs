@@ -37,6 +37,7 @@ const FUNCTIONS_INDEX = new URL("../functions/index.js", import.meta.url);
 
 /** 그룹 → 스케줄 컬렉션. functions/index.js 의 트리거 대상과 같아야 한다. */
 export const SCHEDULE_COLLECTIONS = { honeyz: "schedule", acaxia: "schedule_acaxia" };
+const GROUP_IDS = Object.keys(SCHEDULE_COLLECTIONS);
 
 // ── 순수 로직 (scripts/test/schedule.test.mjs 에서 검증) ──
 
@@ -278,7 +279,7 @@ async function cmdSet(catalog, args, opts) {
 
 async function cmdClear(catalog, targetQuery, opts) {
   const targets = resolveTargets(catalog, targetQuery);
-  if (targets.length === 0) throw new Error(`대상을 찾지 못했습니다: ${targetQuery} (멤버, honeyz, acaxia, all)`);
+  if (targets.length === 0) throw new Error(`대상을 찾지 못했습니다: ${targetQuery} (멤버, ${GROUP_IDS.join(", ")}, all)`);
   const rows = await Promise.all(targets.map(async (m) => ({ m, s: await readSchedule(m) })));
   const days = opts.olderThan;
   const now = Date.now();
@@ -323,9 +324,9 @@ export function parseArgs(argv) {
 }
 
 const USAGE = `사용법:
-  node scripts/schedule.mjs list [honeyz|acaxia]
+  node scripts/schedule.mjs list [${GROUP_IDS.join("|")}]
   node scripts/schedule.mjs set <멤버> <이미지 URL | X 게시글 URL> [<멤버> <URL> …] [--image N] [--dry-run] [--yes]
-  node scripts/schedule.mjs clear <멤버|honeyz|acaxia|all> [--older-than N] [--dry-run] [--yes]`;
+  node scripts/schedule.mjs clear <멤버|${GROUP_IDS.join("|")}|all> [--older-than N] [--dry-run] [--yes]`;
 
 async function main() {
   const { positional, opts } = parseArgs(process.argv.slice(2));

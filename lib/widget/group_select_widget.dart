@@ -116,21 +116,16 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
           Expanded(
             child: Column(
               children: [
-                // 허니즈 카드
-                Expanded(
-                  child: _buildGroupCard(
-                    group: Group.honeyz,
-                    description: '달콤한 매력의 버츄얼 아이돌',
+                // 그룹이 늘면 카드가 화면 높이를 똑같이 나눠 갖는다.
+                for (final group in Group.values) ...[
+                  if (group != Group.values.first) const SizedBox(height: 20),
+                  Expanded(
+                    child: _buildGroupCard(
+                      group: group,
+                      description: group.tagline,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 20),
-                // 아카시아 카드
-                Expanded(
-                  child: _buildGroupCard(
-                    group: Group.acaxia,
-                    description: '신비로운 매력의 버츄얼 아이돌',
-                  ),
-                ),
+                ],
               ],
             ),
           ),

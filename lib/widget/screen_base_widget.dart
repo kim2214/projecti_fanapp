@@ -286,18 +286,13 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildGroupToggle(
-                  isSelected: group == Group.honeyz,
-                  label: Group.honeyz.label,
-                  color: AppColors.honeyz,
-                  onTap: () => _switchGroup(Group.honeyz),
-                ),
-                _buildGroupToggle(
-                  isSelected: group == Group.acaxia,
-                  label: Group.acaxia.label,
-                  color: AppColors.acaxia,
-                  onTap: () => _switchGroup(Group.acaxia),
-                ),
+                for (final g in Group.values)
+                  _buildGroupToggle(
+                    isSelected: group == g,
+                    label: g.label,
+                    color: AppColors.group(g),
+                    onTap: () => _switchGroup(g),
+                  ),
               ],
             ),
           ),

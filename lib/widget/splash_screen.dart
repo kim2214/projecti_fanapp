@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:projecti_fan_app/controllers/global_controller.dart';
+import 'package:projecti_fan_app/model/group.dart';
 import 'package:projecti_fan_app/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 
@@ -190,13 +191,20 @@ class _SplashScreenState extends State<SplashScreen>
           ),
           const SizedBox(height: 32),
           // 그룹 뱃지들
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildGroupBadge('HONEYZ', AppColors.honeyz),
-              const SizedBox(width: 12),
-              _buildGroupBadge('ACAXIA', AppColors.acaxia),
-            ],
+          // 그룹이 늘어 한 줄에 다 못 들어가면 다음 줄로 넘긴다. 화면 폭을 다
+          // 차지해야 한다 — 이 줄이 스플래시 전체의 폭을 정한다(내용 폭으로
+          // 줄어들면 화면이 왼쪽으로 쏠린다).
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                for (final group in Group.values)
+                  _buildGroupBadge(group.labelEn, AppColors.group(group)),
+              ],
+            ),
           ),
           const SizedBox(height: 24),
           // 앱 타이틀
