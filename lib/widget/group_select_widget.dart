@@ -104,45 +104,46 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
   }
 
   Widget _buildContent() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-      child: Column(
-        children: [
-          const SizedBox(height: 40),
-          // 헤더
-          _buildHeader(),
-          const SizedBox(height: 50),
-          // 그룹 카드들
-          Expanded(
+    // 화면이 넉넉하면 카드가 남는 높이를 똑같이 나눠 갖고, 모자라면(작은 화면·
+    // 큰 글꼴) 카드를 내용 크기로 두고 스크롤한다. 예전엔 카드가 화면 높이를
+    // 무조건 나눠 가져, 그룹이 셋이 되자 작은 화면에서 글자가 읽기 어렵게 줄었다.
+    return LayoutBuilder(builder: (context, constraints) {
+      // 낮은 화면에서는 여백을 줄여 카드가 한 화면에 더 많이 보이게 한다.
+      final compact = constraints.maxHeight < 700;
+      return SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight - 40),
+          child: IntrinsicHeight(
             child: Column(
               children: [
-                // 그룹이 늘면 카드가 화면 높이를 똑같이 나눠 갖는다.
+                SizedBox(height: compact ? 8 : 40),
+                // 헤더
+                _buildHeader(),
+                SizedBox(height: compact ? 20 : 50),
+                // 그룹 카드들
                 for (final group in Group.values) ...[
-                  if (group != Group.values.first) const SizedBox(height: 20),
-                  Expanded(
-                    child: _buildGroupCard(
-                      group: group,
-                      description: group.tagline,
-                    ),
-                  ),
+                  if (group != Group.values.first)
+                    SizedBox(height: compact ? 12 : 20),
+                  Expanded(child: _buildGroupCard(group: group)),
                 ],
+                SizedBox(height: compact ? 16 : 30),
+                // 하단 텍스트
+                Text(
+                  '그룹을 선택하면 방송·스케줄·영상을 볼 수 있어요.',
+                  style: TextStyle(
+                    color: context.textFaint,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                SizedBox(height: compact ? 4 : 20),
               ],
             ),
           ),
-          const SizedBox(height: 30),
-          // 하단 텍스트
-          Text(
-            '그룹을 선택하면 방송·스케줄·영상을 볼 수 있어요.',
-            style: TextStyle(
-              color: context.textFaint,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
-      ),
-    );
+        ),
+      );
+    });
   }
 
   Widget _buildHeader() {
@@ -206,10 +207,7 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
     );
   }
 
-  Widget _buildGroupCard({
-    required Group group,
-    required String description,
-  }) {
+  Widget _buildGroupCard({required Group group}) {
     final name = group.label;
     final subtitle = group.labelEn;
     final color = AppColors.group(group);
@@ -241,7 +239,10 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
             ),
           ],
         ),
+        // expand: 카드가 내용보다 커질 때(큰 글꼴) 내용을 위에 붙이지 않고
+        // 세로 가운데에 둔다.
         child: Stack(
+          fit: StackFit.expand,
           children: [
             // 배경 패턴
             const Positioned(
@@ -288,8 +289,8 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
                     ),
                   ),
                   const SizedBox(width: 20),
-                  // 텍스트 정보 — 작은 화면·큰 글꼴에서 카드 높이를 넘으면
-                  // 넘치는 대신 통째로 줄여 그린다.
+                  // 텍스트 정보 — 카드 폭을 넘으면(긴 이름·큰 글꼴) 넘치는 대신
+                  // 통째로 줄여 그린다.
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -317,15 +318,6 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
                               letterSpacing: -0.5,
                             ),
                           ),
-                          // const SizedBox(height: 8),
-                          // Text(
-                          //   description,
-                          //   style: TextStyle(
-                          //     fontSize: 13,
-                          //     color: Colors.white.withAlpha(200),
-                          //     fontWeight: FontWeight.w500,
-                          //   ),
-                          // ),
                           const SizedBox(height: 12),
                           // 들어가기 버튼 (누르면 그룹 홈으로 간다 — 예전 문구는 '스케줄 보기')
                           Container(

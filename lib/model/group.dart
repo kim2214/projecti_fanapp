@@ -9,21 +9,18 @@ enum Group {
     id: 'honeyz',
     label: '허니즈',
     labelEn: 'HONEYZ',
-    tagline: '달콤한 매력의 버츄얼 아이돌',
     scheduleCollection: 'schedule',
   ),
   acaxia(
     id: 'acaxia',
     label: '아카시아',
     labelEn: 'ACAXIA',
-    tagline: '신비로운 매력의 버츄얼 아이돌',
     scheduleCollection: 'schedule_acaxia',
   ),
   lymslt(
     id: 'lymslt',
     label: '라임솔트',
     labelEn: 'LYMSLT',
-    tagline: '상큼한 매력의 버츄얼 아이돌',
     scheduleCollection: 'schedule_lymslt',
   );
 
@@ -31,7 +28,6 @@ enum Group {
     required this.id,
     required this.label,
     required this.labelEn,
-    required this.tagline,
     required this.scheduleCollection,
   });
 
@@ -43,9 +39,6 @@ enum Group {
 
   /// 영문 표시 이름 (예: 'HONEYZ')
   final String labelEn;
-
-  /// 그룹 선택 화면 카드의 한 줄 소개
-  final String tagline;
 
   /// 스케줄 Firestore 컬렉션 이름
   final String scheduleCollection;
