@@ -186,16 +186,28 @@ void main() {
       expect(c.liveCachesFromAggregate(members), isNull);
     });
 
-    test('양쪽 그룹이 모두 있으면 두 캐시를 반환', () {
+    test('모든 그룹이 있으면 그룹별 캐시를 반환', () {
       final c = GlobalController();
       final members = <String, dynamic>{
         'damyui': {'status': 'OPEN', 'concurrentUserCount': 10},
         'popopopo': {'status': 'CLOSE'},
+        'ziyu': {'status': 'CLOSE'},
       };
 
       final caches = c.liveCachesFromAggregate(members)!;
       expect(caches[Group.honeyz]!['damyui']!.isLive, isTrue);
       expect(caches[Group.acaxia]!['popopopo']!.isLive, isFalse);
+      expect(caches[Group.lymslt]!['ziyu']!.isLive, isFalse);
+    });
+
+    test('새 그룹이 서버 집계에 아직 없으면 null — 직접 폴링으로 폴백', () {
+      // functions 배포 전의 집계에는 새 그룹 멤버가 없다.
+      final c = GlobalController();
+      final members = <String, dynamic>{
+        'damyui': {'status': 'OPEN'},
+        'popopopo': {'status': 'CLOSE'},
+      };
+      expect(c.liveCachesFromAggregate(members), isNull);
     });
   });
 

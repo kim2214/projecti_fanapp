@@ -18,6 +18,13 @@ enum Group {
     labelEn: 'ACAXIA',
     tagline: '신비로운 매력의 버츄얼 아이돌',
     scheduleCollection: 'schedule_acaxia',
+  ),
+  lymslt(
+    id: 'lymslt',
+    label: '라임솔트',
+    labelEn: 'LYMSLT',
+    tagline: '상큼한 매력의 버츄얼 아이돌',
+    scheduleCollection: 'schedule_lymslt',
   );
 
   const Group({

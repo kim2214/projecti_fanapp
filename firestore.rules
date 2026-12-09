@@ -15,6 +15,10 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+    match /lymslt/{memberKey} {
+      allow read: if true;
+      allow write: if false;
+    }
 
     // 스케줄 (Cloud Function 푸시 트리거 대상)
     match /schedule/{memberKey} {
@@ -22,6 +26,10 @@ service cloud.firestore {
       allow write: if false;
     }
     match /schedule_acaxia/{memberKey} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /schedule_lymslt/{memberKey} {
       allow read: if true;
       allow write: if false;
     }

@@ -314,10 +314,38 @@ class GlobalController extends GetxController {
         youtubeChannelId: 'UC-9fPSlVjMqG3zwbRT2XhXA'),
   ];
 
+  static const List<Member> lymsltMembers = [
+    Member(
+        key: 'ziyu',
+        name: '지유',
+        group: Group.lymslt,
+        chzzkBroadcastId: 'd49ea46669f01de0bad6dbeb197c14fd',
+        youtubeChannelId: 'UCoiobPII1RabqfDv41VxrJg'),
+    Member(
+        key: 'chaerin',
+        name: '채린',
+        group: Group.lymslt,
+        chzzkBroadcastId: '10c977b83435df8a3f216b4f81e6bf13',
+        youtubeChannelId: 'UCzafnOGhtBvE8ZkZSLwGZ9A'),
+    Member(
+        key: 'kaya',
+        name: '카야',
+        group: Group.lymslt,
+        chzzkBroadcastId: 'ddcb26d75f28402d77bfc943c4aed575',
+        youtubeChannelId: 'UCS9NBu_YZbODJoMR2n--Hnw'),
+    Member(
+        key: 'youngyoung',
+        name: '영영',
+        group: Group.lymslt,
+        chzzkBroadcastId: '933988403fe8a6b724920aee3e190dfe',
+        youtubeChannelId: 'UCgwsiRyUBAteGNXEBanpoUw'),
+  ];
+
   /// 그룹별 멤버 카탈로그 (인스턴스 없이 — 백그라운드 isolate의 위젯 갱신용)
   static List<Member> catalogOf(Group group) => switch (group) {
         Group.honeyz => honeyzMembers,
         Group.acaxia => acaxiaMembers,
+        Group.lymslt => lymsltMembers,
       };
 
   /// 그룹별 멤버 목록

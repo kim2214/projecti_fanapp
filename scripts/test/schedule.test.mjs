@@ -22,9 +22,9 @@ const catalog = parseMemberCatalog(
 );
 
 test("실제 functions/index.js 카탈로그를 읽는다", () => {
-  assert.equal(catalog.length, 10);
+  assert.equal(catalog.length, 14);
   assert.deepEqual(catalog[0], { key: "honeychurros", name: "허니츄러스", group: "honeyz" });
-  assert.ok(catalog.every((m) => m.key && m.name && ["honeyz", "acaxia"].includes(m.group)));
+  assert.ok(catalog.every((m) => m.key && m.name && ["honeyz", "acaxia", "lymslt"].includes(m.group)));
 });
 
 test("카탈로그가 없으면 오류", () => {
@@ -49,7 +49,7 @@ test("clear 대상 — 멤버·그룹·all", () => {
   assert.deepEqual(resolveTargets(catalog, "damyui").map((m) => m.key), ["damyui"]);
   assert.equal(resolveTargets(catalog, "acaxia").length, 5);
   assert.ok(resolveTargets(catalog, "acaxia").every((m) => m.group === "acaxia"));
-  assert.equal(resolveTargets(catalog, "all").length, 10);
+  assert.equal(resolveTargets(catalog, "all").length, 14);
   assert.deepEqual(resolveTargets(catalog, "nobody"), []);
 });
 

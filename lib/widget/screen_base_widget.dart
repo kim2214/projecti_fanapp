@@ -184,46 +184,26 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
         ),
         onPressed: () => context.pop(),
       ),
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: themeColor.withAlpha(30),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Image.asset(
-                  group.logoAsset,
-                  fit: BoxFit.contain,
-                ),
-              ),
+      // 그룹이 셋이 되면서 그룹 이름 글자는 뺐다 — 오른쪽 토글이 세 칸이라 이름이
+      // 읽을 수 없을 만큼 줄어들었고, 선택된 토글이 이미 그룹 이름을 보여준다.
+      title: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: themeColor.withAlpha(30),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Image.asset(
+              group.logoAsset,
+              fit: BoxFit.contain,
+              semanticLabel: group.label,
             ),
           ),
-          const SizedBox(width: 10),
-          // 큰 글꼴에선 오른쪽 버튼들에 밀려 "허…"로 잘렸다 — 자르는 대신 줄여서
-          // 이름 전체를 보여준다.
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                group.label,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: context.textMain,
-                ),
-                maxLines: 1,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
       titleSpacing: 0,
       actions: [
@@ -264,9 +244,10 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
   Widget _buildGroupSwitcher(Group group, Color themeColor) {
     // 각 토글의 터치 영역은 위아래 투명 여백으로 48dp를 넘기고, 회색 배경은
     // 토글 바로 바깥(4dp)까지만 그린다 — 보이는 모양은 그대로, 누르기만 쉬워진다.
-    // 라벨은 앱바 공간이 좁아 글꼴 배율을 1.3배까지만 따른다.
+    // 라벨은 앱바 공간이 좁아 글꼴 배율을 1.2배까지만 따른다 (그룹이 셋이라
+    // 1.3배에서는 왼쪽 로고가 눌려 좁아졌다).
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.3,
+      maxScaleFactor: 1.2,
       child: Stack(
         children: [
           Positioned.fill(
@@ -322,7 +303,7 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
             padding: const EdgeInsets.symmetric(vertical: _groupToggleTapInset),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               decoration: BoxDecoration(
                 color: isSelected ? color : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),

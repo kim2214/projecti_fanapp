@@ -1,7 +1,7 @@
 // 멤버 카탈로그 동기화 가드.
 //
 // 멤버 메타데이터(key/name/group/broadcastId)는 두 곳에 손으로 복제돼 있다:
-//   - Dart: GlobalController.honeyzMembers / acaxiaMembers (앱)
+//   - Dart: GlobalController.catalogOf(그룹) — 모든 그룹 (앱)
 //   - JS  : functions/index.js 의 MEMBER_CATALOG (Cloud Function 푸시)
 // 한쪽만 고치면 푸시가 조용히 엉뚱한 멤버로 가거나 누락된다(add-member skill 참고).
 // 이 테스트는 functions/index.js를 파싱해 Dart 카탈로그와 대조하고, 드리프트가
@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projecti_fan_app/controllers/global_controller.dart';
+import 'package:projecti_fan_app/model/group.dart';
 import 'package:projecti_fan_app/model/member.dart';
 
 /// functions/index.js의 MEMBER_CATALOG에서 파싱한 한 항목.
@@ -64,8 +65,7 @@ List<_JsMember> _parseJsCatalog(String source) {
 void main() {
   group('멤버 카탈로그 동기화 (Dart ↔ functions/index.js)', () {
     final dartMembers = <Member>[
-      ...GlobalController.honeyzMembers,
-      ...GlobalController.acaxiaMembers,
+      for (final group in Group.values) ...GlobalController.catalogOf(group),
     ];
 
     late final List<_JsMember> jsMembers;

@@ -14,11 +14,15 @@ void main() {
       expect(Group.acaxia.streamerCollection, 'acaxia');
       expect(Group.honeyz.scheduleCollection, 'schedule');
       expect(Group.acaxia.scheduleCollection, 'schedule_acaxia');
+      expect(Group.lymslt.id, 'lymslt');
+      expect(Group.lymslt.streamerCollection, 'lymslt');
+      expect(Group.lymslt.scheduleCollection, 'schedule_lymslt');
     });
 
     test('fromId는 id로 찾고, 모르는 값·null이면 null', () {
       expect(Group.fromId('honeyz'), Group.honeyz);
       expect(Group.fromId('acaxia'), Group.acaxia);
+      expect(Group.fromId('lymslt'), Group.lymslt);
       expect(Group.fromId('oldgroup'), isNull);
       expect(Group.fromId(''), isNull);
       expect(Group.fromId(null), isNull);
@@ -27,6 +31,7 @@ void main() {
     test('로고 에셋 경로', () {
       expect(Group.honeyz.logoAsset, 'assets/honeyz_logo.png');
       expect(Group.acaxia.logoAsset, 'assets/acaxia_logo.png');
+      expect(Group.lymslt.logoAsset, 'assets/lymslt_logo.png');
     });
   });
 }

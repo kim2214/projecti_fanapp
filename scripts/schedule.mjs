@@ -36,7 +36,7 @@ const DEFAULT_KEY_PATH = join(homedir(), ".config", "projecti-fanapp", "service-
 const FUNCTIONS_INDEX = new URL("../functions/index.js", import.meta.url);
 
 /** 그룹 → 스케줄 컬렉션. functions/index.js 의 트리거 대상과 같아야 한다. */
-export const SCHEDULE_COLLECTIONS = { honeyz: "schedule", acaxia: "schedule_acaxia" };
+export const SCHEDULE_COLLECTIONS = { honeyz: "schedule", acaxia: "schedule_acaxia", lymslt: "schedule_lymslt" };
 const GROUP_IDS = Object.keys(SCHEDULE_COLLECTIONS);
 
 // ── 순수 로직 (scripts/test/schedule.test.mjs 에서 검증) ──

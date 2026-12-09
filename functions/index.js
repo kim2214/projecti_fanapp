@@ -33,11 +33,16 @@ const MEMBER_CATALOG = [
   { key: "blaireRose",   name: "블레어 로즈",    group: "acaxia", broadcastId: "dae2de8eaa005a59163f2e4c045e1aa1" },
   { key: "hasiyo",       name: "하시요",         group: "acaxia", broadcastId: "b33c957eac9335d38e4043c3dca97675" },
   { key: "ryushiho",     name: "류시호",         group: "acaxia", broadcastId: "f36320c432d9f06095ce2cfbbf681c26" },
+  { key: "ziyu",         name: "지유",           group: "lymslt", broadcastId: "d49ea46669f01de0bad6dbeb197c14fd" },
+  { key: "chaerin",      name: "채린",           group: "lymslt", broadcastId: "10c977b83435df8a3f216b4f81e6bf13" },
+  { key: "kaya",         name: "카야",           group: "lymslt", broadcastId: "ddcb26d75f28402d77bfc943c4aed575" },
+  { key: "youngyoung",   name: "영영",           group: "lymslt", broadcastId: "933988403fe8a6b724920aee3e190dfe" },
 ];
 
 const GROUP_LABELS = {
   honeyz: "허니즈",
   acaxia: "아카시아",
+  lymslt: "라임솔트",
 };
 
 /**
@@ -119,6 +124,11 @@ exports.onHoneyzScheduleWrite = onDocumentWritten(
 exports.onAcaxiaScheduleWrite = onDocumentWritten(
   { document: "schedule_acaxia/{memberKey}", region: "asia-northeast3" },
   (event) => handleScheduleWrite("acaxia", event)
+);
+
+exports.onLymsltScheduleWrite = onDocumentWritten(
+  { document: "schedule_lymslt/{memberKey}", region: "asia-northeast3" },
+  (event) => handleScheduleWrite("lymslt", event)
 );
 
 // ─────────────────────────────────────────────────────────────────────────

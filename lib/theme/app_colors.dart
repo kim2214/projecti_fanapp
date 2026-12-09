@@ -29,6 +29,17 @@ class AppColors {
   /// 놓으면 아카시아 쪽 글자만 옅어 보였다.
   static const Color onAcaxia = Color(0xFF15184A);
 
+  // 라임솔트 — 공식 상징색을 확인하지 못해 그룹 이름(라임)에서 따온 임시 색이다.
+  // 로고는 은색 글자뿐이라 색을 뽑을 수 없었다.
+  static const Color lymslt = Color(0xFFC6F24E);
+  static const Color lymsltDark = Color(0xFFB0DC3A);
+
+  /// 라임색 면 위의 글자 (대비 13:1 — 흰 글자는 1.3:1).
+  static const Color onLymslt = Color(0xFF1E2B00);
+
+  /// 밝은 배경 위 라임솔트 글자·아이콘 (흰 배경 대비 5.1:1 — 라임색은 1.3:1).
+  static const Color lymsltTextLight = Color(0xFF4F7A00);
+
   // ── 시맨틱 (라이트) ──
   // Project I 로고의 하늘색 — 알림 강조색(colors.xml notification_accent와 맞춘다)
   static const Color projectI = Color(0xFF31BDEF);
@@ -70,18 +81,23 @@ class AppColors {
   static Color group(Group group) => switch (group) {
         Group.honeyz => honeyz,
         Group.acaxia => acaxia,
+        Group.lymslt => lymslt,
       };
   static Color groupDark(Group group) => switch (group) {
         Group.honeyz => honeyzDark,
         Group.acaxia => acaxiaDark,
+        Group.lymslt => lymsltDark,
       };
 
   /// 그룹 브랜드색 면 위의 글자색 (허니즈는 [onHoneyz], 아카시아는 [onAcaxia]).
   /// 흰 글자는 분홍 위 2.9:1, 라일락 위 1.5:1이라 쓰지 않는다.
   /// 보조 글자도 이 색을 그대로 쓴다(크기·굵기로 구분) — 반투명으로 쓰면 배경과
   /// 섞여 대비가 3:1 안팎으로 떨어진다.
-  static Color onBrand(Color brand) =>
-      brand == acaxia ? onAcaxia : onHoneyz;
+  static Color onBrand(Color brand) {
+    if (brand == acaxia) return onAcaxia;
+    if (brand == lymslt || brand == lymsltDark) return onLymslt;
+    return onHoneyz;
+  }
 }
 
 /// 밝기(brightness)에 따라 전환되는 시맨틱 컬러.
@@ -122,13 +138,20 @@ extension AppColorsX on BuildContext {
         Group.honeyz =>
           isDark ? AppColors.honeyzDark : AppColors.honeyzTextLight,
         Group.acaxia => acaxiaInk,
+        Group.lymslt => lymsltInk,
       };
+
+  /// 라임솔트 글자·아이콘색. 라임색은 밝은 배경에서 거의 안 보여 라이트는 진한
+  /// 톤, 다크는 브랜드색을 쓴다.
+  Color get lymsltInk =>
+      isDark ? AppColors.lymsltDark : AppColors.lymsltTextLight;
 
   /// 켜진 스위치의 색. 브랜드색을 그대로 쓰되, 라일락처럼 옅은 브랜드색은
   /// 켜짐이 꺼짐처럼 흐리게 보여 글자용 진한 톤을 쓴다.
   Color groupSwitchColor(Group group) => switch (group) {
         Group.honeyz => AppColors.honeyz,
         Group.acaxia => acaxiaInk,
+        Group.lymslt => lymsltInk,
       };
 
   /// 생일 글자·아이콘색 (연한 면 위). 라이트는 진한 톤, 다크는 호박색 그대로.
