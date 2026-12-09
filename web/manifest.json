@@ -1,11 +1,11 @@
 {
-    "name": "honeyz_fan_app",
-    "short_name": "honeyz_fan_app",
+    "name": "프로젝트아이 팬앱",
+    "short_name": "프로젝트아이 팬앱",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Project I(프로젝트아이) 비공식 팬앱 — 라이브 상태·스케줄·영상·알림.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

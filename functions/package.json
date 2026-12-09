@@ -1,6 +1,6 @@
 {
   "name": "functions",
-  "description": "Cloud Functions for honeyz fan app",
+  "description": "Cloud Functions for Project I fan app",
   "main": "index.js",
   "engines": {
     "node": "22"
