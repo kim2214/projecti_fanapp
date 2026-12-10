@@ -125,6 +125,15 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
                       selected: {_notificationController.liveMode.value},
                       onSelectionChanged: (selection) =>
                           _notificationController.setLiveMode(selection.first),
+                      // 모든 그룹에 걸친 설정이라 그룹 색을 쓰지 않는다 — 지정하지
+                      // 않으면 테마 기본색(허니즈 분홍)으로 칠해져, 다른 그룹에서
+                      // 열었을 때 아래 스위치 색과 어긋나 보였다.
+                      style: SegmentedButton.styleFrom(
+                        foregroundColor: context.textSub,
+                        selectedForegroundColor: context.textMain,
+                        selectedBackgroundColor: context.textMain.withAlpha(36),
+                        side: BorderSide(color: context.divider),
+                      ),
                     ),
                   )),
               const SizedBox(height: 20),
