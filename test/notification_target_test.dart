@@ -52,7 +52,7 @@ void main() {
       final c = NotificationController(
           subscribeToTopic: (_) async {},
           unsubscribeFromTopic: (_) async {},
-          reportError: (_, __, ___) {});
+          reportError: (error, stack, reason) {});
       c.handleTapData({'type': 'schedule', 'group': 'honeyz'});
       expect(c.pendingTarget.value?.type, NotificationTargetType.schedule);
       expect(c.pendingTarget.value?.group, Group.honeyz);
@@ -62,7 +62,7 @@ void main() {
       final c = NotificationController(
           subscribeToTopic: (_) async {},
           unsubscribeFromTopic: (_) async {},
-          reportError: (_, __, ___) {});
+          reportError: (error, stack, reason) {});
       c.handleTapData({'type': 'widget_refresh'});
       expect(c.pendingTarget.value, isNull);
     });

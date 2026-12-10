@@ -115,7 +115,7 @@ void main() {
       final damyuiId =
           members.firstWhere((m) => m.key == 'damyui').chzzkBroadcastId;
       return ChzzkService(
-        reportError: (_, __, ___) {},
+        reportError: (error, stack, reason) {},
         client: MockClient((request) async {
           chzzkRequests++;
           if (fail) throw http.ClientException('offline');

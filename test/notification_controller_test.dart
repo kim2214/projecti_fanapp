@@ -42,7 +42,7 @@ void main() {
         NotificationController(
           subscribeToTopic: (_) async {},
           unsubscribeFromTopic: (_) async {},
-          reportError: (_, __, reason) => errors?.add(reason),
+          reportError: (error, stack, reason) => errors?.add(reason),
           authorizationStatus: status,
         );
 

@@ -81,7 +81,7 @@ class HomeLiveSection extends StatelessWidget {
         child: StatusMessage(
           compact: true,
           icon: Icons.wifi_off_rounded,
-          iconColor: themeColor.withAlpha(150),
+          iconColor: themeColorDark.withAlpha(170),
           title: '방송 상태를 확인하지 못했어요',
           subtitle: '연결을 확인한 뒤 당겨서 새로고침해 주세요',
         ),
@@ -106,7 +106,7 @@ class HomeLiveSection extends StatelessWidget {
         child: StatusMessage(
           compact: true,
           icon: Icons.nightlight_round,
-          iconColor: themeColor.withAlpha(150),
+          iconColor: themeColorDark.withAlpha(170),
           title: '지금은 방송 중인 멤버가 없어요',
         ),
       );
