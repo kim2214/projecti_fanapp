@@ -89,13 +89,24 @@ class AppColors {
         Group.lymslt => lymsltDark,
       };
 
-  /// 그룹 브랜드색 면 위의 글자색 (허니즈는 [onHoneyz], 아카시아는 [onAcaxia]).
-  /// 흰 글자는 분홍 위 2.9:1, 라일락 위 1.5:1이라 쓰지 않는다.
-  /// 보조 글자도 이 색을 그대로 쓴다(크기·굵기로 구분) — 반투명으로 쓰면 배경과
-  /// 섞여 대비가 3:1 안팎으로 떨어진다.
+  /// 그룹 브랜드색 면 위의 글자색. 흰 글자는 분홍 위 2.9:1, 라일락 위 1.5:1,
+  /// 라임 위 1.3:1이라 쓰지 않는다. 보조 글자도 이 색을 그대로 쓴다(크기·굵기로
+  /// 구분) — 반투명으로 쓰면 배경과 섞여 대비가 3:1 안팎으로 떨어진다.
+  static Color onGroup(Group group) => switch (group) {
+        Group.honeyz => onHoneyz,
+        Group.acaxia => onAcaxia,
+        Group.lymslt => onLymslt,
+      };
+
+  /// [onGroup]의 색 버전 — 그룹 대신 브랜드색([group]·[groupDark])만 들고 있는
+  /// 곳에서 쓴다. 색 값을 그룹 목록에서 찾으므로 브랜드색을 바꾸거나 그룹을
+  /// 추가해도 여기를 따로 고칠 필요가 없다(예전엔 색을 하나씩 비교해, 빠뜨린
+  /// 색이 조용히 허니즈 글자색으로 떨어졌다).
   static Color onBrand(Color brand) {
-    if (brand == acaxia) return onAcaxia;
-    if (brand == lymslt || brand == lymsltDark) return onLymslt;
+    for (final g in Group.values) {
+      if (brand == group(g) || brand == groupDark(g)) return onGroup(g);
+    }
+    assert(false, '그룹 브랜드색이 아닌 색: $brand');
     return onHoneyz;
   }
 }

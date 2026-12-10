@@ -47,10 +47,36 @@ description: 멤버 또는 그룹을 추가/수정/삭제할 때 흩어진 동�
   배지·`allMembers`·생일 푸시(`functions`)는 `Group.values`/`GROUP_LABELS`를 따라
   그려지므로 **코드를 따로 고칠 필요가 없다**(26.12.09). 다만 그룹 수가 늘면
   상단바 토글 폭과 그룹 선택 카드 높이를 실기기에서 확인한다.
-- 컴파일러가 못 잡는 곳: `AppColors.onBrand`(브랜드색 면 위 글자색 — 색으로
-  분기하며 모르는 색은 허니즈 글자색으로 떨어진다), `scripts/schedule.mjs`의
-  `SCHEDULE_COLLECTIONS`, `test/group_test.dart`의 id·컬렉션 계약.
-- 로고 에셋 `assets/<id>_logo.png`, 멤버 에셋 폴더 `assets/<id>/`.
+- 브랜드색 면 위 글자색은 `AppColors.onGroup`(`switch` — 컴파일 오류로 드러남)에
+  추가한다. 색으로 찾는 `AppColors.onBrand`는 그룹 목록을 돌므로 따로 고칠 필요가
+  없다. `test/app_colors_test.dart`가 모든 그룹의 글자색 대비(4.5:1 이상)와
+  그룹끼리 브랜드색이 겹치지 않는지를 검사한다 — 브랜드색만 바꿀 때도 이 테스트가
+  관문이다.
+- 컴파일러가 못 잡는 곳:
+  - 배경 그라데이션 — `group_select_widget.dart`·`splash_screen.dart`·
+    `live_page.dart`의 배경은 그룹 색을 하나씩 적어 넣는다. 새 그룹 색과 `stops`를
+    직접 추가한다.
+  - `scripts/schedule.mjs`의 `SCHEDULE_COLLECTIONS`, `test/group_test.dart`의
+    id·컬렉션 계약.
+- 로고 에셋 `assets/<id>_logo.png`, 멤버 에셋 폴더 `assets/<id>/`(`pubspec.yaml`
+  assets에 폴더 추가). 로고는 **정사각형 심볼형**을 구한다 — 로고 칸이 정사각형
+  (상단바 36dp)이라 가로로 긴 글자 로고는 화질과 무관하게 읽히지 않는다
+  (라임솔트가 그렇다). 가로형뿐이면 글자 주변 여백을 잘라 넣는다.
+
+### 순서와 서버 쪽 함정 (26.12.09 라임솔트 추가 때 겪음)
+
+- **서버를 앱 출시보다 먼저** 끝낸다: `firestore.rules` 배포 → Firestore 프로필
+  문서 생성 → `functions` 배포. 앱의 `liveCachesFromAggregate`는 어느 그룹이든
+  서버 집계(`live_status/current`)에 없으면 집계 전체를 버리고 치지직을 직접
+  조회한다 — 새 그룹이 든 앱이 먼저 나가면 모든 사용자가 폴백으로 떨어진다.
+- 새 스케줄 트리거(`on<Group>ScheduleWrite`)를 처음 배포할 때 기본 컴퓨팅 서비스
+  계정에 **"Eventarc 이벤트 수신자"** 역할이 없으면 403
+  `eventarc.events.receiveEvent`로 실패한다. 이 PC에는 `gcloud`가 없어 역할은
+  사용자가 콘솔(IAM)에서 추가한다. 역할 추가 직후 재배포가 한 번 더 실패할 수
+  있으니 잠시 뒤 다시 시도한다.
+- 기존 사용자는 업데이트하면 새 그룹 스케줄 알림이 기본 켜짐으로 구독된다.
+- 공식 상징색을 못 찾으면 임시 색으로 시작하되 `app_colors.dart`에 임시임을
+  적는다. 무채색 로고에서는 색을 뽑을 수 없다.
 
 ## 검증
 
