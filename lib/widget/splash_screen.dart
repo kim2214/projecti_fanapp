@@ -232,7 +232,7 @@ class _SplashScreenState extends State<SplashScreen>
                 const Icon(
                   Icons.favorite_rounded,
                   size: 16,
-                  color: AppColors.honeyz,
+                  color: AppColors.projectI,
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -292,7 +292,9 @@ class _SplashScreenState extends State<SplashScreen>
             width: 160,
             child: LinearProgressIndicator(
               backgroundColor: context.divider,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.honeyz),
+              // 모든 그룹이 함께 쓰는 화면이라 그룹 색 대신 Project I 하늘색.
+              valueColor:
+                  const AlwaysStoppedAnimation<Color>(AppColors.projectI),
               minHeight: 3,
               borderRadius: BorderRadius.circular(2),
             ),
