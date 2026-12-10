@@ -116,8 +116,9 @@ class _SplashScreenState extends State<SplashScreen>
               AppColors.honeyz.withAlpha(40),
               context.bg,
               AppColors.acaxia.withAlpha(50),
+              AppColors.lymslt.withAlpha(40),
             ],
-            stops: const [0.0, 0.5, 1.0],
+            stops: const [0.0, 0.4, 0.7, 1.0],
           ),
         ),
         child: SafeArea(

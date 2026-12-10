@@ -90,8 +90,9 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
               AppColors.honeyz.withAlpha(30),
               context.bg,
               AppColors.acaxia.withAlpha(30),
+              AppColors.lymslt.withAlpha(30),
             ],
-            stops: const [0.0, 0.5, 1.0],
+            stops: const [0.0, 0.4, 0.7, 1.0],
           ),
         ),
         child: SafeArea(

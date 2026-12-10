@@ -59,8 +59,9 @@ class _LivePageWidgetState extends State<LivePageWidget> {
               AppColors.live.withAlpha(20),
               context.bg,
               AppColors.acaxia.withAlpha(20),
+              AppColors.lymslt.withAlpha(20),
             ],
-            stops: const [0.0, 0.4, 1.0],
+            stops: const [0.0, 0.4, 0.7, 1.0],
           ),
         ),
         child: SafeArea(
