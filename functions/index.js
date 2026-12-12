@@ -6,6 +6,7 @@ const { getMessaging } = require("firebase-admin/messaging");
 const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const {
   parseLiveContent,
+  expireLongFailedLive,
   nextMemberState,
   isQuietHourSkip,
   parseKstOpenDate,
@@ -163,7 +164,12 @@ async function fetchLiveStatus(broadcastId) {
     }
     // 200인데 기대 형식이 아니면(비공식 API 계약 변경 신호) 실패로 처리해 직전
     // 상태를 유지한다 — 판정은 live_logic.parseLiveContent(순수, 테스트 대상).
-    const parsed = parseLiveContent((await res.json()).content);
+    const content = (await res.json()).content;
+    if (content === null) {
+      // 비방송으로 처리된다(parseLiveContent) — 채널 정지·삭제 가능성.
+      console.warn(`chzzk live-status content null: ${broadcastId}`);
+    }
+    const parsed = parseLiveContent(content);
     if (!parsed) {
       console.error(`chzzk live-status 형식 변경 의심 (content.status 없음): ${broadcastId}`);
       return { ok: false };
@@ -227,9 +233,18 @@ exports.pollLiveStatus = onSchedule(
       return;
     }
 
-    const results = await Promise.all(
+    const fetched = await Promise.all(
       MEMBER_CATALOG.map(async (m) => ({ m, r: await fetchLiveStatus(m.broadcastId) }))
     );
+
+    // 한 멤버만 조회가 오래 실패하면 직전 OPEN을 비방송으로 만료한다
+    // (live_logic.expireLongFailedLive). 이후 판정은 만료를 반영한 results로 한다.
+    const anyOk = fetched.some(({ r }) => r.ok);
+    const results = fetched.map(({ m, r }) => {
+      const settled = expireLongFailedLive(prev[m.key], r, anyOk, Date.now());
+      if (settled !== r) console.warn(`live 상태 만료 (조회 실패 지속): ${m.key}`);
+      return { m, r: settled };
+    });
 
     // 다음 상태·알림·종료 판정은 live_logic.nextMemberState(순수 함수, 테스트 대상).
     const nextMembers = {};
@@ -259,10 +274,10 @@ exports.pollLiveStatus = onSchedule(
 
     // 관측성: warn만으로는 폴링이 몇 시간 죽어도 아무도 모른다. 429/403과
     // 전원 실패 지속은 error로 승격해 Cloud Logging 알림 정책에 걸리게 한다.
-    const rateLimited = results.some(
+    const rateLimited = fetched.some(
       ({ r }) => r.httpStatus === 429 || r.httpStatus === 403
     );
-    const consecutiveAllFailures = results.every(({ r }) => !r.ok)
+    const consecutiveAllFailures = !anyOk
       ? (doc.consecutiveAllFailures || 0) + 1
       : 0;
     if (rateLimited) {
@@ -472,7 +487,8 @@ exports.recordFollowerCounts = onSchedule(
     minBackoffSeconds: 60,
   },
   async () => {
-    // 채널 조회는 요청당 20개까지 — 카탈로그 전원(10명)이 한 번에 들어간다.
+    // 채널 조회는 요청당 20개까지 — 카탈로그 전원(현재 14명)이 한 번에 들어간다.
+    // 멤버가 20명을 넘으면 나눠서 조회해야 한다.
     const ids = MEMBER_CATALOG.map((m) => m.broadcastId).join(",");
     const url = `https://openapi.chzzk.naver.com/open/v1/channels?channelIds=${ids}`;
     const res = await fetch(url, {

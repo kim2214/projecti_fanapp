@@ -4,6 +4,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   parseLiveContent,
+  expireLongFailedLive,
   nextMemberState,
   isQuietHourSkip,
   parseKstOpenDate,
@@ -32,11 +33,56 @@ test("parseLiveContent: 정상 content를 집계 결과로 변환", () => {
   });
 });
 
-test("parseLiveContent: content 없음/형식 변경이면 null — CLOSE로 오해석 금지", () => {
+test("parseLiveContent: content 누락/형식 변경이면 null — CLOSE로 오해석 금지", () => {
   assert.equal(parseLiveContent(undefined), null);
-  assert.equal(parseLiveContent(null), null);
   assert.equal(parseLiveContent({}), null);
   assert.equal(parseLiveContent({ status: 123 }), null);
+});
+
+test("parseLiveContent: content가 명시적 null이면 비방송 (채널 정지·삭제 — 클라와 같은 해석)", () => {
+  assert.deepEqual(parseLiveContent(null), {
+    ok: true,
+    status: "CLOSE",
+    liveTitle: null,
+    concurrentUserCount: null,
+    liveCategoryValue: null,
+    openDate: null,
+  });
+});
+
+test("expireLongFailedLive: 한 멤버만 30분 넘게 실패하면 OPEN을 비방송으로 만료", () => {
+  const min = 60 * 1000;
+  const now = Date.UTC(2026, 11, 12, 3, 0);
+  const openSince = (ms) => ({ status: "OPEN", openDate: "d1", updatedAt: { toMillis: () => ms } });
+  const failed = { ok: false };
+
+  const expired = expireLongFailedLive(openSince(now - 31 * min), failed, true, now);
+  assert.equal(expired.ok, true);
+  assert.equal(expired.status, "CLOSE");
+  // 만료 결과를 nextMemberState에 넣으면 세션이 종료로 기록된다.
+  const prev = openSince(now - 31 * min);
+  assert.equal(nextMemberState(prev, expired).ended.openDate, "d1");
+
+  // 경계: 정확히 30분까지는 직전 상태 유지
+  assert.equal(expireLongFailedLive(openSince(now - 30 * min), failed, true, now), failed);
+});
+
+test("expireLongFailedLive: 만료하지 않는 경우", () => {
+  const min = 60 * 1000;
+  const now = Date.UTC(2026, 11, 12, 3, 0);
+  const old = { toMillis: () => now - 120 * min };
+  const failed = { ok: false, httpStatus: 500 };
+  // 전원 실패(차단·장애)는 판단 근거가 없다
+  assert.equal(expireLongFailedLive({ status: "OPEN", updatedAt: old }, failed, false, now), failed);
+  // 비방송이던 멤버는 만료할 것이 없다
+  assert.equal(expireLongFailedLive({ status: "CLOSE", updatedAt: old }, failed, true, now), failed);
+  // 마지막 성공 시각을 모르면 유지
+  assert.equal(expireLongFailedLive({ status: "OPEN" }, failed, true, now), failed);
+  // 첫 관측(직전 상태 없음)
+  assert.equal(expireLongFailedLive(undefined, failed, true, now), failed);
+  // 성공 결과는 그대로
+  const ok = { ok: true, status: "OPEN", openDate: "d1" };
+  assert.equal(expireLongFailedLive({ status: "OPEN", updatedAt: old }, ok, true, now), ok);
 });
 
 test("nextMemberState: 조회 실패면 직전 상태 유지 + 알림 없음", () => {

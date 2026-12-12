@@ -7,8 +7,14 @@
  * 기대 형식이 아니면(비공식 API 계약 변경 신호) null — 호출부가 실패로 취급해
  * 직전 상태를 유지한다. "CLOSE"로 오해석하면 방송 중 멤버 전원이 비방송으로
  * 덮이는 무증상 실패가 된다.
+ *
+ * 단, content가 명시적으로 null이면(채널 정지·삭제 가능성) 비방송으로 본다 —
+ * 클라(ChzzkService.fetchLiveStatus)와 같은 해석이다. 실패로 두면 방송 중이던
+ * 멤버가 집계에 OPEN으로 계속 남는다. 키 자체가 없는 경우(undefined)는 형식
+ * 변경 신호라 여전히 null이다.
  */
 function parseLiveContent(content) {
+  if (content === null) return { ...CLOSED_RESULT };
   if (!content || typeof content.status !== "string") return null;
   return {
     ok: true,
@@ -19,6 +25,45 @@ function parseLiveContent(content) {
     liveCategoryValue: content.liveCategoryValue ?? null,
     openDate: content.openDate ?? null,
   };
+}
+
+/** 비방송으로 확정할 때 쓰는 조회 결과 (parseLiveContent의 반환 형식과 같다). */
+const CLOSED_RESULT = Object.freeze({
+  ok: true,
+  status: "CLOSE",
+  liveTitle: null,
+  concurrentUserCount: null,
+  liveCategoryValue: null,
+  openDate: null,
+});
+
+/**
+ * 한 멤버만 조회가 계속 실패할 때 OPEN을 언제까지 믿을지.
+ * 정상 주기(최대 3분)의 열 배 — 일시 오류로는 넘지 않는다.
+ */
+const LIVE_FAILURE_EXPIRY_MS = 30 * 60 * 1000;
+
+/**
+ * 조회 실패가 오래 이어진 "방송 중" 멤버를 비방송으로 만료한다 — 만료 대상이면
+ * CLOSE 결과를, 아니면 [result]를 그대로 돌려준다.
+ *
+ * nextMemberState는 실패 시 직전 상태를 유지하는데, 만료가 없으면 한 멤버만
+ * 계속 실패할 때(채널 오류 등) 끝난 방송이 집계에 영영 OPEN으로 남는다
+ * (클라 직접 폴링의 mergeDirectPoll과 같은 취지).
+ *
+ * [anyOk]: 이번 주기에 다른 멤버는 조회에 성공했는지. 전원 실패(차단·장애·형식
+ * 변경)는 치지직 전체 문제라 판단 근거가 없으므로 만료하지 않는다.
+ * 마지막 성공 시각(prev.updatedAt)을 모르면 만료하지 않는다.
+ *
+ * 만료가 틀렸더라도(아직 방송 중) 복구는 안전하다 — 같은 openDate엔 다시
+ * 알리지 않고 최고 시청자도 이어받는다(nextMemberState의 끊김 처리).
+ */
+function expireLongFailedLive(prev, result, anyOk, nowMs) {
+  if (result.ok || !anyOk || prev?.status !== "OPEN") return result;
+  const lastOkMs =
+    typeof prev.updatedAt?.toMillis === "function" ? prev.updatedAt.toMillis() : null;
+  if (lastOkMs == null || nowMs - lastOkMs <= LIVE_FAILURE_EXPIRY_MS) return result;
+  return { ...CLOSED_RESULT };
 }
 
 /**
@@ -202,6 +247,7 @@ module.exports = {
   parseLiveContent,
   needsLiveImage,
   parseLiveImageUrl,
+  expireLongFailedLive,
   nextMemberState,
   isQuietHourSkip,
   parseKstOpenDate,

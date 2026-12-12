@@ -102,7 +102,7 @@ GET https://api.chzzk.naver.com/polling/v2/channels/{broadcastId}/live-status
   로그만, Crashlytics 기록 **안 함** (노이즈).
 - **HTTP 비정상 응답 / 파싱 예외** → `FirebaseCrashlytics.recordError(fatal:
   false)`로 기록. 이건 **엔드포인트 계약이 바뀐 신호**이므로 반드시 남긴다.
-- **200인데 `content: null`** → 비방송(null 반환)으로 두고, 별도 reason
+- **200인데 `content: null`** → 비방송(CLOSE 모델 반환)으로 두고, 별도 reason
   (`content 없음 (채널 정지·삭제 가능성)`)으로 **채널당 앱 실행 1회만** 기록한다.
   파싱 실패와 섞여 2분마다 쌓이면 진짜 형식 변경 신호가 묻힌다.
 
@@ -130,7 +130,7 @@ chzzk API가 바뀌어 라이브가 안 뜬다는 리포트가 오면 이 Crashl
   갱신 후 updatedAt이 신선해져 재요청되지 않는다(루프 방지).
 - **백그라운드 갱신 판단**(`LiveWidgetService.resolveStatus`, 순수·테스트 대상):
   서버 집계가 신선하면 그대로(치지직 요청 없음). 집계가 없거나 오래됐거나 읽기
-  실패면 `ChzzkService`로 10명 직접 조회 — 한 명이라도 성공하면 그 결과(실패
+  실패면 `ChzzkService`로 멤버 전원 직접 조회 — 한 명이라도 성공하면 그 결과(실패
   멤버는 비방송으로 보임). 직접 조회도 전원 실패면 집계가 오래된 경우 `stale`
   ("확인 불가"), 집계도 못 읽었으면(오프라인) 기존 스냅샷 유지. 서버·빌링이
   멈춰도 위젯이 30분 주기로 정확해진다. 백그라운드 isolate라 치지직 오류는
@@ -171,6 +171,10 @@ chzzk API가 바뀌어 라이브가 안 뜬다는 리포트가 오면 이 Crashl
   나가는 것을 막는다(`firstRun`은 빈 집계만 막음). 관측 공백이 30분을 넘은
   종료는 종료 시각을 중간값 대신 마지막 OPEN 관측 시각으로 기록(`estimateEndedAtMs`).
 - **실패 시 직전 상태 유지** → 거짓 CLOSE→OPEN 알림 방지 (에러 정책은 클라와 동일).
+  200인데 `content: null`이면 클라처럼 비방송으로 본다(키 누락은 형식 변경 → 실패).
+- **직전 OPEN 만료** (`expireLongFailedLive`, 순수): 다른 멤버는 성공하는데 한
+  멤버만 30분 넘게 실패하면 CLOSE로 만료한다(세션 종료 기록 포함) — 끝난 방송이
+  집계에 영영 OPEN으로 남지 않게. 전원 실패(차단·장애)는 만료하지 않는다.
 - **발송**: 멤버별 토픽 `live_<memberKey>`, 채널 `live_channel`,
   `data: {type:'live', broadcastId, memberKey}`.
 - **방송 기록**: OPEN 동안 `peakConcurrentUserCount`(세션별 최고 시청자)를
