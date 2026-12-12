@@ -11,7 +11,7 @@ LiveSessionModel _session(int day, int? peak) => LiveSessionModel.fromJson({
       'liveTitle': '방송 $day',
       'startedAt': Timestamp.fromDate(DateTime(2026, 9, day, 20)),
       'endedAt': Timestamp.fromDate(DateTime(2026, 9, day, 23)),
-      if (peak != null) 'peakConcurrentUserCount': peak,
+      'peakConcurrentUserCount': ?peak,
     });
 
 void main() {

@@ -177,7 +177,7 @@ class LiveWidgetService {
       return (
         status: {
           for (var i = 0; i < members.length; i++)
-            if (results[i] case final status?) members[i].key: status,
+            members[i].key: ?results[i],
         },
         stale: false,
       );

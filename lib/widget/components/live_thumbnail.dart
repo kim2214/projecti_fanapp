@@ -33,7 +33,7 @@ class _LiveThumbnailState extends State<LiveThumbnail> {
             // 화면 폭만큼만 디코드 — 480px 원본을 그대로 메모리에 올리지 않는다.
             cacheWidth: 720,
             gaplessPlayback: true,
-            errorBuilder: (_, __, ___) {
+            errorBuilder: (_, _, _) {
               // errorBuilder는 build 중에 불리므로 접기는 다음 프레임에 한다.
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted && widget.url == src) {

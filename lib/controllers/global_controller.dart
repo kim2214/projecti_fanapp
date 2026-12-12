@@ -472,7 +472,7 @@ class GlobalController extends GetxController {
           .limit(limit));
       return [
         for (final doc in snapshot.docs)
-          if (FollowerPointModel.fromDoc(doc.id, doc.data()) case final p?) p,
+          ?FollowerPointModel.fromDoc(doc.id, doc.data()),
       ];
     }
 

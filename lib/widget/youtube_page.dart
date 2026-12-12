@@ -245,8 +245,8 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           sliver: SliverList.separated(
             itemCount: 6,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (_, __) => const VideoCardSkeleton(),
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            itemBuilder: (_, _) => const VideoCardSkeleton(),
           ),
         ),
       ],
