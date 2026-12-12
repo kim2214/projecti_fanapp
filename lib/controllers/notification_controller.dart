@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import 'package:projecti_fan_app/controllers/global_controller.dart';
 import 'package:projecti_fan_app/model/group.dart';
 import 'package:projecti_fan_app/model/live_notification_mode.dart';
+import 'package:projecti_fan_app/model/member_catalog.dart';
 import 'package:projecti_fan_app/model/notification_target.dart';
 import 'package:projecti_fan_app/theme/app_colors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -280,10 +281,8 @@ class NotificationController extends GetxController {
         LiveNotificationMode.favorites => favoriteKeys,
       };
 
-  static List<String> get _allMemberKeys => [
-        for (final group in Group.values)
-          for (final m in GlobalController.catalogOf(group)) m.key,
-      ];
+  static List<String> get _allMemberKeys =>
+      [for (final m in MemberCatalog.all) m.key];
 
   /// 진행 중인 재조정의 끝. 다음 재조정은 이 뒤에 이어 붙는다.
   Future<void> _reconcileQueue = Future.value();

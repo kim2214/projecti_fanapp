@@ -13,6 +13,7 @@ import 'package:projecti_fan_app/model/group.dart';
 import 'package:projecti_fan_app/model/live_session_model.dart';
 import 'package:projecti_fan_app/utils/timed_cache.dart';
 import 'package:projecti_fan_app/model/member.dart';
+import 'package:projecti_fan_app/model/member_catalog.dart';
 import 'package:projecti_fan_app/model/schedule_model.dart';
 import 'package:projecti_fan_app/model/streamer_model.dart';
 import 'package:projecti_fan_app/services/chzzk_service.dart';
@@ -246,110 +247,8 @@ class GlobalController extends GetxController {
   /// (라이브 현황 자체는 치지직 직접 폴링으로 폴백하므로 영향이 없다.)
   final RxBool pushServiceDown = false.obs;
 
-  // 멤버 정적 카탈로그 — 멤버 1명의 모든 메타데이터를 Member 객체 하나로 묶는다.
-  // (기존 *Sequence/*NameList/*AssetName/*BrodcastIDList 병렬 리스트를 대체)
-  static const List<Member> honeyzMembers = [
-    Member(
-        key: 'honeychurros',
-        name: '허니츄러스',
-        group: Group.honeyz,
-        chzzkBroadcastId: 'c0d9723cbb75dc223c6aa8a9d4f56002',
-        youtubeChannelId: 'UCkQFRBUPh5mcF1kca4f_DvQ'),
-    Member(
-        key: 'ayauke',
-        name: '아야',
-        group: Group.honeyz,
-        chzzkBroadcastId: 'abe8aa82baf3d3ef54ad8468ee73e7fc',
-        youtubeChannelId: 'UCZcjMonq-hln97npqkYdHjQ'),
-    Member(
-        key: 'damyui',
-        name: '담유이',
-        group: Group.honeyz,
-        chzzkBroadcastId: 'b82e8bc2505e37156b2d1140ba1fc05c',
-        youtubeChannelId: 'UC_XRkKvydFB_wX1dlr7OHrg'),
-    Member(
-        key: 'ddddragon',
-        name: '디디디용',
-        group: Group.honeyz,
-        chzzkBroadcastId: '798e100206987b59805cfb75f927e965',
-        youtubeChannelId: 'UCmNurVU0rTyYqU4W4N0Mbgg'),
-    Member(
-        key: 'ohwayo',
-        name: '오화요',
-        group: Group.honeyz,
-        chzzkBroadcastId: '65a53076fe1a39636082dd6dba8b8a4b',
-        youtubeChannelId: 'UC1RdgfinRXTboGZLZ4xG5Aw'),
-  ];
-
-  static const List<Member> acaxiaMembers = [
-    Member(
-        key: 'popopopo',
-        name: '포포포포',
-        group: Group.acaxia,
-        chzzkBroadcastId: '3e3781d3bd20dadc2f6f6d5d30091195',
-        youtubeChannelId: 'UCXE5gQZ5WIbtT6FJtG2g5ag'),
-    Member(
-        key: 'violetaMone',
-        name: '비올레타 모네',
-        group: Group.acaxia,
-        chzzkBroadcastId: '5c897b3e639045ca6e314bbaff991f73',
-        youtubeChannelId: 'UC0dF0Yr7PVddxuIHp_xsFZg'),
-    Member(
-        key: 'blaireRose',
-        name: '블레어 로즈',
-        group: Group.acaxia,
-        chzzkBroadcastId: 'dae2de8eaa005a59163f2e4c045e1aa1',
-        youtubeChannelId: 'UC4RqkMZg4xRy0gWizubvPLw'),
-    Member(
-        key: 'hasiyo',
-        name: '하시요',
-        group: Group.acaxia,
-        chzzkBroadcastId: 'b33c957eac9335d38e4043c3dca97675',
-        youtubeChannelId: 'UCkmb3uZxHAx10m7QR8XJSpQ'),
-    Member(
-        key: 'ryushiho',
-        name: '류시호',
-        group: Group.acaxia,
-        chzzkBroadcastId: 'f36320c432d9f06095ce2cfbbf681c26',
-        youtubeChannelId: 'UC-9fPSlVjMqG3zwbRT2XhXA'),
-  ];
-
-  static const List<Member> lymsltMembers = [
-    Member(
-        key: 'ziyu',
-        name: '지유',
-        group: Group.lymslt,
-        chzzkBroadcastId: 'd49ea46669f01de0bad6dbeb197c14fd',
-        youtubeChannelId: 'UCoiobPII1RabqfDv41VxrJg'),
-    Member(
-        key: 'chaerin',
-        name: '채린',
-        group: Group.lymslt,
-        chzzkBroadcastId: '10c977b83435df8a3f216b4f81e6bf13',
-        youtubeChannelId: 'UCzafnOGhtBvE8ZkZSLwGZ9A'),
-    Member(
-        key: 'kaya',
-        name: '카야',
-        group: Group.lymslt,
-        chzzkBroadcastId: 'ddcb26d75f28402d77bfc943c4aed575',
-        youtubeChannelId: 'UCS9NBu_YZbODJoMR2n--Hnw'),
-    Member(
-        key: 'youngyoung',
-        name: '영영',
-        group: Group.lymslt,
-        chzzkBroadcastId: '933988403fe8a6b724920aee3e190dfe',
-        youtubeChannelId: 'UCgwsiRyUBAteGNXEBanpoUw'),
-  ];
-
-  /// 그룹별 멤버 카탈로그 (인스턴스 없이 — 백그라운드 isolate의 위젯 갱신용)
-  static List<Member> catalogOf(Group group) => switch (group) {
-        Group.honeyz => honeyzMembers,
-        Group.acaxia => acaxiaMembers,
-        Group.lymslt => lymsltMembers,
-      };
-
   /// 그룹별 멤버 목록
-  List<Member> membersOf(Group group) => catalogOf(group);
+  List<Member> membersOf(Group group) => MemberCatalog.of(group);
 
   /// 선택 그룹의 멤버 목록 (선택 전이면 빈 목록)
   List<Member> get selectedMembers {
@@ -358,8 +257,7 @@ class GlobalController extends GetxController {
   }
 
   /// 모든 그룹 합본 (통합 LIVE 등)
-  List<Member> get allMembers =>
-      [for (final group in Group.values) ...catalogOf(group)];
+  List<Member> get allMembers => MemberCatalog.all;
 
   /// 캐시된 멤버 프로필 (Firestore 문서). 아직 로드 전이거나 문서가 없으면 null.
   StreamerModel? streamerOf(Group group, String key) => streamersOf(group)[key];

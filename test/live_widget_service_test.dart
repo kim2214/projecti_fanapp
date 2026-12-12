@@ -10,7 +10,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:projecti_fan_app/controllers/global_controller.dart';
+import 'package:projecti_fan_app/model/member_catalog.dart';
 import 'package:projecti_fan_app/model/group.dart';
 import 'package:projecti_fan_app/model/live_check_model.dart';
 import 'package:projecti_fan_app/services/chzzk_service.dart';
@@ -18,7 +18,7 @@ import 'package:projecti_fan_app/services/live_widget_service.dart';
 
 void main() {
   final members = [
-    for (final group in Group.values) ...GlobalController.catalogOf(group),
+    for (final group in Group.values) ...MemberCatalog.of(group),
   ];
   final now = DateTime(2026, 8, 28, 21, 0);
 

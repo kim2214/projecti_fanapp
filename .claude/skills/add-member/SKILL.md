@@ -10,7 +10,7 @@ description: 멤버 또는 그룹을 추가/수정/삭제할 때 흩어진 동�
 
 ## 멤버 추가/수정 시 반드시 함께 고칠 곳
 
-1. **`lib/controllers/global_controller.dart`** — `honeyzMembers` / `acaxiaMembers` / `lymsltMembers`
+1. **`lib/model/member_catalog.dart`** (`MemberCatalog`) — `honeyzMembers` / `acaxiaMembers` / `lymsltMembers`
    정적 카탈로그. `Member(key, name, group, chzzkBroadcastId, youtubeChannelId)`
    (`group`은 `Group` enum — functions 쪽 `group` 문자열은 `Group.id`와 일치).
    - `key`: Firestore 문서 키이자 shared_preferences 최애 저장 키 (변경 시 기존 최애 데이터 무효화 주의)
@@ -36,7 +36,7 @@ description: 멤버 또는 그룹을 추가/수정/삭제할 때 흩어진 동�
 - **`lib/model/group.dart`** — `Group` enum에 값 추가(`id`·`label`·`labelEn`·
   `scheduleCollection`). `id`는 기기 저장값·Firestore 컬렉션·FCM 토픽·에셋 폴더에
   쓰이므로 정한 뒤 바꾸지 않는다. 추가하면 `switch`로 분기하는 곳이 컴파일
-  오류로 드러난다 — `GlobalController`의 `catalogOf`(→`membersOf`),
+  오류로 드러난다 — `MemberCatalog.of`(→`GlobalController.membersOf`),
   `AppColors.group`/`groupDark`·`context.groupInk`, `schedule_detail`의 글자색.
   단, 그룹별 캐시(`_schedules`·`_streamers`·`_liveStatus`)는 `Group.values`에서
   자동 생성되므로 **별도 RxMap을 추가할 필요가 없다** — 새 enum 값만 넣으면

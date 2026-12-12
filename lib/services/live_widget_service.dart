@@ -8,9 +8,9 @@ import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:projecti_fan_app/controllers/global_controller.dart';
 import 'package:projecti_fan_app/default_firebase_options.dart';
-import 'package:projecti_fan_app/model/group.dart';
 import 'package:projecti_fan_app/model/live_check_model.dart';
 import 'package:projecti_fan_app/model/member.dart';
+import 'package:projecti_fan_app/model/member_catalog.dart';
 import 'package:projecti_fan_app/services/chzzk_service.dart';
 
 /// Android 홈스크린 위젯("지금 방송 중")에 데이터를 공급한다.
@@ -41,9 +41,7 @@ class LiveWidgetService {
 
   static bool get _supported => !kIsWeb && Platform.isAndroid;
 
-  static List<Member> get _allMembers => [
-        for (final group in Group.values) ...GlobalController.catalogOf(group),
-      ];
+  static List<Member> get _allMembers => MemberCatalog.all;
 
   /// 위젯에 그릴 JSON 페이로드. 방송 중인 멤버만 시청자 수 내림차순.
   ///

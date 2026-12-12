@@ -5,6 +5,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:projecti_fan_app/model/member_catalog.dart';
 import 'package:projecti_fan_app/controllers/global_controller.dart';
 import 'package:projecti_fan_app/model/live_check_model.dart';
 import 'package:projecti_fan_app/model/live_session_model.dart';
@@ -212,7 +213,7 @@ void main() {
   });
 
   group('mergeDirectPoll (직접 폴링 실패 처리)', () {
-    const members = GlobalController.honeyzMembers;
+    const members = MemberCatalog.honeyzMembers;
     final now = DateTime.utc(2026, 10, 29, 12);
     // 모든 멤버를 방금 확인한 상태 (직전 값 유지 대상)
     final fresh = {for (final m in members) m.key: now};
@@ -369,7 +370,7 @@ void main() {
       final urls = c.scheduleImageUrlsOf(Group.honeyz);
 
       // 앞의 멤버가 빠져도 뒤 멤버들이 밀리지 않아야 한다.
-      expect(urls.length, GlobalController.honeyzMembers.length);
+      expect(urls.length, MemberCatalog.honeyzMembers.length);
       expect(urls, [
         '',
         'https://example.com/aya.png',
@@ -392,7 +393,7 @@ void main() {
       final c = GlobalController();
       final urls = c.scheduleImageUrlsOf(Group.acaxia);
 
-      expect(urls.length, GlobalController.acaxiaMembers.length);
+      expect(urls.length, MemberCatalog.acaxiaMembers.length);
       expect(urls.every((u) => u.isEmpty), isTrue);
     });
 
@@ -456,7 +457,7 @@ void main() {
 
   group('hasRecentObservation (위젯에 쓰기 전 그룹별 최근 확인 여부)', () {
     final now = DateTime.utc(2026, 11, 30, 3);
-    final members = GlobalController.acaxiaMembers;
+    final members = MemberCatalog.acaxiaMembers;
 
     test('한 명이라도 최근에 확인했으면 true', () {
       // 한 멤버만 계속 실패해도 그룹 자체는 방금 조회한 것이다.

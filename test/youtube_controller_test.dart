@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:projecti_fan_app/model/member_catalog.dart';
 import 'package:projecti_fan_app/controllers/global_controller.dart';
 import 'package:projecti_fan_app/controllers/youtube_controller.dart';
 import 'package:projecti_fan_app/model/youtube_video_model.dart';
@@ -79,9 +80,9 @@ void main() {
 
   group('loadVideos 멤버 전환', () {
     // honeyz 첫 멤버(허니츄러스)와 다른 멤버(담유이)의 채널 ID
-    final firstChannel = GlobalController.honeyzMembers.first.youtubeChannelId;
+    final firstChannel = MemberCatalog.honeyzMembers.first.youtubeChannelId;
     final damyui =
-        GlobalController.honeyzMembers.firstWhere((m) => m.key == 'damyui');
+        MemberCatalog.honeyzMembers.firstWhere((m) => m.key == 'damyui');
 
     late _FakeYouTubeService service;
     late YouTubeController c;
@@ -192,10 +193,10 @@ void main() {
     }
 
     final honeyzChannels = [
-      for (final m in GlobalController.honeyzMembers) m.youtubeChannelId,
+      for (final m in MemberCatalog.honeyzMembers) m.youtubeChannelId,
     ];
     final acaxiaChannels = [
-      for (final m in GlobalController.acaxiaMembers) m.youtubeChannelId,
+      for (final m in MemberCatalog.acaxiaMembers) m.youtubeChannelId,
     ];
 
     test('캐시 없는 그룹으로 바꾸면 이전 그룹 영상을 비우고 스켈레톤 유지', () async {
@@ -288,7 +289,7 @@ void main() {
 
   group('영속 캐시 복원', () {
     test('깨진 항목이 섞여 있어도 나머지 멤버 캐시는 복원된다', () async {
-      final first = GlobalController.honeyzMembers.first;
+      final first = MemberCatalog.honeyzMembers.first;
       SharedPreferences.setMockInitialValues({
         'yt_member_cache_v1': jsonEncode({
           'broken': 'not-a-map',

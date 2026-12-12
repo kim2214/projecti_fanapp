@@ -21,7 +21,7 @@ const { kstDateKey, followerCountsByKey } = require("./follower_logic");
 
 initializeApp();
 
-// 멤버 정적 카탈로그 — lib/controllers/global_controller.dart 의 Member 카탈로그와
+// 멤버 정적 카탈로그 — lib/model/member_catalog.dart 의 Member 카탈로그와
 // 반드시 동기화한다 (key/name/group/broadcastId). add-member skill 참고.
 const MEMBER_CATALOG = [
   { key: "honeychurros", name: "허니츄러스",     group: "honeyz", broadcastId: "c0d9723cbb75dc223c6aa8a9d4f56002" },
