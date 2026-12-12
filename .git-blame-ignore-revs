@@ -1,0 +1,6 @@
+# 코드 변경 없이 포맷만 바꾼 커밋 — blame에서 건너뛴다.
+# GitHub은 이 파일을 자동으로 쓰고, 로컬은 한 번만 설정한다:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# 26.12.12 - 새 포맷 스타일로 lib·test 전체 재포맷 (Dart 언어 버전 3.12)
+7fcfa797f5629f9167120c63d7a632a47749b118
