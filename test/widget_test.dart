@@ -18,10 +18,14 @@ void main() {
 
     test('viewerCountText는 천 단위 콤마를 붙인다', () {
       expect(
-          LiveCheckModel(concurrentUserCount: 1384).viewerCountText, '1,384명');
+        LiveCheckModel(concurrentUserCount: 1384).viewerCountText,
+        '1,384명',
+      );
       expect(LiveCheckModel(concurrentUserCount: 384).viewerCountText, '384명');
-      expect(LiveCheckModel(concurrentUserCount: 1000000).viewerCountText,
-          '1,000,000명');
+      expect(
+        LiveCheckModel(concurrentUserCount: 1000000).viewerCountText,
+        '1,000,000명',
+      );
       expect(LiveCheckModel(concurrentUserCount: null).viewerCountText, '');
     });
 
@@ -52,8 +56,10 @@ void main() {
       expect(_streamerWithBirthday(null).birthdayLabel, isNull);
       expect(_streamerWithBirthday('abc').birthdayLabel, isNull);
       expect(_streamerWithBirthday('13-40').birthdayLabel, isNull); // 월/일 범위 초과
-      expect(_streamerWithBirthday('2024-03-15').birthdayLabel,
-          isNull); // MM-DD 아님
+      expect(
+        _streamerWithBirthday('2024-03-15').birthdayLabel,
+        isNull,
+      ); // MM-DD 아님
     });
 
     test('daysUntilBirthday는 유효한 생일에 대해 0~366 범위', () {
@@ -115,10 +121,10 @@ void main() {
 }
 
 StreamerModel _streamerWithBirthday(String? birthday) => StreamerModel(
-      name: 'tester',
-      profileName: null,
-      youtube: null,
-      chzzk: null,
-      twitter: null,
-      birthday: birthday,
-    );
+  name: 'tester',
+  profileName: null,
+  youtube: null,
+  chzzk: null,
+  twitter: null,
+  birthday: birthday,
+);

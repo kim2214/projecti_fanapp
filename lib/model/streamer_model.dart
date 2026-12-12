@@ -15,24 +15,25 @@ class StreamerModel {
   final String? cafe;
   final String? discord;
 
-  StreamerModel(
-      {required this.name,
-      required this.profileName,
-      required this.youtube,
-      required this.chzzk,
-      required this.twitter,
-      this.birthday,
-      this.cafe,
-      this.discord});
+  StreamerModel({
+    required this.name,
+    required this.profileName,
+    required this.youtube,
+    required this.chzzk,
+    required this.twitter,
+    this.birthday,
+    this.cafe,
+    this.discord,
+  });
 
   /// Firestore 문서가 없는 멤버용 빈 모델 (프로필 화면 라우트 폴백).
   factory StreamerModel.empty() => StreamerModel(
-        name: null,
-        profileName: null,
-        youtube: null,
-        chzzk: null,
-        twitter: null,
-      );
+    name: null,
+    profileName: null,
+    youtube: null,
+    chzzk: null,
+    twitter: null,
+  );
 
   /// Firestore 문서는 콘솔에서 손으로 고치므로 필드 타입이 틀릴 수 있다
   /// (예: birthday를 숫자·Timestamp로 입력). 문자열이 아닌 값은 없는 것으로

@@ -13,8 +13,11 @@ class HomeEndedTodaySection extends StatelessWidget {
   final Color themeColor;
   final Color themeColorDark;
 
-  const HomeEndedTodaySection(
-      {super.key, required this.themeColor, required this.themeColorDark});
+  const HomeEndedTodaySection({
+    super.key,
+    required this.themeColor,
+    required this.themeColorDark,
+  });
 
   GlobalController get _globalController => Get.find<GlobalController>();
 
@@ -26,7 +29,10 @@ class HomeEndedTodaySection extends StatelessWidget {
   /// 바로 알 수 있게 하고, 탭하면 치지직 채널 다시보기 목록으로 이동한다
   /// (방금 끝난 방송이 맨 위에 온다). 세션 상세는 멤버 탭의 프로필에서 본다.
   Widget _buildEndedTodaySection(
-      BuildContext context, Color themeColor, Color themeColorDark) {
+    BuildContext context,
+    Color themeColor,
+    Color themeColorDark,
+  ) {
     final group = _globalController.currentGroup;
     final entries = _globalController.endedTodaySessions(group);
     if (entries.isEmpty) return const SizedBox.shrink();
@@ -63,8 +69,13 @@ class HomeEndedTodaySection extends StatelessWidget {
                     endIndent: 16,
                     color: context.textFaint.withAlpha(40),
                   ),
-                _buildEndedTodayRow(context, entries[i].member,
-                    entries[i].session, themeColor, themeColorDark),
+                _buildEndedTodayRow(
+                  context,
+                  entries[i].member,
+                  entries[i].session,
+                  themeColor,
+                  themeColorDark,
+                ),
               ],
             ],
           ),
@@ -73,8 +84,13 @@ class HomeEndedTodaySection extends StatelessWidget {
     );
   }
 
-  Widget _buildEndedTodayRow(BuildContext context, Member member,
-      LiveSessionModel session, Color themeColor, Color themeColorDark) {
+  Widget _buildEndedTodayRow(
+    BuildContext context,
+    Member member,
+    LiveSessionModel session,
+    Color themeColor,
+    Color themeColorDark,
+  ) {
     final details = [
       session.durationLabel,
       session.endedAgoLabel(),
@@ -113,8 +129,10 @@ class HomeEndedTodaySection extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           session.liveTitle!,
-                          style:
-                              TextStyle(fontSize: 12, color: context.textSub),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: context.textSub,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -123,15 +141,20 @@ class HomeEndedTodaySection extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           details,
-                          style:
-                              TextStyle(fontSize: 11, color: context.textFaint),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: context.textFaint,
+                          ),
                         ),
                       ],
                     ],
                   ),
                 ),
-                Icon(Icons.play_circle_outline_rounded,
-                    size: 20, color: context.textFaint),
+                Icon(
+                  Icons.play_circle_outline_rounded,
+                  size: 20,
+                  color: context.textFaint,
+                ),
               ],
             ),
           ),

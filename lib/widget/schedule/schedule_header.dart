@@ -48,10 +48,7 @@ class ScheduleHeader extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                   child: Padding(
                     padding: const EdgeInsets.all(8),
-                    child: Image.asset(
-                      group.logoAsset,
-                      fit: BoxFit.contain,
-                    ),
+                    child: Image.asset(group.logoAsset, fit: BoxFit.contain),
                   ),
                 ),
               ),
@@ -63,7 +60,9 @@ class ScheduleHeader extends StatelessWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: themeColor.withAlpha(30),
                         borderRadius: BorderRadius.circular(8),
@@ -105,11 +104,7 @@ class ScheduleHeader extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.people_alt_rounded,
-                  size: 18,
-                  color: themeColorDark,
-                ),
+                Icon(Icons.people_alt_rounded, size: 18, color: themeColorDark),
                 const SizedBox(width: 8),
                 Text(
                   '멤버 $memberCount명',
@@ -120,11 +115,7 @@ class ScheduleHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Container(
-                  width: 1,
-                  height: 16,
-                  color: context.divider,
-                ),
+                Container(width: 1, height: 16, color: context.divider),
                 const SizedBox(width: 12),
                 Icon(
                   Icons.calendar_today_rounded,

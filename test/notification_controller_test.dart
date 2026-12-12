@@ -37,26 +37,32 @@ void main() {
 
   group('알림 권한 상태 (permissionDenied)', () {
     NotificationController controllerWith(
-            Future<AuthorizationStatus> Function() status,
-            {List<String>? errors}) =>
-        NotificationController(
-          subscribeToTopic: (_) async {},
-          unsubscribeFromTopic: (_) async {},
-          reportError: (error, stack, reason) => errors?.add(reason),
-          authorizationStatus: status,
-        );
+      Future<AuthorizationStatus> Function() status, {
+      List<String>? errors,
+    }) => NotificationController(
+      subscribeToTopic: (_) async {},
+      unsubscribeFromTopic: (_) async {},
+      reportError: (error, stack, reason) => errors?.add(reason),
+      authorizationStatus: status,
+    );
 
     test('거부·영구 거부만 꺼짐으로 본다', () {
       expect(
-          NotificationController.isDenied(AuthorizationStatus.denied), isTrue);
+        NotificationController.isDenied(AuthorizationStatus.denied),
+        isTrue,
+      );
       expect(
-          NotificationController.isDenied(
-              AuthorizationStatus.deniedPermanently),
-          isTrue);
-      expect(NotificationController.isDenied(AuthorizationStatus.authorized),
-          isFalse);
-      expect(NotificationController.isDenied(AuthorizationStatus.notDetermined),
-          isFalse);
+        NotificationController.isDenied(AuthorizationStatus.deniedPermanently),
+        isTrue,
+      );
+      expect(
+        NotificationController.isDenied(AuthorizationStatus.authorized),
+        isFalse,
+      );
+      expect(
+        NotificationController.isDenied(AuthorizationStatus.notDetermined),
+        isFalse,
+      );
     });
 
     test('다시 읽으면 바뀐 권한 상태를 반영한다 (설정에서 켜고 복귀)', () async {
@@ -74,8 +80,10 @@ void main() {
 
     test('조회 실패는 던지지 않고 기록만 하며 직전 값을 유지한다', () async {
       final errors = <String>[];
-      final c =
-          controllerWith(() async => throw StateError('boom'), errors: errors);
+      final c = controllerWith(
+        () async => throw StateError('boom'),
+        errors: errors,
+      );
       await c.refreshPermissionStatus();
       expect(c.permissionDenied.value, isFalse);
       expect(errors, ['알림 권한 상태 조회 실패']);
@@ -86,7 +94,10 @@ void main() {
     test("'favorites'(기본)는 최애 집합 그대로", () {
       expect(
         NotificationController.desiredLiveTopics(
-            LiveNotificationMode.favorites, favorites, allKeys),
+          LiveNotificationMode.favorites,
+          favorites,
+          allKeys,
+        ),
         {'b'},
       );
     });
@@ -94,12 +105,18 @@ void main() {
     test("'all'은 최애와 무관하게 전체 멤버", () {
       expect(
         NotificationController.desiredLiveTopics(
-            LiveNotificationMode.all, favorites, allKeys),
+          LiveNotificationMode.all,
+          favorites,
+          allKeys,
+        ),
         {'a', 'b', 'c'},
       );
       expect(
         NotificationController.desiredLiveTopics(
-            LiveNotificationMode.all, const {}, allKeys),
+          LiveNotificationMode.all,
+          const {},
+          allKeys,
+        ),
         {'a', 'b', 'c'},
       );
     });
@@ -107,15 +124,20 @@ void main() {
     test("'off'는 최애가 있어도 빈 집합 — 전부 구독 해제", () {
       expect(
         NotificationController.desiredLiveTopics(
-            LiveNotificationMode.off, favorites, allKeys),
+          LiveNotificationMode.off,
+          favorites,
+          allKeys,
+        ),
         isEmpty,
       );
     });
 
     test('저장값(id)으로 모드를 찾고, 모르는 값은 null — 기본(최애만) 유지', () {
       expect(LiveNotificationMode.fromId('all'), LiveNotificationMode.all);
-      expect(LiveNotificationMode.fromId('favorites'),
-          LiveNotificationMode.favorites);
+      expect(
+        LiveNotificationMode.fromId('favorites'),
+        LiveNotificationMode.favorites,
+      );
       expect(LiveNotificationMode.fromId('off'), LiveNotificationMode.off);
       expect(LiveNotificationMode.fromId('weird'), isNull);
       expect(LiveNotificationMode.fromId(null), isNull);
@@ -174,7 +196,9 @@ void main() {
         unsubscribeFromTopic: fcm.unsubscribe,
       );
       await expectLater(
-          flaky.syncLiveSubscriptions({'damyui'}), throwsException);
+        flaky.syncLiveSubscriptions({'damyui'}),
+        throwsException,
+      );
 
       fail = false;
       await flaky.syncLiveSubscriptions({'damyui'});
@@ -208,7 +232,9 @@ void main() {
         unsubscribeFromTopic: fcm.unsubscribe,
       );
       await expectLater(
-          failing.syncLiveSubscriptions({'damyui'}), throwsException);
+        failing.syncLiveSubscriptions({'damyui'}),
+        throwsException,
+      );
       expect(await _savedTopics(), isNull); // 실패하면 저장하지 않아 다음에 재시도
 
       await failing.syncLiveSubscriptions({}); // 체인이 끊기지 않았다

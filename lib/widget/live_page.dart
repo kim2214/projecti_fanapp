@@ -101,26 +101,30 @@ class _LivePageWidgetState extends State<LivePageWidget> {
                             hasScrollBody: false,
                             // 한 그룹이라도 상태를 못 받았으면 "없음"이 사실이
                             // 아닐 수 있다 (Obx 구독을 위해 여기서 읽는다).
-                            child: _buildEmptyState(_globalController
-                                .liveUnavailableGroups.isNotEmpty),
+                            child: _buildEmptyState(
+                              _globalController
+                                  .liveUnavailableGroups
+                                  .isNotEmpty,
+                            ),
                           )
                         else
                           SliverPadding(
                             padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
                             sliver: SliverList(
-                              delegate: SliverChildBuilderDelegate(
-                                (context, index) {
-                                  final entry = liveMembers[index];
-                                  return LiveMemberCard(
-                                    entry: entry,
-                                    isFavorite: _favorites.isFavorite(
-                                        entry.group, entry.memberKey),
-                                    onTap: () =>
-                                        openChzzkLive(entry.broadcastId),
-                                  );
-                                },
-                                childCount: liveMembers.length,
-                              ),
+                              delegate: SliverChildBuilderDelegate((
+                                context,
+                                index,
+                              ) {
+                                final entry = liveMembers[index];
+                                return LiveMemberCard(
+                                  entry: entry,
+                                  isFavorite: _favorites.isFavorite(
+                                    entry.group,
+                                    entry.memberKey,
+                                  ),
+                                  onTap: () => openChzzkLive(entry.broadcastId),
+                                );
+                              }, childCount: liveMembers.length),
                             ),
                           ),
                       ],
@@ -253,8 +257,9 @@ class _LivePageWidgetState extends State<LivePageWidget> {
         icon: unavailable ? Icons.wifi_off_rounded : Icons.nightlight_round,
         iconColor: AppColors.honeyz.withAlpha(120),
         title: unavailable ? '방송 상태를 확인하지 못했어요' : '지금은 방송 중인 멤버가 없어요',
-        subtitle:
-            unavailable ? '연결을 확인한 뒤 당겨서 새로고침해 주세요' : '방송이 시작되면 여기에 표시됩니다',
+        subtitle: unavailable
+            ? '연결을 확인한 뒤 당겨서 새로고침해 주세요'
+            : '방송이 시작되면 여기에 표시됩니다',
       ),
     );
   }

@@ -71,8 +71,11 @@ class StreamerSocialSection extends StatelessWidget {
             padding: const EdgeInsets.only(left: 8, bottom: 16),
             child: Row(
               children: [
-                Icon(Icons.link_rounded,
-                    size: 20, color: context.groupInk(group)),
+                Icon(
+                  Icons.link_rounded,
+                  size: 20,
+                  color: context.groupInk(group),
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'SNS & 채널',
@@ -85,8 +88,10 @@ class StreamerSocialSection extends StatelessWidget {
               ],
             ),
           ),
-          ...socialLinks.map((link) =>
-              _SocialCard(link: link, group: group, themeColor: themeColor)),
+          ...socialLinks.map(
+            (link) =>
+                _SocialCard(link: link, group: group, themeColor: themeColor),
+          ),
         ],
       ),
     );

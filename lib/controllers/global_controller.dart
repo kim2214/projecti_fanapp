@@ -36,7 +36,7 @@ enum LoadStatus { loading, loaded, failed }
 class GlobalController extends GetxController {
   // 치지직 조회는 테스트에서 주입할 수 있도록 생성자로 받는다 (기본: 공유 인스턴스).
   GlobalController({ChzzkService? chzzk})
-      : _chzzk = chzzk ?? ChzzkService.instance;
+    : _chzzk = chzzk ?? ChzzkService.instance;
 
   final ChzzkService _chzzk;
 
@@ -279,7 +279,7 @@ class GlobalController extends GetxController {
   /// 다음 호출에서 재시도한다 — 예외를 그대로 던지면 fire-and-forget 호출부
   /// (initState·RefreshIndicator·onTap)에서 아무도 잡지 못해 fatal로 집계된다.
   Future<({Map<String, Map<String, dynamic>> docs, bool fromCache})?>
-      _fetchDocsByKey(String collection) async {
+  _fetchDocsByKey(String collection) async {
     try {
       // 타임아웃이 없으면 불안정 네트워크에서 호출부(그룹 선택 버튼 등)가
       // 무한정 "로딩 중"에 갇힌다 — 집계/치지직 조회와 동일한 8초 상한.
@@ -306,12 +306,14 @@ class GlobalController extends GetxController {
       // 타임아웃은 일시적 네트워크 문제 — Crashlytics 노이즈로 남기지 않는다
       // (치지직 폴링의 일시 오류 정책과 동일).
       if (e is! TimeoutException) {
-        unawaited(FirebaseCrashlytics.instance.recordError(
-          e,
-          st,
-          reason: 'Firestore 컬렉션 조회 실패 ($collection)',
-          fatal: false,
-        ));
+        unawaited(
+          FirebaseCrashlytics.instance.recordError(
+            e,
+            st,
+            reason: 'Firestore 컬렉션 조회 실패 ($collection)',
+            fatal: false,
+          ),
+        );
       }
       return null;
     }
@@ -326,7 +328,8 @@ class GlobalController extends GetxController {
   /// 10분간) 사용자에게 아무 안내도 못 한다. 문서가 있는 캐시 응답은 그대로
   /// 쓴다 — 오프라인에서도 화면이 보여야 한다.
   Future<QuerySnapshot<Map<String, dynamic>>> _queryOnline(
-      Query<Map<String, dynamic>> query) async {
+    Query<Map<String, dynamic>> query,
+  ) async {
     final snapshot = await query.get().timeout(_requestTimeout);
     if (snapshot.docs.isEmpty && snapshot.metadata.isFromCache) {
       throw const OfflineEmptyResultException();
@@ -338,17 +341,21 @@ class GlobalController extends GetxController {
   /// 화면은 실패 시 섹션을 숨길 뿐이라, 기록하지 않으면 인덱스 누락 같은
   /// 지속적 실패가 아무 신호 없이 묻힌다. 오프라인·타임아웃은 노이즈라 제외.
   Future<T> _reportingQueryError<T>(
-      String collection, Future<T> Function() query) async {
+    String collection,
+    Future<T> Function() query,
+  ) async {
     try {
       return await query();
     } catch (e, st) {
       if (e is! OfflineEmptyResultException && e is! TimeoutException) {
-        unawaited(FirebaseCrashlytics.instance.recordError(
-          e,
-          st,
-          reason: 'Firestore 조회 실패 ($collection)',
-          fatal: false,
-        ));
+        unawaited(
+          FirebaseCrashlytics.instance.recordError(
+            e,
+            st,
+            reason: 'Firestore 조회 실패 ($collection)',
+            fatal: false,
+          ),
+        );
       }
       rethrow;
     }
@@ -360,8 +367,9 @@ class GlobalController extends GetxController {
     showAppSnackBar('데이터를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.');
   }
 
-  Future<Map<String, ScheduleModel>> loadScheduleFireStore(
-      {bool forceRefresh = false}) async {
+  Future<Map<String, ScheduleModel>> loadScheduleFireStore({
+    bool forceRefresh = false,
+  }) async {
     final group = selectedGroup.value;
     if (group == null) return {};
     final collection = group.scheduleCollection;
@@ -395,8 +403,9 @@ class GlobalController extends GetxController {
     return cache;
   }
 
-  Future<Map<String, StreamerModel>> loadStreamerFireStore(
-      {bool forceRefresh = false}) async {
+  Future<Map<String, StreamerModel>> loadStreamerFireStore({
+    bool forceRefresh = false,
+  }) async {
     final group = selectedGroup.value;
     if (group == null) return {};
 
@@ -429,59 +438,73 @@ class GlobalController extends GetxController {
   // 주기(방송 종료·하루 1회 기록)보다 짧아 신선도 문제는 없다. 앱 재시작 시 비움.
   static const Duration _profileCacheTtl = Duration(minutes: 10);
   final _sessionsCache = TimedCache<List<LiveSessionModel>>(_profileCacheTtl);
-  final _followersCache =
-      TimedCache<List<FollowerPointModel>>(_profileCacheTtl);
+  final _followersCache = TimedCache<List<FollowerPointModel>>(
+    _profileCacheTtl,
+  );
 
   /// 멤버의 지난 방송 세션을 최신순으로 조회한다 (서버 pollLiveStatus가
   /// 방송 종료 시 `live_history/{memberKey}/sessions/`에 기록).
   /// 실패(오프라인 빈 결과 포함) 시 예외를 던진다 — 화면(FutureBuilder)이 섹션
   /// 숨김으로 처리하고, 캐시에 남지 않아 프로필을 다시 열면 재시도된다.
-  Future<List<LiveSessionModel>> fetchRecentSessions(String memberKey,
-      {int limit = 5}) {
+  Future<List<LiveSessionModel>> fetchRecentSessions(
+    String memberKey, {
+    int limit = 5,
+  }) {
     Future<List<LiveSessionModel>> fetch() async {
-      final snapshot = await _queryOnline(_fireStore
-          .collection('live_history')
-          .doc(memberKey)
-          .collection('sessions')
-          .orderBy('endedAt', descending: true)
-          .limit(limit));
+      final snapshot = await _queryOnline(
+        _fireStore
+            .collection('live_history')
+            .doc(memberKey)
+            .collection('sessions')
+            .orderBy('endedAt', descending: true)
+            .limit(limit),
+      );
       return [
         for (final doc in snapshot.docs) LiveSessionModel.fromJson(doc.data()),
       ];
     }
 
     return _sessionsCache.getOrFetch(
-        '$memberKey:$limit', () => _reportingQueryError('live_history', fetch));
+      '$memberKey:$limit',
+      () => _reportingQueryError('live_history', fetch),
+    );
   }
 
   /// 멤버의 치지직 팔로워 수 일별 기록을 최신순으로 조회한다 (서버
   /// recordFollowerCounts가 매일 `follower_history/{memberKey}/daily/`에 기록).
   /// 실패(오프라인 빈 결과 포함) 시 예외를 던진다 — 화면(FutureBuilder)이 섹션
   /// 숨김으로 처리하고, 캐시에 남지 않아 프로필을 다시 열면 재시도된다.
-  Future<List<FollowerPointModel>> fetchFollowerHistory(String memberKey,
-      {int limit = 30}) {
+  Future<List<FollowerPointModel>> fetchFollowerHistory(
+    String memberKey, {
+    int limit = 30,
+  }) {
     Future<List<FollowerPointModel>> fetch() async {
-      final snapshot = await _queryOnline(_fireStore
-          .collection('follower_history')
-          .doc(memberKey)
-          .collection('daily')
-          // 문서 ID(yyyyMMdd) 역순 정렬은 복합 인덱스가 필요해, 인덱스 없이는
-          // FAILED_PRECONDITION으로 실패했다(섹션이 늘 숨겨짐). 서버가 함께 쓰는
-          // recordedAt은 단일 필드라 자동 인덱스로 같은 순서를 얻는다.
-          .orderBy('recordedAt', descending: true)
-          .limit(limit));
+      final snapshot = await _queryOnline(
+        _fireStore
+            .collection('follower_history')
+            .doc(memberKey)
+            .collection('daily')
+            // 문서 ID(yyyyMMdd) 역순 정렬은 복합 인덱스가 필요해, 인덱스 없이는
+            // FAILED_PRECONDITION으로 실패했다(섹션이 늘 숨겨짐). 서버가 함께 쓰는
+            // recordedAt은 단일 필드라 자동 인덱스로 같은 순서를 얻는다.
+            .orderBy('recordedAt', descending: true)
+            .limit(limit),
+      );
       return [
         for (final doc in snapshot.docs)
           ?FollowerPointModel.fromDoc(doc.id, doc.data()),
       ];
     }
 
-    return _followersCache.getOrFetch('$memberKey:$limit',
-        () => _reportingQueryError('follower_history', fetch));
+    return _followersCache.getOrFetch(
+      '$memberKey:$limit',
+      () => _reportingQueryError('follower_history', fetch),
+    );
   }
 
-  Future<Map<String, LiveCheckModel>> liveCheck(
-      {bool forceRefresh = false}) async {
+  Future<Map<String, LiveCheckModel>> liveCheck({
+    bool forceRefresh = false,
+  }) async {
     final group = selectedGroup.value;
     if (group == null) return {};
 
@@ -539,7 +562,9 @@ class GlobalController extends GetxController {
   }
 
   Future<void> _trackLiveRefresh(
-      Group? scope, Future<void> Function() refresh) {
+    Group? scope,
+    Future<void> Function() refresh,
+  ) {
     late final Future<void> tracked;
     tracked = refresh().whenComplete(() {
       if (identical(_liveRefreshInFlight, tracked)) {
@@ -576,7 +601,7 @@ class GlobalController extends GetxController {
         if (!snapshot.metadata.isFromCache) {
           pushServiceDown.value =
               isAggregateStale(data['updatedAt'], now, pushDownMaxAge) &&
-                  !isServerBackingOff(data['rateLimitedUntil'], now);
+              !isServerBackingOff(data['rateLimitedUntil'], now);
         }
         return false;
       }
@@ -620,7 +645,10 @@ class GlobalController extends GetxController {
   /// [LiveWidgetService.refreshFromServer]도 이 판정을 공유한다 — 위젯은 앱과
   /// 달리 직접 폴링 폴백이 없어, 오래된 집계를 그대로 그리면 멈춘 상태가 남는다.
   static bool isAggregateStale(
-      Object? updatedAt, DateTime now, Duration maxAge) {
+    Object? updatedAt,
+    DateTime now,
+    Duration maxAge,
+  ) {
     return updatedAt is Timestamp &&
         now.difference(updatedAt.toDate()) > maxAge;
   }
@@ -643,7 +671,8 @@ class GlobalController extends GetxController {
   /// 기록하므로 어느 그룹도 비지 않는다. (순수 변환 — 테스트 대상)
   @visibleForTesting
   Map<Group, Map<String, LiveCheckModel>>? liveCachesFromAggregate(
-      Map<String, dynamic> members) {
+    Map<String, dynamic> members,
+  ) {
     final caches = {
       for (final group in Group.values)
         group: liveStatusFromAggregate(group, members),
@@ -658,12 +687,15 @@ class GlobalController extends GetxController {
   /// (Firestore 읽기와 분리된 순수 변환 — 테스트 대상)
   @visibleForTesting
   Map<String, LiveCheckModel> liveStatusFromAggregate(
-      Group group, Map<String, dynamic> members) {
+    Group group,
+    Map<String, dynamic> members,
+  ) {
     return {
       for (final member in membersOf(group))
         if (members[member.key] is Map)
           member.key: LiveCheckModel.fromJson(
-              (members[member.key] as Map).cast<String, dynamic>()),
+            (members[member.key] as Map).cast<String, dynamic>(),
+          ),
     };
   }
 
@@ -681,8 +713,13 @@ class GlobalController extends GetxController {
     }
 
     final cache = liveStatusOf(group);
-    final merged = mergeDirectPoll(members, results, cache,
-        observedAt: _liveObservedAt, now: now);
+    final merged = mergeDirectPoll(
+      members,
+      results,
+      cache,
+      observedAt: _liveObservedAt,
+      now: now,
+    );
     cache.value = merged.statuses;
     if (merged.allFailed) {
       if (!liveUnavailableGroups.contains(group)) {
@@ -709,9 +746,13 @@ class GlobalController extends GetxController {
   /// (네트워크와 분리된 순수 병합 — 테스트 대상)
   @visibleForTesting
   static ({Map<String, LiveCheckModel> statuses, bool allFailed})
-      mergeDirectPoll(List<Member> members, List<LiveCheckModel?> results,
-          Map<String, LiveCheckModel> previous,
-          {required Map<String, DateTime> observedAt, required DateTime now}) {
+  mergeDirectPoll(
+    List<Member> members,
+    List<LiveCheckModel?> results,
+    Map<String, LiveCheckModel> previous, {
+    required Map<String, DateTime> observedAt,
+    required DateTime now,
+  }) {
     LiveCheckModel? carried(String key) {
       final at = observedAt[key];
       if (at == null || now.difference(at) > serverStatusMaxAge) return null;
@@ -721,7 +762,8 @@ class GlobalController extends GetxController {
     return (
       statuses: {
         for (var i = 0; i < members.length; i++)
-          members[i].key: results[i] ??
+          members[i].key:
+              results[i] ??
               carried(members[i].key) ??
               LiveCheckModel(status: 'CLOSE', liveTitle: null),
       },
@@ -737,18 +779,25 @@ class GlobalController extends GetxController {
   /// 그룹의 방송 중 멤버가 사라지므로, 모든 그룹을 최근에 확인했을 때만 쓴다.
   void _pushLiveWidget() {
     final now = DateTime.now();
-    final allGroupsFresh = Group.values
-        .every((g) => hasRecentObservation(membersOf(g), _liveObservedAt, now));
+    final allGroupsFresh = Group.values.every(
+      (g) => hasRecentObservation(membersOf(g), _liveObservedAt, now),
+    );
     if (!allGroupsFresh) return;
-    unawaited(LiveWidgetService.push(
-        {for (final g in Group.values) ...liveStatusOf(g)}));
+    unawaited(
+      LiveWidgetService.push({
+        for (final g in Group.values) ...liveStatusOf(g),
+      }),
+    );
   }
 
   /// [members] 중 한 명이라도 [serverStatusMaxAge] 안에 확인됐는지 — 그 그룹을
   /// 최근에 조회했다는 뜻이다. (순수 판정 — 테스트 대상)
   @visibleForTesting
   static bool hasRecentObservation(
-      List<Member> members, Map<String, DateTime> observedAt, DateTime now) {
+    List<Member> members,
+    Map<String, DateTime> observedAt,
+    DateTime now,
+  ) {
     return members.any((m) {
       final at = observedAt[m.key];
       return at != null && now.difference(at) <= serverStatusMaxAge;
@@ -764,14 +813,16 @@ class GlobalController extends GetxController {
       for (final member in members) {
         final status = statuses[member.key];
         if (status != null && status.isLive) {
-          entries.add(LiveMemberEntry(
-            group: member.group,
-            memberKey: member.key,
-            memberName: member.name,
-            assetPath: member.profileAssetPath,
-            broadcastId: member.chzzkBroadcastId,
-            status: status,
-          ));
+          entries.add(
+            LiveMemberEntry(
+              group: member.group,
+              memberKey: member.key,
+              memberName: member.name,
+              assetPath: member.profileAssetPath,
+              broadcastId: member.chzzkBroadcastId,
+              status: status,
+            ),
+          );
         }
       }
     }
@@ -781,8 +832,11 @@ class GlobalController extends GetxController {
     }
 
     // 시청자 수 내림차순 (null은 0으로 취급해 뒤로)
-    entries.sort((a, b) => (b.status.concurrentUserCount ?? 0)
-        .compareTo(a.status.concurrentUserCount ?? 0));
+    entries.sort(
+      (a, b) => (b.status.concurrentUserCount ?? 0).compareTo(
+        a.status.concurrentUserCount ?? 0,
+      ),
+    );
 
     return entries;
   }
@@ -809,15 +863,17 @@ class GlobalController extends GetxController {
       for (final entry in raw.entries)
         if (entry.key is String && entry.value is Map)
           entry.key as String: LiveSessionModel.fromJson(
-              (entry.value as Map).cast<String, dynamic>()),
+            (entry.value as Map).cast<String, dynamic>(),
+          ),
     };
   }
 
   /// 홈 "오늘 방송했어요": 오늘(기기 로컬 날짜) 방송을 마쳤고 지금은 방송 중이
   /// 아닌 멤버를 종료 시각 내림차순으로 반환한다. [now]는 테스트용 주입.
   List<({Member member, LiveSessionModel session})> endedTodaySessions(
-      Group group,
-      {DateTime? now}) {
+    Group group, {
+    DateTime? now,
+  }) {
     final today = now ?? DateTime.now();
     final live = liveStatusOf(group);
     final result = <({Member member, LiveSessionModel session})>[];
@@ -850,14 +906,16 @@ class GlobalController extends GetxController {
       final days = streamer.daysUntilBirthday;
       final label = streamer.birthdayLabel;
       if (days == null || label == null) continue;
-      entries.add(BirthdayEntry(
-        group: group,
-        memberKey: member.key,
-        memberName: member.name,
-        assetPath: member.profileAssetPath,
-        daysUntil: days,
-        dateLabel: label,
-      ));
+      entries.add(
+        BirthdayEntry(
+          group: group,
+          memberKey: member.key,
+          memberName: member.name,
+          assetPath: member.profileAssetPath,
+          daysUntil: days,
+          dateLabel: label,
+        ),
+      );
     }
 
     entries.sort((a, b) => a.daysUntil.compareTo(b.daysUntil));

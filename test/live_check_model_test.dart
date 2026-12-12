@@ -12,26 +12,36 @@ void main() {
       });
       expect(m.thumbnailUrl(now: now), 'https://cdn/a/image_480.jpg?t=7');
       // 같은 10분 안에서는 URL이 같아 이미지 캐시가 재사용된다.
-      expect(m.thumbnailUrl(now: now.add(const Duration(minutes: 9))),
-          'https://cdn/a/image_480.jpg?t=7');
-      expect(m.thumbnailUrl(now: now.add(const Duration(minutes: 10))),
-          'https://cdn/a/image_480.jpg?t=8');
+      expect(
+        m.thumbnailUrl(now: now.add(const Duration(minutes: 9))),
+        'https://cdn/a/image_480.jpg?t=7',
+      );
+      expect(
+        m.thumbnailUrl(now: now.add(const Duration(minutes: 10))),
+        'https://cdn/a/image_480.jpg?t=8',
+      );
     });
 
     test('템플릿이 없거나(직접 폴링) 자리표시자가 없으면 null', () {
       expect(LiveCheckModel(status: 'OPEN').thumbnailUrl(), isNull);
       expect(
-        LiveCheckModel(status: 'OPEN', liveImageUrl: 'https://cdn/a.jpg')
-            .thumbnailUrl(),
+        LiveCheckModel(
+          status: 'OPEN',
+          liveImageUrl: 'https://cdn/a.jpg',
+        ).thumbnailUrl(),
         isNull,
       );
     });
 
     test('toJson/fromJson 라운드트립에 liveImageUrl이 포함된다', () {
-      final m =
-          LiveCheckModel(status: 'OPEN', liveImageUrl: 'https://x/{type}');
+      final m = LiveCheckModel(
+        status: 'OPEN',
+        liveImageUrl: 'https://x/{type}',
+      );
       expect(
-          LiveCheckModel.fromJson(m.toJson()).liveImageUrl, 'https://x/{type}');
+        LiveCheckModel.fromJson(m.toJson()).liveImageUrl,
+        'https://x/{type}',
+      );
     });
   });
 

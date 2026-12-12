@@ -13,9 +13,6 @@ void showAppSnackBar(String message) {
   if (messenger == null) return;
   messenger.removeCurrentSnackBar();
   messenger.showSnackBar(
-    SnackBar(
-      content: Text(message),
-      behavior: SnackBarBehavior.floating,
-    ),
+    SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
   );
 }

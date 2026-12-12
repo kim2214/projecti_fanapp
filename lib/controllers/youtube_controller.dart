@@ -12,24 +12,22 @@ class _MemberVideoCache {
   List<YouTubeVideoModel> videos;
   DateTime lastFetched;
 
-  _MemberVideoCache({
-    required this.videos,
-    required this.lastFetched,
-  });
+  _MemberVideoCache({required this.videos, required this.lastFetched});
 
   bool get isStale => DateTime.now().difference(lastFetched).inMinutes > 10;
 
   Map<String, dynamic> toJson() => {
-        'lastFetched': lastFetched.toIso8601String(),
-        'videos': videos.map((v) => v.toJson()).toList(),
-      };
+    'lastFetched': lastFetched.toIso8601String(),
+    'videos': videos.map((v) => v.toJson()).toList(),
+  };
 
   factory _MemberVideoCache.fromJson(Map<String, dynamic> json) =>
       _MemberVideoCache(
         videos: (json['videos'] as List)
             .map((e) => YouTubeVideoModel.fromJson(e as Map<String, dynamic>))
             .toList(),
-        lastFetched: DateTime.tryParse(json['lastFetched'] as String? ?? '') ??
+        lastFetched:
+            DateTime.tryParse(json['lastFetched'] as String? ?? '') ??
             DateTime(2000),
       );
 }
@@ -40,8 +38,8 @@ class YouTubeController extends GetxController {
   YouTubeController({
     GlobalController? globalController,
     YouTubeService? service,
-  })  : _globalController = globalController ?? Get.find<GlobalController>(),
-        _service = service ?? YouTubeService.instance;
+  }) : _globalController = globalController ?? Get.find<GlobalController>(),
+       _service = service ?? YouTubeService.instance;
 
   final GlobalController _globalController;
   final YouTubeService _service;
@@ -107,8 +105,9 @@ class YouTubeController extends GetxController {
 
   /// 현재 선택된 멤버의 YouTube 채널 페이지 URL
   String? get currentChannelUrl {
-    final channelId =
-        _memberByKey(effectiveSelectedMemberKey)?.youtubeChannelId;
+    final channelId = _memberByKey(
+      effectiveSelectedMemberKey,
+    )?.youtubeChannelId;
     if (channelId == null) return null;
     return 'https://www.youtube.com/channel/$channelId/videos';
   }
@@ -245,8 +244,9 @@ class YouTubeController extends GetxController {
     if (cached != null && !cached.isStale) return List.from(cached.videos);
 
     try {
-      final videos =
-          await _service.getChannelVideos(channelId: member.youtubeChannelId);
+      final videos = await _service.getChannelVideos(
+        channelId: member.youtubeChannelId,
+      );
       if (videos.isNotEmpty) {
         _cache[member.key] = _MemberVideoCache(
           videos: List.from(videos),
@@ -362,8 +362,11 @@ class YouTubeController extends GetxController {
 
   /// 영상들을 게시일 내림차순 정렬해 상위 [limit]개를 반환한다.
   List<YouTubeVideoModel> _sortedLatest(
-      List<YouTubeVideoModel> videos, int limit) {
-    final sorted = [...videos]..sort((a, b) {
+    List<YouTubeVideoModel> videos,
+    int limit,
+  ) {
+    final sorted = [...videos]
+      ..sort((a, b) {
         final aDate = a.publishedAt ?? DateTime(2000);
         final bDate = b.publishedAt ?? DateTime(2000);
         return bDate.compareTo(aDate);
@@ -403,12 +406,14 @@ class YouTubeController extends GetxController {
 
   /// 메모리 캐시 맵을 shared_preferences에 직렬화한다. 실패는 무시 (메모리 캐시는 유지).
   Future<void> _persistCache(
-      String key, Map<String, _MemberVideoCache> map) async {
+    String key,
+    Map<String, _MemberVideoCache> map,
+  ) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final encoded = json.encode(
-        {for (final entry in map.entries) entry.key: entry.value.toJson()},
-      );
+      final encoded = json.encode({
+        for (final entry in map.entries) entry.key: entry.value.toJson(),
+      });
       await prefs.setString(key, encoded);
     } catch (_) {
       // 영속화 실패 무시.

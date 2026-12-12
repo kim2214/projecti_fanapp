@@ -19,12 +19,12 @@ class YouTubeVideoModel {
 
   /// 로컬 캐시 영속화용 직렬화 (shared_preferences)
   Map<String, dynamic> toJson() => {
-        'videoId': videoId,
-        'title': title,
-        'thumbnailUrl': thumbnailUrl,
-        'channelTitle': channelTitle,
-        'publishedAt': publishedAt?.toIso8601String(),
-      };
+    'videoId': videoId,
+    'title': title,
+    'thumbnailUrl': thumbnailUrl,
+    'channelTitle': channelTitle,
+    'publishedAt': publishedAt?.toIso8601String(),
+  };
 
   factory YouTubeVideoModel.fromJson(Map<String, dynamic> json) =>
       YouTubeVideoModel(

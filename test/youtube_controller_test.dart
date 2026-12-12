@@ -29,8 +29,9 @@ class _FakeYouTubeService implements YouTubeService {
   }
 }
 
-List<YouTubeVideoModel> _videos(String prefix) =>
-    [YouTubeVideoModel(videoId: '${prefix}_1', title: '$prefix 영상')];
+List<YouTubeVideoModel> _videos(String prefix) => [
+  YouTubeVideoModel(videoId: '${prefix}_1', title: '$prefix 영상'),
+];
 
 void main() {
   YouTubeController controllerForGroup(Group group) {
@@ -81,8 +82,9 @@ void main() {
   group('loadVideos 멤버 전환', () {
     // honeyz 첫 멤버(허니츄러스)와 다른 멤버(담유이)의 채널 ID
     final firstChannel = MemberCatalog.honeyzMembers.first.youtubeChannelId;
-    final damyui =
-        MemberCatalog.honeyzMembers.firstWhere((m) => m.key == 'damyui');
+    final damyui = MemberCatalog.honeyzMembers.firstWhere(
+      (m) => m.key == 'damyui',
+    );
 
     late _FakeYouTubeService service;
     late YouTubeController c;
@@ -146,8 +148,9 @@ void main() {
 
       final load = c.selectMember(damyui.key);
       await pumpEventQueue();
-      service.pending[damyui.youtubeChannelId]!
-          .completeError(YouTubeServiceException('실패'));
+      service.pending[damyui.youtubeChannelId]!.completeError(
+        YouTubeServiceException('실패'),
+      );
       await load;
 
       expect(c.videoList, isEmpty);
@@ -242,7 +245,9 @@ void main() {
       for (var i = 0; i < honeyzChannels.length; i++) {
         service.pending[honeyzChannels[i]]!.complete([
           YouTubeVideoModel(
-              videoId: 'old_$i', publishedAt: DateTime.utc(2026, 1, 1 + i)),
+            videoId: 'old_$i',
+            publishedAt: DateTime.utc(2026, 1, 1 + i),
+          ),
         ]);
       }
       await firstLoad;
@@ -305,8 +310,9 @@ void main() {
       });
       final global = GlobalController()..selectedGroup.value = Group.honeyz;
       final c = YouTubeController(
-          globalController: global, service: _FakeYouTubeService())
-        ..onInit();
+        globalController: global,
+        service: _FakeYouTubeService(),
+      )..onInit();
 
       await c.loadVideos();
 

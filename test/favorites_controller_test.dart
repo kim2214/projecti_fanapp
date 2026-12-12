@@ -9,7 +9,9 @@ import 'package:projecti_fan_app/model/group.dart';
 void main() {
   group('favoritesFirst (홈·통합 LIVE 최애 우선 정렬)', () {
     List<(Group, String)> arrange(
-        FavoritesController c, List<(Group, String)> items) {
+      FavoritesController c,
+      List<(Group, String)> items,
+    ) {
       return c.favoritesFirst(items, (e) => e.$1, (e) => e.$2);
     }
 
@@ -22,8 +24,12 @@ void main() {
         (Group.honeyz, 'ayauke'),
         (Group.honeyz, 'damyui'),
       ]);
-      expect(result.map((e) => e.$2),
-          ['ohwayo', 'damyui', 'honeychurros', 'ayauke']);
+      expect(result.map((e) => e.$2), [
+        'ohwayo',
+        'damyui',
+        'honeychurros',
+        'ayauke',
+      ]);
     });
 
     test('같은 key라도 그룹이 다르면 최애가 아니다', () {

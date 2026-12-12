@@ -79,11 +79,14 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
   @override
   void initState() {
     super.initState();
-    _notificationTapWorker = ever(_notificationController.pendingTarget,
-        (_) => _openNotificationTarget());
+    _notificationTapWorker = ever(
+      _notificationController.pendingTarget,
+      (_) => _openNotificationTarget(),
+    );
     // 콜드 스타트: 스플래시 동안 이미 들어와 기다리던 탭. PageView가 붙은 뒤 처리한다.
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _openNotificationTarget());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _openNotificationTarget(),
+    );
   }
 
   /// 알림이 가리키는 그룹으로 바꾸고 스케줄 탭(스케줄 알림)이나 멤버 프로필
@@ -114,11 +117,13 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
         }
         _onNavTap(0);
         final key = target.memberKey;
-        final known = key != null &&
+        final known =
+            key != null &&
             _globalController.membersOf(target.group).any((m) => m.key == key);
         if (known) {
-          unawaited(context
-              .push('/streamerDetail?group=${target.group.id}&key=$key'));
+          unawaited(
+            context.push('/streamerDetail?group=${target.group.id}&key=$key'),
+          );
         }
       case NotificationTargetType.videos:
         if (groupChanged) {
@@ -170,7 +175,10 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
   }
 
   PreferredSizeWidget _buildAppBar(
-      Group group, Color themeColor, Color themeColorDark) {
+    Group group,
+    Color themeColor,
+    Color themeColorDark,
+  ) {
     return AppBar(
       backgroundColor: context.bg,
       elevation: 0,
@@ -178,10 +186,7 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
       centerTitle: false,
       leading: IconButton(
         tooltip: '그룹 선택으로',
-        icon: Icon(
-          Icons.arrow_back_rounded,
-          color: context.textMain,
-        ),
+        icon: Icon(Icons.arrow_back_rounded, color: context.textMain),
         onPressed: () => context.pop(),
       ),
       // 그룹이 셋이 되면서 그룹 이름 글자는 뺐다 — 오른쪽 토글이 세 칸이라 이름이
@@ -253,7 +258,8 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
           Positioned.fill(
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                  vertical: _groupToggleTapInset - 4),
+                vertical: _groupToggleTapInset - 4,
+              ),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: context.surfaceAlt,
@@ -282,8 +288,10 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
     );
   }
 
-  static const BoxConstraints _appBarIconConstraints =
-      BoxConstraints(minWidth: 44, minHeight: 48);
+  static const BoxConstraints _appBarIconConstraints = BoxConstraints(
+    minWidth: 44,
+    minHeight: 48,
+  );
 
   /// 그룹 토글의 보이는 알약 위아래에 더하는 투명 터치 여백.
   static const double _groupToggleTapInset = 11;
@@ -295,31 +303,31 @@ class _ScreenBaseWidgetState extends State<ScreenBaseWidget> {
     required VoidCallback onTap,
   }) {
     return TapSemantics(
-        selected: isSelected,
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: _groupToggleTapInset),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              decoration: BoxDecoration(
-                color: isSelected ? color : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color:
-                      isSelected ? AppColors.onBrand(color) : context.textSub,
-                ),
+      selected: isSelected,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: _groupToggleTapInset),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            decoration: BoxDecoration(
+              color: isSelected ? color : Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: isSelected ? AppColors.onBrand(color) : context.textSub,
               ),
             ),
           ),
-        ));
+        ),
+      ),
+    );
   }
 
   Widget _buildBottomNav(Color themeColor, Color themeColorDark) {

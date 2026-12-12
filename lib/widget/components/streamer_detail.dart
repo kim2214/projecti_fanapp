@@ -64,7 +64,10 @@ class _StreamerDetailState extends State<StreamerDetail> {
       // 컨트롤러의 멤버별 캐시를 경유한다 — 프로필을 열 때마다 RSS 재조회 방지.
       _videosFuture = _loadVideos(_member!);
       // 목록은 5개만 보이지만 시청자 추이 차트는 10회를 쓴다 — 한 번에 조회.
-      _sessionsFuture = _global.fetchRecentSessions(widget.memberKey, limit: 10);
+      _sessionsFuture = _global.fetchRecentSessions(
+        widget.memberKey,
+        limit: 10,
+      );
       _followersFuture = _global.fetchFollowerHistory(widget.memberKey);
     }
   }
@@ -91,31 +94,39 @@ class _StreamerDetailState extends State<StreamerDetail> {
         child: Column(
           children: [
             StreamerDetailAppBar(
-                group: widget.group, memberKey: widget.memberKey),
+              group: widget.group,
+              memberKey: widget.memberKey,
+            ),
             Expanded(
               child: CustomScrollView(
                 slivers: [
                   // 프로필·SNS는 스트리머 캐시를 읽으므로 Obx — 데이터가 오기 전에 열어도
                   // (홈 "내 최애" 타일은 로드 전에 누를 수 있다) 도착하면 채워진다.
                   SliverToBoxAdapter(
-                    child: Obx(() => StreamerProfileCard(
-                          group: widget.group,
-                          memberKey: widget.memberKey,
-                          streamer: _streamer,
-                          fallbackName: _member?.name,
-                        )),
+                    child: Obx(
+                      () => StreamerProfileCard(
+                        group: widget.group,
+                        memberKey: widget.memberKey,
+                        streamer: _streamer,
+                        fallbackName: _member?.name,
+                      ),
+                    ),
                   ),
                   // 실시간 LIVE 상태 (방송 중일 때만)
                   SliverToBoxAdapter(
-                    child: Obx(() => StreamerLiveCard(
-                          status: _liveStatus,
-                          broadcastId: _member?.chzzkBroadcastId,
-                        )),
+                    child: Obx(
+                      () => StreamerLiveCard(
+                        status: _liveStatus,
+                        broadcastId: _member?.chzzkBroadcastId,
+                      ),
+                    ),
                   ),
                   // 팔로워 추이 (기록이 있을 때만)
                   SliverToBoxAdapter(
                     child: StreamerFollowerSection(
-                        group: widget.group, future: _followersFuture),
+                      group: widget.group,
+                      future: _followersFuture,
+                    ),
                   ),
                   // 지난 방송 (기록이 있을 때만)
                   SliverToBoxAdapter(
@@ -127,10 +138,12 @@ class _StreamerDetailState extends State<StreamerDetail> {
                   ),
                   // SNS 링크
                   SliverToBoxAdapter(
-                    child: Obx(() => StreamerSocialSection(
-                          group: widget.group,
-                          streamer: _streamer,
-                        )),
+                    child: Obx(
+                      () => StreamerSocialSection(
+                        group: widget.group,
+                        streamer: _streamer,
+                      ),
+                    ),
                   ),
                   // 최신 YouTube 영상
                   SliverToBoxAdapter(

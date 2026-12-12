@@ -27,7 +27,10 @@ class FavoritesController extends GetxController {
   /// [items]를 최애 먼저, 나머지는 뒤로 재배치한다 (각 묶음 안의 순서는 유지).
   /// 홈 "지금 방송 중"과 통합 LIVE가 같은 규칙으로 최애를 앞세운다.
   List<T> favoritesFirst<T>(
-      Iterable<T> items, Group Function(T) groupOf, String Function(T) keyOf) {
+    Iterable<T> items,
+    Group Function(T) groupOf,
+    String Function(T) keyOf,
+  ) {
     bool fav(T e) => isFavorite(groupOf(e), keyOf(e));
     return [...items.where(fav), ...items.where((e) => !fav(e))];
   }
@@ -81,16 +84,16 @@ class FavoritesController extends GetxController {
     if (!Get.isRegistered<NotificationController>()) return;
     final keys = favoriteIds.map((id) => id.split(':').last).toSet();
     unawaited(
-      Get.find<NotificationController>()
-          .syncLiveSubscriptions(keys)
-          .catchError((Object e, StackTrace st) {
-        FirebaseCrashlytics.instance.recordError(
-          e,
-          st,
-          reason: '라이브 알림 토픽 구독 동기화 실패',
-          fatal: false,
-        );
-      }),
+      Get.find<NotificationController>().syncLiveSubscriptions(keys).catchError(
+        (Object e, StackTrace st) {
+          FirebaseCrashlytics.instance.recordError(
+            e,
+            st,
+            reason: '라이브 알림 토픽 구독 동기화 실패',
+            fatal: false,
+          );
+        },
+      ),
     );
   }
 

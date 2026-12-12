@@ -13,5 +13,6 @@ DateTime? parseChzzkOpenDate(String raw) {
   return DateTime.utc(g(1), g(2), g(3), g(4) - 9, g(5), g(6)).toLocal();
 }
 
-final RegExp _kstPattern =
-    RegExp(r'^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$');
+final RegExp _kstPattern = RegExp(
+  r'^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$',
+);

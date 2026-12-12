@@ -16,17 +16,29 @@ class LiveStatsRow extends StatelessWidget {
       runSpacing: 4,
       children: [
         if (status.viewerCountText.isNotEmpty)
-          _stat(context, Icons.visibility_rounded, status.viewerCountText,
-              FontWeight.w600),
+          _stat(
+            context,
+            Icons.visibility_rounded,
+            status.viewerCountText,
+            FontWeight.w600,
+          ),
         if (status.uptime.isNotEmpty)
           _stat(
-              context, Icons.schedule_rounded, status.uptime, FontWeight.w500),
+            context,
+            Icons.schedule_rounded,
+            status.uptime,
+            FontWeight.w500,
+          ),
       ],
     );
   }
 
   Widget _stat(
-      BuildContext context, IconData icon, String text, FontWeight weight) {
+    BuildContext context,
+    IconData icon,
+    String text,
+    FontWeight weight,
+  ) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

@@ -9,6 +9,7 @@ class AppColors {
   // ── 그룹 브랜드 ──
   static const Color honeyz = Color(0xFFFF5E88);
   static const Color honeyzDark = Color(0xFFE84A75);
+
   /// 허니즈 브랜드색(분홍) 면 위의 글자 (분홍 대비 6:1, 진한 분홍 대비 4.7:1 —
   /// 흰 글자는 2.9:1). 아카시아의 [onAcaxia]와 같은 밝기의 아주 진한 톤.
   static const Color onHoneyz = Color(0xFF3D0019);
@@ -79,24 +80,24 @@ class AppColors {
 
   // ── 그룹 헬퍼 (그룹 분기 반복 제거) ──
   static Color group(Group group) => switch (group) {
-        Group.honeyz => honeyz,
-        Group.acaxia => acaxia,
-        Group.lymslt => lymslt,
-      };
+    Group.honeyz => honeyz,
+    Group.acaxia => acaxia,
+    Group.lymslt => lymslt,
+  };
   static Color groupDark(Group group) => switch (group) {
-        Group.honeyz => honeyzDark,
-        Group.acaxia => acaxiaDark,
-        Group.lymslt => lymsltDark,
-      };
+    Group.honeyz => honeyzDark,
+    Group.acaxia => acaxiaDark,
+    Group.lymslt => lymsltDark,
+  };
 
   /// 그룹 브랜드색 면 위의 글자색. 흰 글자는 분홍 위 2.9:1, 라일락 위 1.5:1,
   /// 라임 위 1.3:1이라 쓰지 않는다. 보조 글자도 이 색을 그대로 쓴다(크기·굵기로
   /// 구분) — 반투명으로 쓰면 배경과 섞여 대비가 3:1 안팎으로 떨어진다.
   static Color onGroup(Group group) => switch (group) {
-        Group.honeyz => onHoneyz,
-        Group.acaxia => onAcaxia,
-        Group.lymslt => onLymslt,
-      };
+    Group.honeyz => onHoneyz,
+    Group.acaxia => onAcaxia,
+    Group.lymslt => onLymslt,
+  };
 
   /// [onGroup]의 색 버전 — 그룹 대신 브랜드색([group]·[groupDark])만 들고 있는
   /// 곳에서 쓴다. 색 값을 그룹 목록에서 찾으므로 브랜드색을 바꾸거나 그룹을
@@ -146,11 +147,10 @@ extension AppColorsX on BuildContext {
   /// 그룹색 글자·아이콘 톤 (흰 배경 위). 허니즈는 라이트에서 진한 분홍
   /// ([AppColors.honeyzTextLight]), 아카시아는 [acaxiaInk].
   Color groupInk(Group group) => switch (group) {
-        Group.honeyz =>
-          isDark ? AppColors.honeyzDark : AppColors.honeyzTextLight,
-        Group.acaxia => acaxiaInk,
-        Group.lymslt => lymsltInk,
-      };
+    Group.honeyz => isDark ? AppColors.honeyzDark : AppColors.honeyzTextLight,
+    Group.acaxia => acaxiaInk,
+    Group.lymslt => lymsltInk,
+  };
 
   /// 라임솔트 글자·아이콘색. 라임색은 밝은 배경에서 거의 안 보여 라이트는 진한
   /// 톤, 다크는 브랜드색을 쓴다.
@@ -160,10 +160,10 @@ extension AppColorsX on BuildContext {
   /// 켜진 스위치의 색. 브랜드색을 그대로 쓰되, 라일락처럼 옅은 브랜드색은
   /// 켜짐이 꺼짐처럼 흐리게 보여 글자용 진한 톤을 쓴다.
   Color groupSwitchColor(Group group) => switch (group) {
-        Group.honeyz => AppColors.honeyz,
-        Group.acaxia => acaxiaInk,
-        Group.lymslt => lymsltInk,
-      };
+    Group.honeyz => AppColors.honeyz,
+    Group.acaxia => acaxiaInk,
+    Group.lymslt => lymsltInk,
+  };
 
   /// 생일 글자·아이콘색 (연한 면 위). 라이트는 진한 톤, 다크는 호박색 그대로.
   Color get birthdayInk =>

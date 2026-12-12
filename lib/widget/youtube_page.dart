@@ -47,12 +47,16 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
       // 칩을 칩 줄 가운데로: 현재 화면상 위치만큼 스크롤 값을 옮긴다.
       final chipLeft = chip.localToGlobal(Offset.zero, ancestor: viewport).dx;
       final position = _chipScrollController.position;
-      final target = (position.pixels +
-              chipLeft -
-              (viewport.size.width - chip.size.width) / 2)
-          .clamp(position.minScrollExtent, position.maxScrollExtent);
-      _chipScrollController.animateTo(target,
-          duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+      final target =
+          (position.pixels +
+                  chipLeft -
+                  (viewport.size.width - chip.size.width) / 2)
+              .clamp(position.minScrollExtent, position.maxScrollExtent);
+      _chipScrollController.animateTo(
+        target,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
     });
   }
 
@@ -72,10 +76,14 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
     });
     // 로딩 화면과 본문은 서로 다른 트리라, 로딩이 끝나면 칩 줄이 새로 만들어져
     // 맨 앞으로 돌아간다 — 선택 칩이 화면 밖에 남지 않게 다시 맞춘다.
-    _loadingWorker =
-        ever(youtubeController.isLoading, (_) => _revealSelectedChip());
-    _memberChangeWorker =
-        ever(youtubeController.selectedMemberKey, (_) => _revealSelectedChip());
+    _loadingWorker = ever(
+      youtubeController.isLoading,
+      (_) => _revealSelectedChip(),
+    );
+    _memberChangeWorker = ever(
+      youtubeController.selectedMemberKey,
+      (_) => _revealSelectedChip(),
+    );
     _revealSelectedChip();
   }
 
@@ -151,17 +159,14 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             sliver: SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: YouTubeVideoCard(
-                      video: youtubeController.videoList[index],
-                    ),
-                  );
-                },
-                childCount: youtubeController.videoList.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: YouTubeVideoCard(
+                    video: youtubeController.videoList[index],
+                  ),
+                );
+              }, childCount: youtubeController.videoList.length),
             ),
           ),
           // 채널에 영상이 없으면 빈 화면 대신 안내한다.
@@ -263,7 +268,6 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
     );
   }
 
-
   Widget _buildMemberSelector() {
     final members = youtubeController.currentMembers;
     final selectedKey = youtubeController.effectiveSelectedMemberKey;
@@ -276,24 +280,25 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
         controller: _chipScrollController,
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Row(children: [
-          for (final member in members)
-            YouTubeMemberChip(
-              key: member.key == selectedKey ? _selectedChipKey : null,
-              member: member,
-              isSelected: member.key == selectedKey,
-              onTap: () {
-                youtubeController.selectMember(member.key);
-                if (_scrollController.hasClients) {
-                  _scrollController.jumpTo(0);
-                }
-              },
-            ),
-        ]),
+        child: Row(
+          children: [
+            for (final member in members)
+              YouTubeMemberChip(
+                key: member.key == selectedKey ? _selectedChipKey : null,
+                member: member,
+                isSelected: member.key == selectedKey,
+                onTap: () {
+                  youtubeController.selectMember(member.key);
+                  if (_scrollController.hasClients) {
+                    _scrollController.jumpTo(0);
+                  }
+                },
+              ),
+          ],
+        ),
       ),
     );
   }
-
 
   Widget _buildErrorState() {
     // 당겨서 새로고침으로도 다시 시도할 수 있다.

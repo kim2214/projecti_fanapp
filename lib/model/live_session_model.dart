@@ -40,8 +40,8 @@ class LiveSessionModel {
           ? startedAt.toDate()
           : (openDate is String ? parseChzzkOpenDate(openDate) : null),
       endedAt: endedAt is Timestamp ? endedAt.toDate() : null,
-      peakConcurrentUserCount:
-          (json['peakConcurrentUserCount'] as num?)?.toInt(),
+      peakConcurrentUserCount: (json['peakConcurrentUserCount'] as num?)
+          ?.toInt(),
     );
   }
 

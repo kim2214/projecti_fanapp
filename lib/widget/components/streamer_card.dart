@@ -37,11 +37,7 @@ class StreamerCard extends StatelessWidget {
       children: [
         _buildCard(context),
         // 최애(즐겨찾기) 토글 버튼
-        Positioned(
-          top: 0,
-          right: 0,
-          child: _buildFavoriteButton(),
-        ),
+        Positioned(top: 0, right: 0, child: _buildFavoriteButton()),
       ],
     );
   }
@@ -52,162 +48,167 @@ class StreamerCard extends StatelessWidget {
     final showBirthday = birthdayDays != null && birthdayDays <= 7;
 
     return TapSemantics(
-        child: GestureDetector(
-      onTap: () {
-        context.push('/streamerDetail?group=${group.id}&key=$assetName');
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: context.surface,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: isLive
-                  ? AppColors.live.withAlpha(40)
-                  : themeColor.withAlpha(25),
-              blurRadius: 15,
-              offset: const Offset(0, 6),
-            ),
-          ],
-          border: isLive ? Border.all(color: AppColors.live, width: 2.5) : null,
-        ),
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 프로필 이미지
-                Expanded(
-                  flex: 3,
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(20),
-                      topRight: Radius.circular(20),
-                    ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            themeColor.withAlpha(30),
-                            themeColor.withAlpha(60),
+      child: GestureDetector(
+        onTap: () {
+          context.push('/streamerDetail?group=${group.id}&key=$assetName');
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: context.surface,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: isLive
+                    ? AppColors.live.withAlpha(40)
+                    : themeColor.withAlpha(25),
+                blurRadius: 15,
+                offset: const Offset(0, 6),
+              ),
+            ],
+            border: isLive
+                ? Border.all(color: AppColors.live, width: 2.5)
+                : null,
+          ),
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 프로필 이미지
+                  Expanded(
+                    flex: 3,
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(20),
+                        topRight: Radius.circular(20),
+                      ),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              themeColor.withAlpha(30),
+                              themeColor.withAlpha(60),
+                            ],
+                          ),
+                        ),
+                        // 방송 제목 띠는 사진 영역 안 아래쪽에 붙인다 — 카드 바닥 기준
+                        // 고정 위치로 띄우면 글꼴을 키웠을 때 이름을 덮는다.
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.asset(
+                              Member.profileAssetPathOf(group, assetName),
+                              fit: BoxFit.cover,
+                            ),
+                            if (isLive &&
+                                status.liveTitle != null &&
+                                status.liveTitle!.isNotEmpty)
+                              Positioned(
+                                left: 8,
+                                right: 8,
+                                bottom: 8,
+                                child: _buildLiveTitle(status.liveTitle!),
+                              ),
                           ],
                         ),
                       ),
-                      // 방송 제목 띠는 사진 영역 안 아래쪽에 붙인다 — 카드 바닥 기준
-                      // 고정 위치로 띄우면 글꼴을 키웠을 때 이름을 덮는다.
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset(
-                            Member.profileAssetPathOf(group, assetName),
-                            fit: BoxFit.cover,
-                          ),
-                          if (isLive &&
-                              status.liveTitle != null &&
-                              status.liveTitle!.isNotEmpty)
-                            Positioned(
-                              left: 8,
-                              right: 8,
-                              bottom: 8,
-                              child: _buildLiveTitle(status.liveTitle!),
-                            ),
-                        ],
+                    ),
+                  ),
+                  // 이름 및 정보
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.surface,
+                      borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(20),
+                        bottomRight: Radius.circular(20),
                       ),
                     ),
-                  ),
-                ),
-                // 이름 및 정보
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: context.surface,
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(20),
-                      bottomRight: Radius.circular(20),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        memberName,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: context.textMain,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          memberName,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: context.textMain,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      // LIVE 배지는 이름 줄이 아니라 그룹 줄에 둔다 — 이름과 같은 줄이면
-                      // 글꼴을 키웠을 때 이름이 잘린다.
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              group.label,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: themeColorDark,
-                                fontWeight: FontWeight.w500,
+                        const SizedBox(height: 4),
+                        // LIVE 배지는 이름 줄이 아니라 그룹 줄에 둔다 — 이름과 같은 줄이면
+                        // 글꼴을 키웠을 때 이름이 잘린다.
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                group.label,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: themeColorDark,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          if (isLive)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.live,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.circle,
-                                    size: 6,
-                                    color: Colors.white,
-                                  ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'LIVE',
-                                    style: TextStyle(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700,
+                            if (isLive)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.live,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.circle,
+                                      size: 6,
                                       color: Colors.white,
-                                      letterSpacing: 0.5,
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'LIVE',
+                                      style: TextStyle(
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-            // 생일 임박 배지 (7일 이내)
-            if (showBirthday)
-              Positioned(
-                top: 8,
-                left: 8,
-                child: _buildBirthdayBadge(birthdayDays),
+                ],
               ),
-          ],
+              // 생일 임박 배지 (7일 이내)
+              if (showBirthday)
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: _buildBirthdayBadge(birthdayDays),
+                ),
+            ],
+          ),
         ),
       ),
-    ));
+    );
   }
 
   /// 라이브 중일 때 사진 아래쪽에 겹쳐 보여 주는 방송 제목 띠.

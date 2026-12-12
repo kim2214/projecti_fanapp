@@ -111,39 +111,49 @@ class _HomeDashboardWidgetState extends State<HomeDashboardWidget>
                   icon: Icons.podcasts_rounded,
                   title: '지금 방송 중',
                   color: AppColors.live,
-                  trailing: HomeMoreLink('전체보기',
-                      onTap: () => context.push('/livePage')),
+                  trailing: HomeMoreLink(
+                    '전체보기',
+                    onTap: () => context.push('/livePage'),
+                  ),
                 ),
               ),
               // 섹션마다 자체 Obx — 라이브 맵이 2분마다 바뀌어도 헤더·배너·영상은
               // 다시 빌드하지 않는다. 바깥 Obx는 선택 그룹만 구독한다.
               SliverToBoxAdapter(
                 child: HomeLiveSection(
-                    group: group,
-                    themeColor: themeColor,
-                    themeColorDark: themeColorDark),
+                  group: group,
+                  themeColor: themeColor,
+                  themeColorDark: themeColorDark,
+                ),
               ),
               // 내 최애 (현재 그룹에 최애가 없으면 통째로 생략)
               SliverToBoxAdapter(
                 child: HomeFavoritesSection(
-                    group: group,
-                    themeColor: themeColor,
-                    themeColorDark: themeColorDark),
+                  group: group,
+                  themeColor: themeColor,
+                  themeColorDark: themeColorDark,
+                ),
               ),
               // 오늘 방송했어요 (기록 없으면 통째로 생략)
               SliverToBoxAdapter(
                 child: HomeEndedTodaySection(
-                    themeColor: themeColor, themeColorDark: themeColorDark),
+                  themeColor: themeColor,
+                  themeColorDark: themeColorDark,
+                ),
               ),
               // 다가오는 생일 (데이터 없으면 통째로 생략)
               SliverToBoxAdapter(
                 child: HomeBirthdaySection(
-                    themeColor: themeColor, themeColorDark: themeColorDark),
+                  themeColor: themeColor,
+                  themeColorDark: themeColorDark,
+                ),
               ),
               // 주간 스케줄 바로가기
               SliverToBoxAdapter(
                 child: _buildScheduleBanner(
-                    themeColor, AppColors.groupDark(group)),
+                  themeColor,
+                  AppColors.groupDark(group),
+                ),
               ),
               // 최신 영상
               SliverToBoxAdapter(
@@ -151,8 +161,10 @@ class _HomeDashboardWidgetState extends State<HomeDashboardWidget>
                   icon: Icons.play_circle_fill_rounded,
                   title: '최신 영상',
                   color: const Color(0xFFFF0000),
-                  trailing: HomeMoreLink('더보기',
-                      onTap: () => widget.onNavigateToTab(3)),
+                  trailing: HomeMoreLink(
+                    '더보기',
+                    onTap: () => widget.onNavigateToTab(3),
+                  ),
                 ),
               ),
               Obx(() => _buildLatestVideos()),
@@ -190,10 +202,7 @@ class _HomeDashboardWidgetState extends State<HomeDashboardWidget>
               borderRadius: BorderRadius.circular(16),
               child: Padding(
                 padding: const EdgeInsets.all(7),
-                child: Image.asset(
-                  group.logoAsset,
-                  fit: BoxFit.contain,
-                ),
+                child: Image.asset(group.logoAsset, fit: BoxFit.contain),
               ),
             ),
           ),
@@ -203,8 +212,10 @@ class _HomeDashboardWidgetState extends State<HomeDashboardWidget>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: themeColor.withAlpha(30),
                     borderRadius: BorderRadius.circular(8),
@@ -245,73 +256,74 @@ class _HomeDashboardWidgetState extends State<HomeDashboardWidget>
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
       child: TapSemantics(
-          child: GestureDetector(
-        onTap: () => widget.onNavigateToTab(1),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [themeColor, themeColorDark],
+        child: GestureDetector(
+          onTap: () => widget.onNavigateToTab(1),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [themeColor, themeColorDark],
+              ),
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: themeColor.withAlpha(70),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
             ),
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: themeColor.withAlpha(70),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: onBanner.withAlpha(50),
-                  borderRadius: BorderRadius.circular(12),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: onBanner.withAlpha(50),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.calendar_month_rounded,
+                    color: onBanner,
+                    size: 22,
+                  ),
                 ),
-                child: Icon(
-                  Icons.calendar_month_rounded,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '주간 스케줄',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: onBanner,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '멤버들의 이번 주 방송 일정',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.onBrand(themeColor),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
                   color: onBanner,
-                  size: 22,
+                  size: 16,
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '주간 스케줄',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: onBanner,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '멤버들의 이번 주 방송 일정',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.onBrand(themeColor),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: onBanner,
-                size: 16,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      )),
+      ),
     );
   }
 
@@ -330,8 +342,11 @@ class _HomeDashboardWidgetState extends State<HomeDashboardWidget>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.help_outline_rounded,
-                      size: 16, color: context.textFaint),
+                  Icon(
+                    Icons.help_outline_rounded,
+                    size: 16,
+                    color: context.textFaint,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '도움말 · 문의 · 앱 정보',
@@ -394,17 +409,12 @@ class _HomeDashboardWidgetState extends State<HomeDashboardWidget>
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       sliver: SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: YouTubeVideoCard(
-                video: videos[index],
-              ),
-            );
-          },
-          childCount: videos.length,
-        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: YouTubeVideoCard(video: videos[index]),
+          );
+        }, childCount: videos.length),
       ),
     );
   }

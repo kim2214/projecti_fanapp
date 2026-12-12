@@ -20,18 +20,27 @@ void main() {
   test('ID 길이가 8이 아니면 null', () {
     expect(FollowerPointModel.fromDoc('2026101', {'followerCount': 1}), isNull);
     expect(
-        FollowerPointModel.fromDoc('202610180', {'followerCount': 1}), isNull);
+      FollowerPointModel.fromDoc('202610180', {'followerCount': 1}),
+      isNull,
+    );
   });
 
   test('ID에 숫자 아닌 부분이 있으면 null', () {
-    expect(FollowerPointModel.fromDoc('2026XX18', {'followerCount': 1}), isNull);
+    expect(
+      FollowerPointModel.fromDoc('2026XX18', {'followerCount': 1}),
+      isNull,
+    );
   });
 
   test('followerCount가 없거나 숫자가 아니면 null', () {
     expect(FollowerPointModel.fromDoc('20261018', {}), isNull);
-    expect(FollowerPointModel.fromDoc('20261018', {'followerCount': 'abc'}),
-        isNull);
-    expect(FollowerPointModel.fromDoc('20261018', {'followerCount': null}),
-        isNull);
+    expect(
+      FollowerPointModel.fromDoc('20261018', {'followerCount': 'abc'}),
+      isNull,
+    );
+    expect(
+      FollowerPointModel.fromDoc('20261018', {'followerCount': null}),
+      isNull,
+    );
   });
 }

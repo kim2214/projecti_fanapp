@@ -6,7 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:projecti_fan_app/services/youtube_service.dart';
 
 /// 실제 YouTube 채널 RSS(feeds/videos.xml)와 동일한 구조의 샘플.
-String _feed(String entries) => '''
+String _feed(String entries) =>
+    '''
 <?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"
       xmlns:media="http://search.yahoo.com/mrss/"
@@ -79,10 +80,13 @@ void main() {
 
     test('썸네일이 빠진 엔트리는 영상 ID로 기본 썸네일 주소를 만든다', () {
       final videos = YouTubeService.parseFeed(
-          _feed(_entry(videoId: 'VIDEO_2', thumbnailUrl: null)));
+        _feed(_entry(videoId: 'VIDEO_2', thumbnailUrl: null)),
+      );
 
-      expect(videos.single.thumbnailUrl,
-          'https://i.ytimg.com/vi/VIDEO_2/hqdefault.jpg');
+      expect(
+        videos.single.thumbnailUrl,
+        'https://i.ytimg.com/vi/VIDEO_2/hqdefault.jpg',
+      );
     });
 
     test('entry가 없는 피드는 빈 목록', () {
@@ -90,8 +94,9 @@ void main() {
     });
 
     test('published 형식이 잘못되면 publishedAt은 null (나머지는 파싱)', () {
-      final videos =
-          YouTubeService.parseFeed(_feed(_entry(published: 'not-a-date')));
+      final videos = YouTubeService.parseFeed(
+        _feed(_entry(published: 'not-a-date')),
+      );
 
       expect(videos.length, 1);
       expect(videos.first.publishedAt, isNull);

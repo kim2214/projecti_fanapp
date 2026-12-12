@@ -261,8 +261,10 @@ class _HelpPageState extends State<HelpPage> {
       ),
       subtitle: subtitle == null
           ? null
-          : Text(subtitle,
-              style: TextStyle(fontSize: 12, color: context.textFaint)),
+          : Text(
+              subtitle,
+              style: TextStyle(fontSize: 12, color: context.textFaint),
+            ),
       trailing: Icon(Icons.chevron_right_rounded, color: context.textFaint),
       onTap: onTap,
     );

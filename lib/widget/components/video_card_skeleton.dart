@@ -27,8 +27,9 @@ class _VideoCardSkeletonState extends State<VideoCardSkeleton>
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final base = isDark ? const Color(0xFF262932) : const Color(0xFFE3E5EA);
-    final highlight =
-        isDark ? const Color(0xFF343845) : const Color(0xFFF5F6F8);
+    final highlight = isDark
+        ? const Color(0xFF343845)
+        : const Color(0xFFF5F6F8);
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -47,8 +48,9 @@ class _VideoCardSkeletonState extends State<VideoCardSkeleton>
               stops: const [0.1, 0.3, 0.4],
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              transform:
-                  _SlidingGradient(slide: -1.0 + 3.0 * _controller.value),
+              transform: _SlidingGradient(
+                slide: -1.0 + 3.0 * _controller.value,
+              ),
             ).createShader(bounds),
             child: child,
           );
@@ -60,13 +62,13 @@ class _VideoCardSkeletonState extends State<VideoCardSkeleton>
 
   Widget _skeletonShape(Color base) {
     Widget box(double w, double h) => Container(
-          width: w,
-          height: h,
-          decoration: BoxDecoration(
-            color: base,
-            borderRadius: BorderRadius.circular(6),
-          ),
-        );
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        color: base,
+        borderRadius: BorderRadius.circular(6),
+      ),
+    );
 
     return Row(
       children: [

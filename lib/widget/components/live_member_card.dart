@@ -31,175 +31,185 @@ class LiveMemberCard extends StatelessWidget {
         : AppColors.live.withAlpha(60);
 
     return TapSemantics(
-        child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: context.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: borderColor, width: isFavorite ? 2 : 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: (isFavorite ? AppColors.favorite : AppColors.live)
-                  .withAlpha(20),
-              blurRadius: 14,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 방송 썸네일 (서버 집계에 있을 때만)
-            LiveThumbnail(url: status.thumbnailUrl()),
-            Row(
-              children: [
-                // 프로필 + LIVE 링
-                Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.live, width: 2),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: context.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: borderColor, width: isFavorite ? 2 : 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: (isFavorite ? AppColors.favorite : AppColors.live)
+                    .withAlpha(20),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 방송 썸네일 (서버 집계에 있을 때만)
+              LiveThumbnail(url: status.thumbnailUrl()),
+              Row(
+                children: [
+                  // 프로필 + LIVE 링
+                  Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.live, width: 2),
+                    ),
+                    child: CircleAvatar(
+                      radius: 26,
+                      backgroundColor: groupColor.withAlpha(30),
+                      backgroundImage: AssetImage(entry.assetPath),
+                    ),
                   ),
-                  child: CircleAvatar(
-                    radius: 26,
-                    backgroundColor: groupColor.withAlpha(30),
-                    backgroundImage: AssetImage(entry.assetPath),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          if (isFavorite) ...[
-                            const Icon(Icons.star_rounded,
-                                size: 18, color: AppColors.favorite),
-                            const SizedBox(width: 4),
-                          ],
-                          Flexible(
-                            child: Text(
-                              entry.memberName,
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                                color: context.textMain,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            if (isFavorite) ...[
+                              const Icon(
+                                Icons.star_rounded,
+                                size: 18,
+                                color: AppColors.favorite,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      // 그룹 배지는 이름과 같은 줄에 두면 글꼴을 키웠을 때 이름이
-                      // 잘려서 카테고리 줄에 둔다.
-                      Row(
-                        children: [
-                          _buildGroupBadge(context, entry.group, groupColor),
-                          if (status.liveCategoryValue?.isNotEmpty == true) ...[
-                            const SizedBox(width: 8),
+                              const SizedBox(width: 4),
+                            ],
                             Flexible(
                               child: Text(
-                                status.liveCategoryValue!,
+                                entry.memberName,
                                 style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: context.textFaint,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: context.textMain,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                // LIVE 뱃지
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.live,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.circle, size: 6, color: Colors.white),
-                      SizedBox(width: 4),
-                      Text(
-                        'LIVE',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: 1,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            // 방송 제목
-            if (status.liveTitle?.isNotEmpty == true) ...[
-              const SizedBox(height: 12),
-              Text(
-                status.liveTitle!,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: context.textMain,
-                  height: 1.4,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-            const SizedBox(height: 10),
-            // 시청자 수 / 업타임 / 바로가기
-            // 한 줄에 다 들어가면 양 끝에 두고, 큰 글꼴·좁은 폭이면 "치지직에서
-            // 보기"를 다음 줄로 내린다. Row+Expanded였을 때는 시청자·경과 시간
-            // 항목 하나가 남은 폭보다 넓으면 오른쪽 문구 위로 겹쳐 그려졌다.
-            SizedBox(
-              width: double.infinity,
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  LiveStatsRow(status: status),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '치지직에서 보기',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: context.textFaint,
+                        const SizedBox(height: 4),
+                        // 그룹 배지는 이름과 같은 줄에 두면 글꼴을 키웠을 때 이름이
+                        // 잘려서 카테고리 줄에 둔다.
+                        Row(
+                          children: [
+                            _buildGroupBadge(context, entry.group, groupColor),
+                            if (status.liveCategoryValue?.isNotEmpty ==
+                                true) ...[
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  status.liveCategoryValue!,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: context.textFaint,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
-                      ),
-                      const SizedBox(width: 2),
-                      Icon(Icons.arrow_forward_ios_rounded,
-                          size: 11, color: context.textFaint),
-                    ],
+                      ],
+                    ),
+                  ),
+                  // LIVE 뱃지
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.live,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.circle, size: 6, color: Colors.white),
+                        SizedBox(width: 4),
+                        Text(
+                          'LIVE',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-            ),
-          ],
+              // 방송 제목
+              if (status.liveTitle?.isNotEmpty == true) ...[
+                const SizedBox(height: 12),
+                Text(
+                  status.liveTitle!,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: context.textMain,
+                    height: 1.4,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              const SizedBox(height: 10),
+              // 시청자 수 / 업타임 / 바로가기
+              // 한 줄에 다 들어가면 양 끝에 두고, 큰 글꼴·좁은 폭이면 "치지직에서
+              // 보기"를 다음 줄로 내린다. Row+Expanded였을 때는 시청자·경과 시간
+              // 항목 하나가 남은 폭보다 넓으면 오른쪽 문구 위로 겹쳐 그려졌다.
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    LiveStatsRow(status: status),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '치지직에서 보기',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: context.textFaint,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 11,
+                          color: context.textFaint,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ));
+    );
   }
 
   Widget _buildGroupBadge(BuildContext context, Group group, Color groupColor) {

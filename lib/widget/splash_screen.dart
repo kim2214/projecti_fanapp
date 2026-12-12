@@ -41,9 +41,10 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     // 페이드 애니메이션
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _fadeController, curve: Curves.easeOut),
-    );
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeOut));
 
     // 스케일 애니메이션
     _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
@@ -51,9 +52,10 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     // 슬라이드 애니메이션
-    _slideAnimation = Tween<double>(begin: 30.0, end: 0.0).animate(
-      CurvedAnimation(parent: _fadeController, curve: Curves.easeOut),
-    );
+    _slideAnimation = Tween<double>(
+      begin: 30.0,
+      end: 0.0,
+    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeOut));
 
     // 애니메이션 시작
     _startAnimations();
@@ -255,12 +257,7 @@ class _SplashScreenState extends State<SplashScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            color,
-            color.withAlpha(200),
-          ],
-        ),
+        gradient: LinearGradient(colors: [color, color.withAlpha(200)]),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -293,8 +290,9 @@ class _SplashScreenState extends State<SplashScreen>
             child: LinearProgressIndicator(
               backgroundColor: context.divider,
               // 모든 그룹이 함께 쓰는 화면이라 그룹 색 대신 Project I 하늘색.
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppColors.projectI),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppColors.projectI,
+              ),
               minHeight: 3,
               borderRadius: BorderRadius.circular(2),
             ),
@@ -330,10 +328,7 @@ class _SplashScreenState extends State<SplashScreen>
           const SizedBox(height: 8),
           Text(
             'Copyright © 2025–${DateTime.now().year} kimdev0821',
-            style: TextStyle(
-              fontSize: 11,
-              color: context.textFaint,
-            ),
+            style: TextStyle(fontSize: 11, color: context.textFaint),
           ),
         ],
       ),

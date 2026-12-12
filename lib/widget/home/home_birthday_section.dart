@@ -12,8 +12,11 @@ class HomeBirthdaySection extends StatelessWidget {
   final Color themeColor;
   final Color themeColorDark;
 
-  const HomeBirthdaySection(
-      {super.key, required this.themeColor, required this.themeColorDark});
+  const HomeBirthdaySection({
+    super.key,
+    required this.themeColor,
+    required this.themeColorDark,
+  });
 
   GlobalController get _globalController => Get.find<GlobalController>();
 
@@ -22,7 +25,10 @@ class HomeBirthdaySection extends StatelessWidget {
       Obx(() => _buildBirthdaySection(context, themeColor, themeColorDark));
 
   Widget _buildBirthdaySection(
-      BuildContext context, Color themeColor, Color themeColorDark) {
+    BuildContext context,
+    Color themeColor,
+    Color themeColorDark,
+  ) {
     final group = _globalController.currentGroup;
     final birthdays = _globalController.upcomingBirthdays(group);
 
@@ -40,9 +46,11 @@ class HomeBirthdaySection extends StatelessWidget {
           color: AppColors.birthday,
           // 홈 카드는 가까운 3명까지만 — 나머지가 있을 때만 전체보기를 붙인다.
           trailing: birthdays.length > items.length
-              ? HomeMoreLink('전체보기',
+              ? HomeMoreLink(
+                  '전체보기',
                   onTap: () =>
-                      _showAllBirthdays(context, birthdays, themeColorDark))
+                      _showAllBirthdays(context, birthdays, themeColorDark),
+                )
               : null,
         ),
         SizedBox(
@@ -52,34 +60,51 @@ class HomeBirthdaySection extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             itemCount: items.length,
             itemBuilder: (context, i) => _buildBirthdayCard(
-                context, items[i], themeColor, themeColorDark),
+              context,
+              items[i],
+              themeColor,
+              themeColorDark,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildBirthdayCard(BuildContext context, BirthdayEntry entry,
-      Color themeColor, Color themeColorDark) {
+  Widget _buildBirthdayCard(
+    BuildContext context,
+    BirthdayEntry entry,
+    Color themeColor,
+    Color themeColorDark,
+  ) {
     // 생일 알림처럼 카드를 누르면 그 멤버의 프로필로 간다.
     return TapSemantics(
       label: '${entry.memberName} 프로필',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => _openProfile(context, entry),
-        child:
-            _buildBirthdayCardBody(context, entry, themeColor, themeColorDark),
+        child: _buildBirthdayCardBody(
+          context,
+          entry,
+          themeColor,
+          themeColorDark,
+        ),
       ),
     );
   }
 
   static void _openProfile(BuildContext context, BirthdayEntry entry) {
-    context
-        .push('/streamerDetail?group=${entry.group.id}&key=${entry.memberKey}');
+    context.push(
+      '/streamerDetail?group=${entry.group.id}&key=${entry.memberKey}',
+    );
   }
 
-  Widget _buildBirthdayCardBody(BuildContext context, BirthdayEntry entry,
-      Color themeColor, Color themeColorDark) {
+  Widget _buildBirthdayCardBody(
+    BuildContext context,
+    BirthdayEntry entry,
+    Color themeColor,
+    Color themeColorDark,
+  ) {
     return Container(
       // 글꼴을 키워도 이름이 잘리지 않게 폭도 함께 키운다.
       width: homeRowHeight(context, 230),
@@ -96,8 +121,9 @@ class HomeBirthdaySection extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color:
-                (entry.isToday ? AppColors.birthday : themeColor).withAlpha(25),
+            color: (entry.isToday ? AppColors.birthday : themeColor).withAlpha(
+              25,
+            ),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -147,7 +173,10 @@ class HomeBirthdaySection extends StatelessWidget {
 
   /// 그룹 전체 멤버의 생일을 가까운 순으로 보여주는 시트.
   void _showAllBirthdays(
-      BuildContext context, List<BirthdayEntry> entries, Color themeColorDark) {
+    BuildContext context,
+    List<BirthdayEntry> entries,
+    Color themeColorDark,
+  ) {
     showModalBottomSheet(
       context: context,
       backgroundColor: context.surface,
@@ -169,8 +198,11 @@ class HomeBirthdaySection extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.cake_rounded,
-                          size: 22, color: AppColors.birthday),
+                      const Icon(
+                        Icons.cake_rounded,
+                        size: 22,
+                        color: AppColors.birthday,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         '멤버 생일',
@@ -205,10 +237,12 @@ class HomeBirthdaySection extends StatelessWidget {
                                 children: [
                                   CircleAvatar(
                                     radius: 20,
-                                    backgroundColor:
-                                        themeColorDark.withAlpha(30),
-                                    backgroundImage:
-                                        AssetImage(entry.assetPath),
+                                    backgroundColor: themeColorDark.withAlpha(
+                                      30,
+                                    ),
+                                    backgroundImage: AssetImage(
+                                      entry.assetPath,
+                                    ),
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
@@ -236,7 +270,10 @@ class HomeBirthdaySection extends StatelessWidget {
                                     ),
                                   ),
                                   _buildDdayChip(
-                                      context, entry, themeColorDark),
+                                    context,
+                                    entry,
+                                    themeColorDark,
+                                  ),
                                 ],
                               ),
                             ),
@@ -255,9 +292,13 @@ class HomeBirthdaySection extends StatelessWidget {
   }
 
   Widget _buildDdayChip(
-      BuildContext context, BirthdayEntry entry, Color themeColorDark) {
-    final bg =
-        entry.isToday ? AppColors.birthday : themeColorDark.withAlpha(30);
+    BuildContext context,
+    BirthdayEntry entry,
+    Color themeColorDark,
+  ) {
+    final bg = entry.isToday
+        ? AppColors.birthday
+        : themeColorDark.withAlpha(30);
     final fg = entry.isToday ? AppColors.onBirthday : themeColorDark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -267,11 +308,7 @@ class HomeBirthdaySection extends StatelessWidget {
       ),
       child: Text(
         entry.isToday ? '오늘 🎂' : 'D-${entry.daysUntil}',
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-          color: fg,
-        ),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: fg),
       ),
     );
   }

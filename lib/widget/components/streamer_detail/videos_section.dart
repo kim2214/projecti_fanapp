@@ -48,8 +48,11 @@ class StreamerVideosSection extends StatelessWidget {
             padding: const EdgeInsets.only(left: 8, bottom: 8),
             child: Row(
               children: [
-                const Icon(Icons.play_circle_fill_rounded,
-                    size: 20, color: Color(0xFFFF0000)),
+                const Icon(
+                  Icons.play_circle_fill_rounded,
+                  size: 20,
+                  color: Color(0xFFFF0000),
+                ),
                 const SizedBox(width: 8),
                 Text(
                   '최신 영상',
@@ -91,8 +94,7 @@ class StreamerVideosSection extends StatelessWidget {
                         ? StatusMessage(
                             compact: true,
                             icon: Icons.wifi_off_rounded,
-                            iconColor:
-                                context.groupInk(group).withAlpha(150),
+                            iconColor: context.groupInk(group).withAlpha(150),
                             title: '최신 영상을 불러오지 못했어요',
                             onRetry: onRetry,
                             actionColor: context.groupInk(group),
@@ -100,8 +102,7 @@ class StreamerVideosSection extends StatelessWidget {
                         : StatusMessage(
                             compact: true,
                             icon: Icons.videocam_off_rounded,
-                            iconColor:
-                                context.groupInk(group).withAlpha(150),
+                            iconColor: context.groupInk(group).withAlpha(150),
                             title: '아직 올라온 영상이 없어요',
                           ),
                   ),

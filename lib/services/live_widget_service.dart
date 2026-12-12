@@ -157,7 +157,7 @@ class LiveWidgetService {
   /// [readAggregate]·[chzzk]·[now]를 주입받는다 — Firestore·네트워크 없이 테스트.
   @visibleForTesting
   static Future<({Map<String, LiveCheckModel> status, bool stale})?>
-      resolveStatus({
+  resolveStatus({
     required Future<Map<String, dynamic>?> Function() readAggregate,
     required ChzzkService chzzk,
     required DateTime Function() now,
@@ -172,12 +172,12 @@ class LiveWidgetService {
 
     final members = _allMembers;
     final results = await Future.wait(
-        members.map((m) => chzzk.fetchLiveStatus(m.chzzkBroadcastId)));
+      members.map((m) => chzzk.fetchLiveStatus(m.chzzkBroadcastId)),
+    );
     if (results.any((r) => r != null)) {
       return (
         status: {
-          for (var i = 0; i < members.length; i++)
-            members[i].key: ?results[i],
+          for (var i = 0; i < members.length; i++) members[i].key: ?results[i],
         },
         stale: false,
       );
@@ -195,10 +195,15 @@ class LiveWidgetService {
   /// (Firestore 읽기와 분리된 순수 변환 — 테스트 대상)
   @visibleForTesting
   static ({Map<String, LiveCheckModel> status, bool stale}) statusFromAggregate(
-      Map<String, dynamic>? data, DateTime now) {
+    Map<String, dynamic>? data,
+    DateTime now,
+  ) {
     if (data == null ||
         GlobalController.isAggregateStale(
-            data['updatedAt'], now, GlobalController.serverStatusMaxAge)) {
+          data['updatedAt'],
+          now,
+          GlobalController.serverStatusMaxAge,
+        )) {
       return (status: const {}, stale: true);
     }
     final members =
@@ -208,7 +213,8 @@ class LiveWidgetService {
         for (final entry in members.entries)
           if (entry.value is Map)
             entry.key: LiveCheckModel.fromJson(
-                (entry.value as Map).cast<String, dynamic>()),
+              (entry.value as Map).cast<String, dynamic>(),
+            ),
       },
       stale: false,
     );

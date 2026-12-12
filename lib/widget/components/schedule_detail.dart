@@ -112,11 +112,7 @@ class ScheduleDetail extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.pinch_rounded,
-                    size: 18,
-                    color: context.textFaint,
-                  ),
+                  Icon(Icons.pinch_rounded, size: 18, color: context.textFaint),
                   const SizedBox(width: 8),
                   Text(
                     '핀치하여 확대/축소',
@@ -195,11 +191,7 @@ class ScheduleDetail extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.calendar_today_rounded,
-                    size: 14,
-                    color: inkColor,
-                  ),
+                  Icon(Icons.calendar_today_rounded, size: 14, color: inkColor),
                   const SizedBox(width: 6),
                   Text(
                     'SCHEDULE',
@@ -240,7 +232,8 @@ class _ScheduleImageActionsState extends State<_ScheduleImageActions> {
   bool _busy = false;
 
   Future<void> _run(
-      Future<void> Function(String url, String name) action) async {
+    Future<void> Function(String url, String name) action,
+  ) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {

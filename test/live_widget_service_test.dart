@@ -24,16 +24,19 @@ void main() {
 
   group('LiveWidgetService.buildPayload', () {
     test('방송 중인 멤버만, 시청자 수 내림차순, 네이티브가 읽는 필드 포함', () {
-      final payload = LiveWidgetService.buildPayload(
-          members,
-          {
-            'damyui': LiveCheckModel(
-                status: 'OPEN', liveTitle: '저챗', concurrentUserCount: 500),
-            'popopopo': LiveCheckModel(
-                status: 'OPEN', liveTitle: '게임', concurrentUserCount: 900),
-            'ayauke': LiveCheckModel(status: 'CLOSE'),
-          },
-          now);
+      final payload = LiveWidgetService.buildPayload(members, {
+        'damyui': LiveCheckModel(
+          status: 'OPEN',
+          liveTitle: '저챗',
+          concurrentUserCount: 500,
+        ),
+        'popopopo': LiveCheckModel(
+          status: 'OPEN',
+          liveTitle: '게임',
+          concurrentUserCount: 900,
+        ),
+        'ayauke': LiveCheckModel(status: 'CLOSE'),
+      }, now);
 
       expect(payload['updatedAt'], now.millisecondsSinceEpoch);
       expect(payload['stale'], isFalse);
@@ -42,17 +45,16 @@ void main() {
       expect(live.first['group'], 'acaxia');
       expect(live.first['title'], '게임');
       expect(live.first['viewers'], 900);
-      expect(live.first['url'],
-          'https://chzzk.naver.com/live/3e3781d3bd20dadc2f6f6d5d30091195');
+      expect(
+        live.first['url'],
+        'https://chzzk.naver.com/live/3e3781d3bd20dadc2f6f6d5d30091195',
+      );
     });
 
     test('시청자 수·제목이 null이어도 0·빈 문자열로 안전 처리', () {
-      final payload = LiveWidgetService.buildPayload(
-          members,
-          {
-            'ohwayo': LiveCheckModel(status: 'OPEN'),
-          },
-          now);
+      final payload = LiveWidgetService.buildPayload(members, {
+        'ohwayo': LiveCheckModel(status: 'OPEN'),
+      }, now);
       final live = payload['live'] as List;
       expect(live.single['viewers'], 0);
       expect(live.single['title'], '');
@@ -66,8 +68,12 @@ void main() {
 
     test('stale이면 플래그를 실어 보낸다 — 네이티브가 "확인 불가"를 그린다', () {
       // 빈 목록만으로는 "모두 휴식 중"과 구분되지 않으므로 플래그가 필요하다.
-      final payload =
-          LiveWidgetService.buildPayload(members, const {}, now, stale: true);
+      final payload = LiveWidgetService.buildPayload(
+        members,
+        const {},
+        now,
+        stale: true,
+      );
       expect(payload['stale'], isTrue);
       expect(payload['live'], isEmpty);
     });
@@ -75,15 +81,17 @@ void main() {
 
   group('LiveWidgetService.statusFromAggregate (위젯 stale 판정)', () {
     Map<String, dynamic> aggregate(DateTime updatedAt) => {
-          'updatedAt': Timestamp.fromDate(updatedAt),
-          'members': {
-            'damyui': {'status': 'OPEN', 'liveTitle': '저챗'},
-          },
-        };
+      'updatedAt': Timestamp.fromDate(updatedAt),
+      'members': {
+        'damyui': {'status': 'OPEN', 'liveTitle': '저챗'},
+      },
+    };
 
     test('신선한 집계는 그대로 파싱하고 stale=false', () {
       final result = LiveWidgetService.statusFromAggregate(
-          aggregate(now.subtract(const Duration(minutes: 1))), now);
+        aggregate(now.subtract(const Duration(minutes: 1))),
+        now,
+      );
       expect(result.stale, isFalse);
       expect(result.status['damyui']!.isLive, isTrue);
       expect(result.status['damyui']!.liveTitle, '저챗');
@@ -93,7 +101,9 @@ void main() {
       // 위젯에는 치지직 직접 폴링 폴백이 없어, 여기서 걸러내지 않으면
       // 마지막으로 방송 중이던 목록이 영구히 남는다.
       final result = LiveWidgetService.statusFromAggregate(
-          aggregate(now.subtract(const Duration(minutes: 30))), now);
+        aggregate(now.subtract(const Duration(minutes: 30))),
+        now,
+      );
       expect(result.stale, isTrue);
       expect(result.status, isEmpty);
     });
@@ -112,8 +122,9 @@ void main() {
 
     // 치지직 응답: damyui만 방송 중, 나머지는 비방송. [fail]이면 전부 연결 오류.
     ChzzkService chzzk({bool fail = false}) {
-      final damyuiId =
-          members.firstWhere((m) => m.key == 'damyui').chzzkBroadcastId;
+      final damyuiId = members
+          .firstWhere((m) => m.key == 'damyui')
+          .chzzkBroadcastId;
       return ChzzkService(
         reportError: (error, stack, reason) {},
         client: MockClient((request) async {
@@ -172,7 +183,10 @@ void main() {
         () async => throw StateError('firestore unavailable'),
       ]) {
         final result = await LiveWidgetService.resolveStatus(
-            readAggregate: read, chzzk: chzzk(), now: () => now);
+          readAggregate: read,
+          chzzk: chzzk(),
+          now: () => now,
+        );
         expect(result!.stale, isFalse);
         expect(result.status['damyui']!.isLive, isTrue);
       }

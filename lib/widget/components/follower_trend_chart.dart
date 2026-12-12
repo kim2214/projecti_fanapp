@@ -38,8 +38,11 @@ class FollowerTrendChart extends StatelessWidget {
     final sign = delta > 0 ? '+' : (delta < 0 ? '-' : '±');
     final value = '$sign${formatCount(delta.abs())}';
     final today = now ?? DateTime.now();
-    final lastAge =
-        DateTime(today.year, today.month, today.day).difference(last.date);
+    final lastAge = DateTime(
+      today.year,
+      today.month,
+      today.day,
+    ).difference(last.date);
     if (lastAge.inDays >= 2) {
       return '${first.dateLabel}–${last.dateLabel} $value';
     }
@@ -129,10 +132,14 @@ class FollowerTrendChart extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(points.first.dateLabel,
-                      style: TextStyle(fontSize: 10, color: context.textFaint)),
-                  Text(points.last.dateLabel,
-                      style: TextStyle(fontSize: 10, color: context.textFaint)),
+                  Text(
+                    points.first.dateLabel,
+                    style: TextStyle(fontSize: 10, color: context.textFaint),
+                  ),
+                  Text(
+                    points.last.dateLabel,
+                    style: TextStyle(fontSize: 10, color: context.textFaint),
+                  ),
                 ],
               ),
             ],

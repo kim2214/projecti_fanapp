@@ -51,10 +51,7 @@ class YouTubeErrorBody extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: context.textSub,
-              ),
+              style: TextStyle(fontSize: 14, color: context.textSub),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
@@ -82,9 +79,7 @@ class YouTubeErrorBody extends StatelessWidget {
                 onPressed: onOpenChannel,
                 icon: const Icon(Icons.open_in_new_rounded, size: 18),
                 label: const Text('YouTube에서 보기'),
-                style: TextButton.styleFrom(
-                  foregroundColor: context.textSub,
-                ),
+                style: TextButton.styleFrom(foregroundColor: context.textSub),
               ),
             ],
           ],

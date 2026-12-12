@@ -56,8 +56,10 @@ Future<void> saveScheduleImage(String url, String memberName) async {
       showAppSnackBar('사진 저장 권한이 없어 저장하지 못했어요');
       return;
     }
-    await Gal.putImageBytes(bytes,
-        name: scheduleImageBaseName(memberName, DateTime.now()));
+    await Gal.putImageBytes(
+      bytes,
+      name: scheduleImageBaseName(memberName, DateTime.now()),
+    );
     showAppSnackBar('갤러리에 저장했어요');
   } catch (_) {
     showAppSnackBar('저장하지 못했어요. 잠시 후 다시 시도해 주세요');
@@ -74,14 +76,18 @@ Future<void> shareScheduleImage(String url, String memberName) async {
   final ext = imageExtensionOf(bytes);
   final fileName = '${scheduleImageBaseName(memberName, DateTime.now())}.$ext';
   try {
-    await SharePlus.instance.share(ShareParams(
-      files: [
-        XFile.fromData(bytes,
-            mimeType: ext == 'jpg' ? 'image/jpeg' : 'image/$ext')
-      ],
-      fileNameOverrides: [fileName],
-      text: memberName.isEmpty ? null : '$memberName 주간 스케줄',
-    ));
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [
+          XFile.fromData(
+            bytes,
+            mimeType: ext == 'jpg' ? 'image/jpeg' : 'image/$ext',
+          ),
+        ],
+        fileNameOverrides: [fileName],
+        text: memberName.isEmpty ? null : '$memberName 주간 스케줄',
+      ),
+    );
   } catch (_) {
     showAppSnackBar('공유하지 못했어요. 잠시 후 다시 시도해 주세요');
   }

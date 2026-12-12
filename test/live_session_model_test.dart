@@ -30,8 +30,9 @@ void main() {
     });
 
     test('openDate 문자열은 기기 타임존과 무관하게 KST로 해석한다', () {
-      final session =
-          LiveSessionModel.fromJson({'openDate': '2026-08-23 20:00:00'});
+      final session = LiveSessionModel.fromJson({
+        'openDate': '2026-08-23 20:00:00',
+      });
       expect(session.startedAt!.toUtc(), DateTime.utc(2026, 8, 23, 11));
     });
 
@@ -50,12 +51,18 @@ void main() {
     test('endedAgoLabel: 종료 후 경과를 시간/분 단위로, 미래·직후는 "방금 종료"', () {
       final ended = DateTime(2026, 8, 23, 21, 0);
       final session = LiveSessionModel(endedAt: ended);
-      expect(session.endedAgoLabel(now: DateTime(2026, 8, 23, 23, 30)),
-          '2시간 전 종료');
-      expect(session.endedAgoLabel(now: DateTime(2026, 8, 23, 21, 35)),
-          '35분 전 종료');
-      expect(session.endedAgoLabel(now: DateTime(2026, 8, 23, 21, 0, 20)),
-          '방금 종료');
+      expect(
+        session.endedAgoLabel(now: DateTime(2026, 8, 23, 23, 30)),
+        '2시간 전 종료',
+      );
+      expect(
+        session.endedAgoLabel(now: DateTime(2026, 8, 23, 21, 35)),
+        '35분 전 종료',
+      );
+      expect(
+        session.endedAgoLabel(now: DateTime(2026, 8, 23, 21, 0, 20)),
+        '방금 종료',
+      );
       expect(session.endedAgoLabel(now: DateTime(2026, 8, 23, 20, 0)), '방금 종료');
       expect(LiveSessionModel().endedAgoLabel(), '');
     });

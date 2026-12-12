@@ -18,13 +18,13 @@ LiveCheckModel _live({String status = 'CLOSE', int? viewers}) =>
     LiveCheckModel(status: status, concurrentUserCount: viewers);
 
 StreamerModel _streamer({String? birthday}) => StreamerModel(
-      name: null,
-      profileName: null,
-      youtube: null,
-      chzzk: null,
-      twitter: null,
-      birthday: birthday,
-    );
+  name: null,
+  profileName: null,
+  youtube: null,
+  chzzk: null,
+  twitter: null,
+  birthday: birthday,
+);
 
 void main() {
   // honeyzMembers: [허니츄러스, 아야, 담유이, 디디디용, 오화요] (5명)
@@ -74,8 +74,11 @@ void main() {
 
       final result = c.liveMembersAcrossGroups;
 
-      expect(
-          result.map((e) => e.memberName).toList(), ['담유이', '포포포포', '허니츄러스']);
+      expect(result.map((e) => e.memberName).toList(), [
+        '담유이',
+        '포포포포',
+        '허니츄러스',
+      ]);
       expect(result.first.group, Group.honeyz);
       expect(result[1].group, Group.acaxia);
     });
@@ -222,9 +225,13 @@ void main() {
       List<LiveCheckModel?> results,
       Map<String, LiveCheckModel> previous, {
       Map<String, DateTime>? observedAt,
-    }) =>
-        GlobalController.mergeDirectPoll(members, results, previous,
-            observedAt: observedAt ?? fresh, now: now);
+    }) => GlobalController.mergeDirectPoll(
+      members,
+      results,
+      previous,
+      observedAt: observedAt ?? fresh,
+      now: now,
+    );
 
     test('성공한 멤버는 새 값, 실패한 멤버는 직전 값 유지', () {
       // 일시 오류로 방송 중인 멤버가 목록에서 사라졌다 나타나지 않게 한다.
@@ -245,19 +252,22 @@ void main() {
     });
 
     test('전원 실패면 allFailed — 직전 캐시가 그대로 남는다', () {
-      final previous = {
-        for (final m in members) m.key: _live(),
-      }..['damyui'] = _live(status: 'OPEN', viewers: 7);
+      final previous = {for (final m in members) m.key: _live()}
+        ..['damyui'] = _live(status: 'OPEN', viewers: 7);
 
-      final merged =
-          merge(List<LiveCheckModel?>.filled(members.length, null), previous);
+      final merged = merge(
+        List<LiveCheckModel?>.filled(members.length, null),
+        previous,
+      );
       expect(merged.allFailed, isTrue);
       expect(merged.statuses['damyui']!.isLive, isTrue);
     });
 
     test('첫 폴링부터 전원 실패면 전원 CLOSE + allFailed (확인 불가 표시용)', () {
-      final merged =
-          merge(List<LiveCheckModel?>.filled(members.length, null), {});
+      final merged = merge(
+        List<LiveCheckModel?>.filled(members.length, null),
+        {},
+      );
       expect(merged.allFailed, isTrue);
       expect(merged.statuses.values.every((s) => !s.isLive), isTrue);
       expect(merged.statuses.length, members.length);
@@ -278,23 +288,26 @@ void main() {
       final results = List<LiveCheckModel?>.filled(members.length, null);
       results[0] = _live(); // 하나는 성공 (전원 실패와 무관하게 만료되는지)
 
-      final merged = merge(results, previous, observedAt: {
-        ...fresh,
-        // 기준(5분)과 같으면 유지, 넘으면 만료
-        'ayauke': now.subtract(GlobalController.serverStatusMaxAge),
-        'damyui': now.subtract(
-            GlobalController.serverStatusMaxAge + const Duration(seconds: 1)),
-      });
+      final merged = merge(
+        results,
+        previous,
+        observedAt: {
+          ...fresh,
+          // 기준(5분)과 같으면 유지, 넘으면 만료
+          'ayauke': now.subtract(GlobalController.serverStatusMaxAge),
+          'damyui': now.subtract(
+            GlobalController.serverStatusMaxAge + const Duration(seconds: 1),
+          ),
+        },
+      );
       expect(merged.statuses['ayauke']!.isLive, isTrue);
       expect(merged.statuses['damyui']!.isLive, isFalse);
     });
 
     test('확인 시각 기록이 없는 직전 값은 믿지 않는다', () {
-      final merged = merge(
-        List<LiveCheckModel?>.filled(members.length, null),
-        {'damyui': _live(status: 'OPEN', viewers: 7)},
-        observedAt: {},
-      );
+      final merged = merge(List<LiveCheckModel?>.filled(members.length, null), {
+        'damyui': _live(status: 'OPEN', viewers: 7),
+      }, observedAt: {});
       expect(merged.allFailed, isTrue);
       expect(merged.statuses['damyui']!.isLive, isFalse);
     });
@@ -405,7 +418,9 @@ void main() {
       };
 
       expect(
-          c.scheduleImageUrlsOf(Group.honeyz).every((u) => u.isEmpty), isTrue);
+        c.scheduleImageUrlsOf(Group.honeyz).every((u) => u.isEmpty),
+        isTrue,
+      );
     });
   });
 
@@ -462,20 +477,25 @@ void main() {
     test('한 명이라도 최근에 확인했으면 true', () {
       // 한 멤버만 계속 실패해도 그룹 자체는 방금 조회한 것이다.
       expect(
-          GlobalController.hasRecentObservation(
-              members, {members.first.key: now}, now),
-          isTrue);
+        GlobalController.hasRecentObservation(members, {
+          members.first.key: now,
+        }, now),
+        isTrue,
+      );
     });
 
     test('확인 기록이 없거나 전부 오래됐으면 false', () {
       // 한 그룹만 직접 폴링했을 때의 다른 그룹 — 위젯에 합쳐 쓰면 안 된다.
       expect(GlobalController.hasRecentObservation(members, {}, now), isFalse);
       final old = now.subtract(
-          GlobalController.serverStatusMaxAge + const Duration(seconds: 1));
+        GlobalController.serverStatusMaxAge + const Duration(seconds: 1),
+      );
       expect(
-          GlobalController.hasRecentObservation(
-              members, {for (final m in members) m.key: old}, now),
-          isFalse);
+        GlobalController.hasRecentObservation(members, {
+          for (final m in members) m.key: old,
+        }, now),
+        isFalse,
+      );
     });
   });
 
@@ -485,23 +505,32 @@ void main() {
 
     test('백오프 중이면 true', () {
       expect(
-          GlobalController.isServerBackingOff(
-              msFromNow(const Duration(minutes: 4)), now),
-          isTrue);
+        GlobalController.isServerBackingOff(
+          msFromNow(const Duration(minutes: 4)),
+          now,
+        ),
+        isTrue,
+      );
     });
 
     test('백오프가 끝난 직후에도 첫 폴링이 쓸 때까지는 true', () {
       expect(
-          GlobalController.isServerBackingOff(
-              msFromNow(const Duration(minutes: -4)), now),
-          isTrue);
+        GlobalController.isServerBackingOff(
+          msFromNow(const Duration(minutes: -4)),
+          now,
+        ),
+        isTrue,
+      );
     });
 
     test('백오프가 끝나고도 한참 갱신이 없으면 false (서버 중단)', () {
       expect(
-          GlobalController.isServerBackingOff(
-              msFromNow(const Duration(minutes: -6)), now),
-          isFalse);
+        GlobalController.isServerBackingOff(
+          msFromNow(const Duration(minutes: -6)),
+          now,
+        ),
+        isFalse,
+      );
     });
 
     test('필드가 없거나 숫자가 아니면 false', () {
@@ -521,9 +550,12 @@ void main() {
       final loadedAt = now.subtract(GlobalController.streamerMaxAge);
       expect(GlobalController.isStreamerStale(loadedAt, now), isFalse);
       expect(
-          GlobalController.isStreamerStale(
-              loadedAt.subtract(const Duration(seconds: 1)), now),
-          isTrue);
+        GlobalController.isStreamerStale(
+          loadedAt.subtract(const Duration(seconds: 1)),
+          now,
+        ),
+        isTrue,
+      );
     });
   });
 
@@ -556,32 +588,46 @@ void main() {
 
     test('maxAge 이내면 신선함 → stale 아님(false)', () {
       expect(
-          GlobalController.isAggregateStale(
-              ago(const Duration(minutes: 1)), now, maxAge),
-          isFalse);
+        GlobalController.isAggregateStale(
+          ago(const Duration(minutes: 1)),
+          now,
+          maxAge,
+        ),
+        isFalse,
+      );
     });
 
     test('경계값(정확히 maxAge)은 초과가 아니므로 stale 아님(false)', () {
       expect(
-          GlobalController.isAggregateStale(
-              ago(const Duration(minutes: 5)), now, maxAge),
-          isFalse);
+        GlobalController.isAggregateStale(
+          ago(const Duration(minutes: 5)),
+          now,
+          maxAge,
+        ),
+        isFalse,
+      );
     });
 
     test('maxAge를 초과하면 stale(true) → 직접 폴링 폴백', () {
       expect(
-          GlobalController.isAggregateStale(
-              ago(const Duration(minutes: 5, seconds: 1)), now, maxAge),
-          isTrue);
+        GlobalController.isAggregateStale(
+          ago(const Duration(minutes: 5, seconds: 1)),
+          now,
+          maxAge,
+        ),
+        isTrue,
+      );
     });
 
     test('미래 시각(음수 차이)은 stale 아님(false)', () {
       expect(
-          GlobalController.isAggregateStale(
-              Timestamp.fromDate(now.add(const Duration(minutes: 10))),
-              now,
-              maxAge),
-          isFalse);
+        GlobalController.isAggregateStale(
+          Timestamp.fromDate(now.add(const Duration(minutes: 10))),
+          now,
+          maxAge,
+        ),
+        isFalse,
+      );
     });
 
     test('updatedAt이 null이면 stale 아님(false) — 현재 정책상 데이터 사용', () {
@@ -590,8 +636,10 @@ void main() {
 
     test('updatedAt이 Timestamp가 아니면(형식 오류) stale 아님(false)', () {
       // 서버가 문자열 등 예상 밖 형식을 써도 크래시 없이 데이터 사용 경로로 간다.
-      expect(GlobalController.isAggregateStale('2026-07-20', now, maxAge),
-          isFalse);
+      expect(
+        GlobalController.isAggregateStale('2026-07-20', now, maxAge),
+        isFalse,
+      );
       expect(GlobalController.isAggregateStale(12345, now, maxAge), isFalse);
     });
   });

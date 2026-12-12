@@ -86,25 +86,22 @@ class _SchedulePageWidgetState extends State<SchedulePageWidget>
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
                   sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        // 스케줄 문서가 없는 멤버는 빈 URL → "스케줄 등록 전"으로 표시된다.
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: ScheduleCard(
-                            imageURL: scheduleUrls[index],
-                            registeredAt: globalController
-                                .schedulesOf(group)[members[index].key]
-                                ?.updatedAt,
-                            memberName: members[index].name,
-                            themeColor: themeColor,
-                            themeColorDark: AppColors.groupDark(group),
-                            inkColor: themeColorDark,
-                          ),
-                        );
-                      },
-                      childCount: members.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      // 스케줄 문서가 없는 멤버는 빈 URL → "스케줄 등록 전"으로 표시된다.
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: ScheduleCard(
+                          imageURL: scheduleUrls[index],
+                          registeredAt: globalController
+                              .schedulesOf(group)[members[index].key]
+                              ?.updatedAt,
+                          memberName: members[index].name,
+                          themeColor: themeColor,
+                          themeColorDark: AppColors.groupDark(group),
+                          inkColor: themeColorDark,
+                        ),
+                      );
+                    }, childCount: members.length),
                   ),
                 ),
             ],
@@ -116,7 +113,9 @@ class _SchedulePageWidgetState extends State<SchedulePageWidget>
 
   /// 당겨서 새로고침 - 스케줄을 다시 불러옴
   Future<void> _onRefresh(
-      GlobalController globalController, Group group) async {
+    GlobalController globalController,
+    Group group,
+  ) async {
     await globalController.loadScheduleFireStore(forceRefresh: true);
   }
 
@@ -141,4 +140,3 @@ class _SchedulePageWidgetState extends State<SchedulePageWidget>
   @override
   bool get wantKeepAlive => true;
 }
-

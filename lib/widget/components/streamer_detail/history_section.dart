@@ -44,8 +44,11 @@ class StreamerHistorySection extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 8, bottom: 12),
                 child: Row(
                   children: [
-                    Icon(Icons.history_rounded,
-                        size: 20, color: context.groupInk(group)),
+                    Icon(
+                      Icons.history_rounded,
+                      size: 20,
+                      color: context.groupInk(group),
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       '지난 방송',
@@ -133,8 +136,9 @@ class _SessionRow extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap:
-              broadcastId == null ? null : () => openChzzkReplay(broadcastId!),
+          onTap: broadcastId == null
+              ? null
+              : () => openChzzkReplay(broadcastId!),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
@@ -176,16 +180,21 @@ class _SessionRow extends StatelessWidget {
                         const SizedBox(height: 3),
                         Text(
                           details,
-                          style:
-                              TextStyle(fontSize: 12, color: context.textFaint),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: context.textFaint,
+                          ),
                         ),
                       ],
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(Icons.play_circle_outline_rounded,
-                    size: 20, color: context.textFaint),
+                Icon(
+                  Icons.play_circle_outline_rounded,
+                  size: 20,
+                  color: context.textFaint,
+                ),
               ],
             ),
           ),

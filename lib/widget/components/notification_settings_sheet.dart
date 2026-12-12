@@ -51,7 +51,8 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
     super.initState();
     unawaited(_notificationController.refreshPermissionStatus());
     _lifecycleListener = AppLifecycleListener(
-        onResume: _notificationController.refreshPermissionStatus);
+      onResume: _notificationController.refreshPermissionStatus,
+    );
   }
 
   @override
@@ -64,58 +65,62 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: SingleChildScrollView(
-          child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        child: Obx(() {
-          // 서버가 멈춘 동안에는 "켜면 알림이 온다"고 약속하지 않는다.
-          final down = _globalController.pushServiceDown.value;
-          // 기기에서 알림이 꺼져 있으면 아래 스위치를 켜도 알림이 뜨지 않는다.
-          final denied = _notificationController.permissionDenied.value;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.notifications_rounded,
-                      size: 22, color: context.textMain),
-                  const SizedBox(width: 8),
-                  Text(
-                    '알림 설정',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Obx(() {
+            // 서버가 멈춘 동안에는 "켜면 알림이 온다"고 약속하지 않는다.
+            final down = _globalController.pushServiceDown.value;
+            // 기기에서 알림이 꺼져 있으면 아래 스위치를 켜도 알림이 뜨지 않는다.
+            final denied = _notificationController.permissionDenied.value;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.notifications_rounded,
+                      size: 22,
                       color: context.textMain,
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              if (down) ...[
-                _buildServiceDownBanner(),
-                const SizedBox(height: 16),
-              ],
-              if (denied) ...[
-                _buildPermissionDeniedBanner(),
-                const SizedBox(height: 16),
-              ],
-              Text(
-                '라이브 알림',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: context.textMain,
+                    const SizedBox(width: 8),
+                    Text(
+                      '알림 설정',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: context.textMain,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                down
-                    ? '알림을 받을 범위입니다. 지금은 발송이 중단돼 알림이 오지 않습니다.'
-                    : '방송 시작 알림을 받을 범위입니다. 최애만 = 별(⭐)로 지정한 멤버.',
-                style: TextStyle(fontSize: 13, color: context.textFaint),
-              ),
-              const SizedBox(height: 10),
-              Obx(() => SizedBox(
+                const SizedBox(height: 16),
+                if (down) ...[
+                  _buildServiceDownBanner(),
+                  const SizedBox(height: 16),
+                ],
+                if (denied) ...[
+                  _buildPermissionDeniedBanner(),
+                  const SizedBox(height: 16),
+                ],
+                Text(
+                  '라이브 알림',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: context.textMain,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  down
+                      ? '알림을 받을 범위입니다. 지금은 발송이 중단돼 알림이 오지 않습니다.'
+                      : '방송 시작 알림을 받을 범위입니다. 최애만 = 별(⭐)로 지정한 멤버.',
+                  style: TextStyle(fontSize: 13, color: context.textFaint),
+                ),
+                const SizedBox(height: 10),
+                Obx(
+                  () => SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<LiveNotificationMode>(
                       segments: [
@@ -135,39 +140,48 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
                         side: BorderSide(color: context.divider),
                       ),
                     ),
-                  )),
-              const SizedBox(height: 20),
-              Text(
-                '스케줄 알림',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: context.textMain,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                down ? '스케줄·생일 알림도 함께 중단된 상태입니다.' : '멤버 스케줄 등록과 생일 소식을 알려드립니다.',
-                style: TextStyle(fontSize: 13, color: context.textFaint),
-              ),
-              const SizedBox(height: 12),
-              for (final group in Group.values)
-                Obx(() => SwitchListTile(
+                const SizedBox(height: 20),
+                Text(
+                  '스케줄 알림',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: context.textMain,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  down
+                      ? '스케줄·생일 알림도 함께 중단된 상태입니다.'
+                      : '멤버 스케줄 등록과 생일 소식을 알려드립니다.',
+                  style: TextStyle(fontSize: 13, color: context.textFaint),
+                ),
+                const SizedBox(height: 12),
+                for (final group in Group.values)
+                  Obx(
+                    () => SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       activeThumbColor: context.groupSwitchColor(group),
-                      title: Text('${group.label} 스케줄 알림',
-                          style: TextStyle(color: context.textMain)),
-                      value: _notificationController.scheduleEnabled[group] ??
+                      title: Text(
+                        '${group.label} 스케줄 알림',
+                        style: TextStyle(color: context.textMain),
+                      ),
+                      value:
+                          _notificationController.scheduleEnabled[group] ??
                           true,
                       onChanged: (v) =>
                           _notificationController.setScheduleEnabled(group, v),
-                    )),
-              const SizedBox(height: 8),
-              down ? _buildServiceDownHelp() : _buildBatteryHelp(),
-            ],
-          );
-        }),
-      )),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                down ? _buildServiceDownHelp() : _buildBatteryHelp(),
+              ],
+            );
+          }),
+        ),
+      ),
     );
   }
 
@@ -184,8 +198,11 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.cloud_off_rounded,
-              size: 18, color: AppColors.birthday),
+          const Icon(
+            Icons.cloud_off_rounded,
+            size: 18,
+            color: AppColors.birthday,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -232,8 +249,11 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
         children: [
           Row(
             children: [
-              const Icon(Icons.notifications_off_rounded,
-                  size: 18, color: AppColors.birthday),
+              const Icon(
+                Icons.notifications_off_rounded,
+                size: 18,
+                color: AppColors.birthday,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -250,18 +270,15 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
           const SizedBox(height: 4),
           Text(
             '이 앱의 알림이 허용되지 않아, 아래 설정을 켜도 알림이 표시되지 않습니다.',
-            style: TextStyle(
-              fontSize: 12,
-              height: 1.4,
-              color: context.textSub,
-            ),
+            style: TextStyle(fontSize: 12, height: 1.4, color: context.textSub),
           ),
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () => AppSettings.openAppSettings(
-                  type: AppSettingsType.notification),
+                type: AppSettingsType.notification,
+              ),
               icon: const Icon(Icons.settings_rounded, size: 18),
               label: const Text('알림 설정 열기'),
               style: OutlinedButton.styleFrom(
@@ -292,8 +309,11 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
         children: [
           Row(
             children: [
-              Icon(Icons.help_outline_rounded,
-                  size: 18, color: context.textSub),
+              Icon(
+                Icons.help_outline_rounded,
+                size: 18,
+                color: context.textSub,
+              ),
               const SizedBox(width: 6),
               Text(
                 '알림이 안 오나요?',
@@ -333,8 +353,11 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
         children: [
           Row(
             children: [
-              Icon(Icons.help_outline_rounded,
-                  size: 18, color: context.textSub),
+              Icon(
+                Icons.help_outline_rounded,
+                size: 18,
+                color: context.textSub,
+              ),
               const SizedBox(width: 6),
               Text(
                 '알림이 안 오나요?',

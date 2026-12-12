@@ -31,17 +31,19 @@ class NotificationController extends GetxController {
     Future<void> Function(String topic)? unsubscribeFromTopic,
     void Function(Object error, StackTrace stack, String reason)? reportError,
     Future<AuthorizationStatus> Function()? authorizationStatus,
-  })  : _authorizationStatus = authorizationStatus ?? _fcmAuthorizationStatus,
-        _subscribe = subscribeToTopic ??
-            ((topic) => FirebaseMessaging.instance.subscribeToTopic(topic)),
-        _unsubscribe = unsubscribeFromTopic ??
-            ((topic) => FirebaseMessaging.instance.unsubscribeFromTopic(topic)),
-        _reportError = reportError ?? _reportToCrashlytics;
+  }) : _authorizationStatus = authorizationStatus ?? _fcmAuthorizationStatus,
+       _subscribe =
+           subscribeToTopic ??
+           ((topic) => FirebaseMessaging.instance.subscribeToTopic(topic)),
+       _unsubscribe =
+           unsubscribeFromTopic ??
+           ((topic) => FirebaseMessaging.instance.unsubscribeFromTopic(topic)),
+       _reportError = reportError ?? _reportToCrashlytics;
 
   final Future<void> Function(String topic) _subscribe;
   final Future<void> Function(String topic) _unsubscribe;
   final void Function(Object error, StackTrace stack, String reason)
-      _reportError;
+  _reportError;
   final Future<AuthorizationStatus> Function() _authorizationStatus;
 
   static Future<AuthorizationStatus> _fcmAuthorizationStatus() async =>
@@ -49,9 +51,18 @@ class NotificationController extends GetxController {
           .authorizationStatus;
 
   static void _reportToCrashlytics(
-      Object error, StackTrace stack, String reason) {
-    unawaited(FirebaseCrashlytics.instance
-        .recordError(error, stack, reason: reason, fatal: false));
+    Object error,
+    StackTrace stack,
+    String reason,
+  ) {
+    unawaited(
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stack,
+        reason: reason,
+        fatal: false,
+      ),
+    );
   }
 
   static const String _prefsPrefix = 'noti_schedule_'; // + group
@@ -148,8 +159,10 @@ class NotificationController extends GetxController {
       onDidReceiveNotificationResponse: _onLocalNotificationTap,
     );
 
-    final androidImpl = _localNoti.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final androidImpl = _localNoti
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
 
     // 스케줄 알림용 채널 (Android 8.0+)
     const scheduleChannel = AndroidNotificationChannel(
@@ -273,16 +286,19 @@ class NotificationController extends GetxController {
 
   /// 모드에 따른 라이브 알림 구독 대상 key 집합. (순수 판정 — 테스트 대상)
   @visibleForTesting
-  static Set<String> desiredLiveTopics(LiveNotificationMode mode,
-          Set<String> favoriteKeys, List<String> allKeys) =>
-      switch (mode) {
-        LiveNotificationMode.off => const {},
-        LiveNotificationMode.all => allKeys.toSet(),
-        LiveNotificationMode.favorites => favoriteKeys,
-      };
+  static Set<String> desiredLiveTopics(
+    LiveNotificationMode mode,
+    Set<String> favoriteKeys,
+    List<String> allKeys,
+  ) => switch (mode) {
+    LiveNotificationMode.off => const {},
+    LiveNotificationMode.all => allKeys.toSet(),
+    LiveNotificationMode.favorites => favoriteKeys,
+  };
 
-  static List<String> get _allMemberKeys =>
-      [for (final m in MemberCatalog.all) m.key];
+  static List<String> get _allMemberKeys => [
+    for (final m in MemberCatalog.all) m.key,
+  ];
 
   /// 진행 중인 재조정의 끝. 다음 재조정은 이 뒤에 이어 붙는다.
   Future<void> _reconcileQueue = Future.value();
@@ -314,18 +330,23 @@ class NotificationController extends GetxController {
     // 첫 동기화가 init()보다 먼저 도착해도 저장된 모드가 적용되게.
     if (!_liveModeLoaded) {
       // 모르는 저장값이면 기본(최애만)을 그대로 둔다.
-      final saved =
-          LiveNotificationMode.fromId(prefs.getString(_liveModePrefsKey));
+      final saved = LiveNotificationMode.fromId(
+        prefs.getString(_liveModePrefsKey),
+      );
       if (saved != null) liveMode.value = saved;
       _liveModeLoaded = true;
     }
 
-    final desired =
-        desiredLiveTopics(liveMode.value, _favoriteKeys, _allMemberKeys);
+    final desired = desiredLiveTopics(
+      liveMode.value,
+      _favoriteKeys,
+      _allMemberKeys,
+    );
     final current = (prefs.getStringList(_liveTopicsKey) ?? const []).toSet();
 
-    final toSubscribe =
-        _liveTopicsVerified ? desired.difference(current) : desired;
+    final toSubscribe = _liveTopicsVerified
+        ? desired.difference(current)
+        : desired;
     for (final key in toSubscribe) {
       await _subscribe('live_$key');
     }
@@ -362,45 +383,51 @@ class NotificationController extends GetxController {
     final isLive = message.data['type'] == 'live';
     final channelId = isLive ? liveChannelId : scheduleChannelId;
     final channelName = isLive ? '라이브 알림' : '스케줄 알림';
-    final channelDesc =
-        isLive ? '최애 멤버가 방송을 시작하면 알려드립니다.' : '멤버 스케줄이 등록되면 알려드립니다.';
+    final channelDesc = isLive
+        ? '최애 멤버가 방송을 시작하면 알려드립니다.'
+        : '멤버 스케줄이 등록되면 알려드립니다.';
     // 탭 시 이동할 수 있게 알림 데이터(라이브 broadcastId, 스케줄·생일 group 등)를
     // 그대로 payload로 싣는다.
     final payload = message.data.isEmpty ? null : jsonEncode(message.data);
 
     // 표시 실패를 잡지 않으면 아무도 받지 못해 fatal 크래시로 오분류된다.
-    unawaited(_localNoti
-        .show(
-      id: _foregroundNotiId++,
-      title: notification.title,
-      body: notification.body,
-      notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          channelId,
-          channelName,
-          channelDescription: channelDesc,
-          importance: Importance.high,
-          priority: Priority.high,
-          icon: _smallIcon,
-          color: AppColors.projectI,
-        ),
-      ),
-      payload: payload,
-    )
-        .catchError((Object e, StackTrace st) {
-      _reportError(e, st, '포그라운드 알림 표시 실패');
-    }));
+    unawaited(
+      _localNoti
+          .show(
+            id: _foregroundNotiId++,
+            title: notification.title,
+            body: notification.body,
+            notificationDetails: NotificationDetails(
+              android: AndroidNotificationDetails(
+                channelId,
+                channelName,
+                channelDescription: channelDesc,
+                importance: Importance.high,
+                priority: Priority.high,
+                icon: _smallIcon,
+                color: AppColors.projectI,
+              ),
+            ),
+            payload: payload,
+          )
+          .catchError((Object e, StackTrace st) {
+            _reportError(e, st, '포그라운드 알림 표시 실패');
+          }),
+    );
   }
 
   /// 백그라운드/종료 상태에서 알림을 탭해 앱이 열렸을 때의 진입 처리.
   void _setupInteraction() {
     // 종료 상태에서 알림 탭으로 콜드 스타트한 경우
     // onError를 붙이지 않으면 실패가 아무에게도 잡히지 않아 fatal로 집계된다.
-    FirebaseMessaging.instance.getInitialMessage().then((message) {
-      if (message != null) _handleRemoteTap(message);
-    }).catchError((Object e, StackTrace st) {
-      _reportError(e, st, '알림 탭 콜드스타트 진입 메시지 조회 실패');
-    });
+    FirebaseMessaging.instance
+        .getInitialMessage()
+        .then((message) {
+          if (message != null) _handleRemoteTap(message);
+        })
+        .catchError((Object e, StackTrace st) {
+          _reportError(e, st, '알림 탭 콜드스타트 진입 메시지 조회 실패');
+        });
     // 백그라운드(앱은 살아있음)에서 알림 탭한 경우
     FirebaseMessaging.onMessageOpenedApp.listen(_handleRemoteTap);
   }

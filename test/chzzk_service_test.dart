@@ -25,10 +25,10 @@ void main() {
   }
 
   http.Response jsonResponse(Object body, [int status = 200]) => http.Response(
-        jsonEncode(body),
-        status,
-        headers: {'content-type': 'application/json; charset=utf-8'},
-      );
+    jsonEncode(body),
+    status,
+    headers: {'content-type': 'application/json; charset=utf-8'},
+  );
 
   setUp(() => reported = []);
 
@@ -94,8 +94,10 @@ void main() {
 
     test('타임아웃은 실패(null)지만 기록하지 않는다', () async {
       final never = Completer<http.Response>();
-      final service = serviceWith((_) => never.future,
-          timeout: const Duration(milliseconds: 10));
+      final service = serviceWith(
+        (_) => never.future,
+        timeout: const Duration(milliseconds: 10),
+      );
 
       expect(await service.fetchLiveStatus('abc'), isNull);
       expect(reported, isEmpty);

@@ -35,8 +35,12 @@ void main() async {
 
   // 세로 고정. 화면들이 세로 기준이라 가로에선 그룹 선택 카드가 로고보다
   // 낮아져 찌그러지는 등 깨진다. 큰 화면(태블릿·폴더블)에선 OS가 무시할 수 있다.
-  unawaited(SystemChrome.setPreferredOrientations(
-      [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]));
+  unawaited(
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]),
+  );
 
   // Android 15(SDK 35)부터 강제되는 edge-to-edge를 모든 버전에서 켠다.
   // (이전 버전과의 호환성을 위해 enableEdgeToEdge()를 호출하라는 권장사항 대응)
@@ -55,8 +59,11 @@ void main() async {
   // 홈스크린 위젯 주기 갱신(네이티브 onUpdate)이 오래된 데이터를 보면 이 콜백으로
   // 서버 집계를 다시 읽게 한다. Android 전용이라 그 외 플랫폼은 등록하지 않는다.
   if (!kIsWeb && Platform.isAndroid) {
-    unawaited(HomeWidget.registerInteractivityCallback(
-        LiveWidgetService.backgroundCallback));
+    unawaited(
+      HomeWidget.registerInteractivityCallback(
+        LiveWidgetService.backgroundCallback,
+      ),
+    );
   }
 
   // Crashlytics: 디버그 빌드의 크래시는 수집하지 않아 리포트 오염을 막는다.
@@ -105,28 +112,30 @@ void main() async {
 
   // 이번 실행을 누적 실행 횟수에 반영 (fire-and-forget — 첫 프레임을 막지 않는다).
   // init()과 마찬가지로 실패를 직접 잡아 fatal 오분류를 막는다.
-  unawaited(reviewController.registerAppLaunch().catchError(
-    (Object e, StackTrace st) {
+  unawaited(
+    reviewController.registerAppLaunch().catchError((Object e, StackTrace st) {
       crashlytics.recordError(
         e,
         st,
         reason: '앱 실행 횟수 기록(registerAppLaunch) 실패',
         fatal: false,
       );
-    },
-  ));
+    }),
+  );
 
   // 첫 프레임을 그린 뒤 백그라운드로 알림 초기화 진행.
   // fire-and-forget이라 실패가 조용히 묻히거나 PlatformDispatcher를 통해 fatal
   // 크래시로 오분류되지 않도록, 여기서 직접 잡아 non-fatal로 기록한다.
-  unawaited(notificationController.init().catchError((Object e, StackTrace st) {
-    crashlytics.recordError(
-      e,
-      st,
-      reason: '알림 초기화(NotificationController.init) 실패',
-      fatal: false,
-    );
-  }));
+  unawaited(
+    notificationController.init().catchError((Object e, StackTrace st) {
+      crashlytics.recordError(
+        e,
+        st,
+        reason: '알림 초기화(NotificationController.init) 실패',
+        fatal: false,
+      );
+    }),
+  );
 }
 
 class MyApp extends StatelessWidget {

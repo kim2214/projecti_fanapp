@@ -125,10 +125,7 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircularProgressIndicator(
-              color: themeColorDark,
-              strokeWidth: 3,
-            ),
+            CircularProgressIndicator(color: themeColorDark, strokeWidth: 3),
             const SizedBox(height: 16),
             Text(
               '멤버 정보를 불러오는 중...',
@@ -164,8 +161,12 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
         slivers: [
           // 헤더
           SliverToBoxAdapter(
-            child:
-                _buildHeader(group, themeColor, themeColorDark, catalog.length),
+            child: _buildHeader(
+              group,
+              themeColor,
+              themeColorDark,
+              catalog.length,
+            ),
           ),
           // 멤버 그리드
           SliverPadding(
@@ -177,21 +178,18 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
                 crossAxisSpacing: 16,
                 childAspectRatio: 0.75,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final member = catalog[index];
-                  return StreamerCard(
-                    streamer: streamers[member.key] ?? defaultStreamer,
-                    status: liveStatus[member.key] ?? defaultLiveStatus,
-                    assetName: member.assetName,
-                    memberName: member.name,
-                    themeColor: themeColor,
-                    themeColorDark: themeColorDark,
-                    group: group,
-                  );
-                },
-                childCount: catalog.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final member = catalog[index];
+                return StreamerCard(
+                  streamer: streamers[member.key] ?? defaultStreamer,
+                  status: liveStatus[member.key] ?? defaultLiveStatus,
+                  assetName: member.assetName,
+                  memberName: member.name,
+                  themeColor: themeColor,
+                  themeColorDark: themeColorDark,
+                  group: group,
+                );
+              }, childCount: catalog.length),
             ),
           ),
         ],
@@ -200,7 +198,11 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
   }
 
   Widget _buildHeader(
-      Group group, Color themeColor, Color themeColorDark, int memberCount) {
+    Group group,
+    Color themeColor,
+    Color themeColorDark,
+    int memberCount,
+  ) {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
       child: Column(
@@ -227,10 +229,7 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
                   borderRadius: BorderRadius.circular(18),
                   child: Padding(
                     padding: const EdgeInsets.all(8),
-                    child: Image.asset(
-                      group.logoAsset,
-                      fit: BoxFit.contain,
-                    ),
+                    child: Image.asset(group.logoAsset, fit: BoxFit.contain),
                   ),
                 ),
               ),
@@ -242,7 +241,9 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: themeColor.withAlpha(30),
                         borderRadius: BorderRadius.circular(8),
@@ -284,11 +285,7 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.people_alt_rounded,
-                  size: 18,
-                  color: themeColorDark,
-                ),
+                Icon(Icons.people_alt_rounded, size: 18, color: themeColorDark),
                 const SizedBox(width: 8),
                 Text(
                   '멤버 $memberCount명',
@@ -299,17 +296,9 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
                   ),
                 ),
                 const SizedBox(width: 12),
-                Container(
-                  width: 1,
-                  height: 16,
-                  color: context.divider,
-                ),
+                Container(width: 1, height: 16, color: context.divider),
                 const SizedBox(width: 12),
-                Icon(
-                  Icons.touch_app_rounded,
-                  size: 16,
-                  color: themeColorDark,
-                ),
+                Icon(Icons.touch_app_rounded, size: 16, color: themeColorDark),
                 const SizedBox(width: 8),
                 Text(
                   '탭하여 상세 정보',

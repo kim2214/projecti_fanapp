@@ -24,10 +24,13 @@ class PeakViewerChart extends StatelessWidget {
 
   /// 차트에 그릴 세션만 골라 오래된 → 최신 순으로 돌려준다 (최대 [max]개).
   /// 시청자 수가 없는 세션은 빈 막대 대신 제외한다. (순수 — 테스트 대상)
-  static List<LiveSessionModel> pointsOf(List<LiveSessionModel> sessions,
-      {int max = 10}) {
-    final withPeak =
-        sessions.where((s) => s.peakConcurrentUserCount != null).take(max);
+  static List<LiveSessionModel> pointsOf(
+    List<LiveSessionModel> sessions, {
+    int max = 10,
+  }) {
+    final withPeak = sessions
+        .where((s) => s.peakConcurrentUserCount != null)
+        .take(max);
     return withPeak.toList().reversed.toList();
   }
 
@@ -56,13 +59,15 @@ class PeakViewerChart extends StatelessWidget {
     final maxCount = points
         .map((s) => s.peakConcurrentUserCount!)
         .reduce((a, b) => a > b ? a : b);
-    final maxIndex =
-        points.indexWhere((s) => s.peakConcurrentUserCount == maxCount);
+    final maxIndex = points.indexWhere(
+      (s) => s.peakConcurrentUserCount == maxCount,
+    );
     final scaler = MediaQuery.textScalerOf(context);
 
     return Semantics(
       // 스크린리더에는 막대 대신 요약 문장을 준다. 개별 값은 아래 목록이 읽힌다.
-      label: '최근 ${points.length}회 방송 최고 동시 시청자 추이, '
+      label:
+          '최근 ${points.length}회 방송 최고 동시 시청자 추이, '
           '최고 ${formatCount(maxCount)}명, ${averageLabel(points)}',
       child: ExcludeSemantics(
         child: Column(
@@ -91,7 +96,8 @@ class PeakViewerChart extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             SizedBox(
-              height: _maxBarHeight +
+              height:
+                  _maxBarHeight +
                   _valueLabelSpace(scaler) +
                   _dateLabelHeight(scaler),
               child: Row(

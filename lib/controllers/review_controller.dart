@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 마지막 요청일을 기록해, 우리 쪽에서 반복 호출하지 않도록 한다.
 class ReviewController extends GetxService {
   ReviewController({InAppReview? inAppReview})
-      : _inAppReview = inAppReview ?? InAppReview.instance;
+    : _inAppReview = inAppReview ?? InAppReview.instance;
 
   static const String _kLaunchCount = 'review_launch_count';
   static const String _kLastRequestEpochDay = 'review_last_request_day';
@@ -59,12 +59,14 @@ class ReviewController extends GetxService {
       await prefs.setInt(_kLastRequestEpochDay, _todayEpochDay());
     } catch (e, st) {
       // 리뷰 요청 실패가 앱 사용을 방해해선 안 된다. non-fatal로만 관측.
-      unawaited(FirebaseCrashlytics.instance.recordError(
-        e,
-        st,
-        reason: '인앱 리뷰 요청 실패',
-        fatal: false,
-      ));
+      unawaited(
+        FirebaseCrashlytics.instance.recordError(
+          e,
+          st,
+          reason: '인앱 리뷰 요청 실패',
+          fatal: false,
+        ),
+      );
     }
   }
 

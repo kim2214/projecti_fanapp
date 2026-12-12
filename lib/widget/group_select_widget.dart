@@ -28,9 +28,12 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
   void initState() {
     super.initState();
     _notificationTapWorker = ever(
-        _notificationController.pendingTarget, (_) => _enterForNotification());
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _enterForNotification());
+      _notificationController.pendingTarget,
+      (_) => _enterForNotification(),
+    );
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _enterForNotification(),
+    );
   }
 
   @override
@@ -53,8 +56,10 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
   /// 처리 중인 그룹 (없으면 null)
   Group? _loadingGroup;
 
-  Future<void> _selectGroup(Group group,
-      {bool fromNotification = false}) async {
+  Future<void> _selectGroup(
+    Group group, {
+    bool fromNotification = false,
+  }) async {
     // 한 그룹을 처리하는 동안 다른 카드 탭도 무시한다 — 연타하면 두 호출이
     // 모두 끝까지 돌아 /baseScreen이 두 겹으로 push됐다.
     if (_loadingGroup != null) return;
@@ -108,43 +113,45 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
     // 화면이 넉넉하면 카드가 남는 높이를 똑같이 나눠 갖고, 모자라면(작은 화면·
     // 큰 글꼴) 카드를 내용 크기로 두고 스크롤한다. 예전엔 카드가 화면 높이를
     // 무조건 나눠 가져, 그룹이 셋이 되자 작은 화면에서 글자가 읽기 어렵게 줄었다.
-    return LayoutBuilder(builder: (context, constraints) {
-      // 낮은 화면에서는 여백을 줄여 카드가 한 화면에 더 많이 보이게 한다.
-      final compact = constraints.maxHeight < 700;
-      return SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight - 40),
-          child: IntrinsicHeight(
-            child: Column(
-              children: [
-                SizedBox(height: compact ? 8 : 40),
-                // 헤더
-                _buildHeader(),
-                SizedBox(height: compact ? 20 : 50),
-                // 그룹 카드들
-                for (final group in Group.values) ...[
-                  if (group != Group.values.first)
-                    SizedBox(height: compact ? 12 : 20),
-                  Expanded(child: _buildGroupCard(group: group)),
-                ],
-                SizedBox(height: compact ? 16 : 30),
-                // 하단 텍스트
-                Text(
-                  '그룹을 선택하면 방송·스케줄·영상을 볼 수 있어요.',
-                  style: TextStyle(
-                    color: context.textFaint,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 낮은 화면에서는 여백을 줄여 카드가 한 화면에 더 많이 보이게 한다.
+        final compact = constraints.maxHeight < 700;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 40),
+            child: IntrinsicHeight(
+              child: Column(
+                children: [
+                  SizedBox(height: compact ? 8 : 40),
+                  // 헤더
+                  _buildHeader(),
+                  SizedBox(height: compact ? 20 : 50),
+                  // 그룹 카드들
+                  for (final group in Group.values) ...[
+                    if (group != Group.values.first)
+                      SizedBox(height: compact ? 12 : 20),
+                    Expanded(child: _buildGroupCard(group: group)),
+                  ],
+                  SizedBox(height: compact ? 16 : 30),
+                  // 하단 텍스트
+                  Text(
+                    '그룹을 선택하면 방송·스케줄·영상을 볼 수 있어요.',
+                    style: TextStyle(
+                      color: context.textFaint,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                SizedBox(height: compact ? 4 : 20),
-              ],
+                  SizedBox(height: compact ? 4 : 20),
+                ],
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 
   Widget _buildHeader() {
@@ -193,7 +200,6 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
         //     ],
         //   ),
         // ),
-
         const SizedBox(height: 16),
         Text(
           '그룹 선택',
@@ -217,163 +223,158 @@ class _GroupSelectWidgetState extends State<GroupSelectWidget> {
     // 라일락 위 흰 글자는 대비 1.5:1이라 거의 안 읽힌다.
     final foreground = AppColors.onBrand(color);
     return TapSemantics(
-        child: GestureDetector(
-      onTap: isLoading ? null : () => _selectGroup(group),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              color.withAlpha(200),
-              color,
+      child: GestureDetector(
+        onTap: isLoading ? null : () => _selectGroup(group),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [color.withAlpha(200), color],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: color.withAlpha(80),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+                spreadRadius: 0,
+              ),
             ],
           ),
-          boxShadow: [
-            BoxShadow(
-              color: color.withAlpha(80),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-              spreadRadius: 0,
-            ),
-          ],
-        ),
-        // expand: 카드가 내용보다 커질 때(큰 글꼴) 내용을 위에 붙이지 않고
-        // 세로 가운데에 둔다.
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // 배경 패턴
-            const Positioned(
-              right: -30,
-              bottom: -30,
-              child: Opacity(
-                opacity: 0.15,
-                child: Icon(
-                  Icons.music_note_rounded,
-                  size: 180,
-                  color: Colors.white,
+          // expand: 카드가 내용보다 커질 때(큰 글꼴) 내용을 위에 붙이지 않고
+          // 세로 가운데에 둔다.
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // 배경 패턴
+              const Positioned(
+                right: -30,
+                bottom: -30,
+                child: Opacity(
+                  opacity: 0.15,
+                  child: Icon(
+                    Icons.music_note_rounded,
+                    size: 180,
+                    color: Colors.white,
+                  ),
                 ),
               ),
-            ),
-            // 컨텐츠
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Row(
-                children: [
-                  // 로고
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withAlpha(30),
-                          blurRadius: 15,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Image.asset(
-                          logoAsset,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  // 텍스트 정보 — 카드 폭을 넘으면(긴 이름·큰 글꼴) 넘치는 대신
-                  // 통째로 줄여 그린다.
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            subtitle,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 2,
-                              color: AppColors.onBrand(color),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            name,
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: foreground,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          // 들어가기 버튼 (누르면 그룹 홈으로 간다 — 예전 문구는 '스케줄 보기')
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withAlpha(50),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: Colors.white.withAlpha(100),
-                                width: 1,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (isLoading)
-                                  SizedBox(
-                                    width: 14,
-                                    height: 14,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: foreground,
-                                    ),
-                                  )
-                                else
-                                  Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 16,
-                                    color: foreground,
-                                  ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  isLoading ? '로딩 중...' : '들어가기',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: foreground,
-                                  ),
-                                ),
-                              ],
-                            ),
+              // 컨텐츠
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Row(
+                  children: [
+                    // 로고
+                    Container(
+                      width: 100,
+                      height: 100,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withAlpha(30),
+                            blurRadius: 15,
+                            offset: const Offset(0, 5),
                           ),
                         ],
                       ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Image.asset(logoAsset, fit: BoxFit.contain),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 20),
+                    // 텍스트 정보 — 카드 폭을 넘으면(긴 이름·큰 글꼴) 넘치는 대신
+                    // 통째로 줄여 그린다.
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              subtitle,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 2,
+                                color: AppColors.onBrand(color),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              name,
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                color: foreground,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            // 들어가기 버튼 (누르면 그룹 홈으로 간다 — 예전 문구는 '스케줄 보기')
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withAlpha(50),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: Colors.white.withAlpha(100),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (isLoading)
+                                    SizedBox(
+                                      width: 14,
+                                      height: 14,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: foreground,
+                                      ),
+                                    )
+                                  else
+                                    Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 16,
+                                      color: foreground,
+                                    ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    isLoading ? '로딩 중...' : '들어가기',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: foreground,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ));
+    );
   }
 }

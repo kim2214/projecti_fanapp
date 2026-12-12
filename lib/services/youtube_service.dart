@@ -36,19 +36,21 @@ class YouTubeService {
     Duration? timeout,
     int retries = 2,
   }) async {
-    final uri = Uri.parse(_feedBaseUrl).replace(
-      queryParameters: {'channel_id': channelId},
-    );
+    final uri = Uri.parse(
+      _feedBaseUrl,
+    ).replace(queryParameters: {'channel_id': channelId});
     final effectiveTimeout = timeout ?? _requestTimeout;
 
-    YouTubeServiceException lastError =
-        YouTubeServiceException('영상 목록을 가져올 수 없습니다');
+    YouTubeServiceException lastError = YouTubeServiceException(
+      '영상 목록을 가져올 수 없습니다',
+    );
 
     for (var attempt = 0; attempt <= retries; attempt++) {
       if (attempt > 0) {
         // 지수 백오프: 300ms, 600ms, 1200ms ...
         await Future.delayed(
-            Duration(milliseconds: 300 * (1 << (attempt - 1))));
+          Duration(milliseconds: 300 * (1 << (attempt - 1))),
+        );
       }
       try {
         final response = await http.get(uri).timeout(effectiveTimeout);
@@ -58,7 +60,8 @@ class YouTubeService {
           return parseFeed(utf8.decode(response.bodyBytes));
         }
         lastError = YouTubeServiceException(
-            '영상 목록을 가져올 수 없습니다 (${response.statusCode})');
+          '영상 목록을 가져올 수 없습니다 (${response.statusCode})',
+        );
       } catch (e) {
         lastError = e is YouTubeServiceException
             ? e
@@ -95,9 +98,9 @@ class YouTubeService {
       // (빈 주소로 요청하면 매번 실패하고 이미지 오류만 쌓인다).
       thumbnailUrl:
           mediaGroup?.getElement('media:thumbnail')?.getAttribute('url') ??
-              (videoId == null
-                  ? null
-                  : 'https://i.ytimg.com/vi/$videoId/hqdefault.jpg'),
+          (videoId == null
+              ? null
+              : 'https://i.ytimg.com/vi/$videoId/hqdefault.jpg'),
       channelTitle: entry.getElement('author')?.getElement('name')?.innerText,
       publishedAt: published != null ? DateTime.tryParse(published) : null,
     );

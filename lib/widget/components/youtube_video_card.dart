@@ -12,10 +12,7 @@ class YouTubeVideoCard extends StatelessWidget {
   // YouTube 브랜드 색상
   static const Color youtubeRed = YouTubeTheme.red;
 
-  const YouTubeVideoCard({
-    super.key,
-    required this.video,
-  });
+  const YouTubeVideoCard({super.key, required this.video});
 
   Future<void> _openYouTube() async {
     final url = Uri.parse(video.youtubeUrl);
@@ -176,10 +173,7 @@ class YouTubeVideoCard extends StatelessWidget {
           children: [
             // 날짜 뱃지
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 6,
-                vertical: 2,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: youtubeRed.withAlpha(20),
                 borderRadius: BorderRadius.circular(4),
@@ -215,26 +209,24 @@ class YouTubeVideoCard extends StatelessWidget {
 
   Widget _buildPlayButton() {
     return TapSemantics(
-        label: 'YouTube에서 재생',
-        child: GestureDetector(
-          onTap: _openYouTube,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: youtubeRed.withAlpha(15),
-              border: Border.all(
-                color: youtubeRed.withAlpha(40),
-                width: 1.5,
-              ),
-            ),
-            child: const Icon(
-              Icons.play_arrow_rounded,
-              color: youtubeRed,
-              size: 22,
-            ),
+      label: 'YouTube에서 재생',
+      child: GestureDetector(
+        onTap: _openYouTube,
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: youtubeRed.withAlpha(15),
+            border: Border.all(color: youtubeRed.withAlpha(40), width: 1.5),
           ),
-        ));
+          child: const Icon(
+            Icons.play_arrow_rounded,
+            color: youtubeRed,
+            size: 22,
+          ),
+        ),
+      ),
+    );
   }
 }

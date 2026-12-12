@@ -54,10 +54,7 @@ class StreamerProfileCard extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [
-                    themeColor.withAlpha(40),
-                    themeColor.withAlpha(80),
-                  ],
+                  colors: [themeColor.withAlpha(40), themeColor.withAlpha(80)],
                 ),
               ),
               child: Image.asset(
@@ -74,8 +71,10 @@ class StreamerProfileCard extends StatelessWidget {
               children: [
                 // 그룹 뱃지
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [themeColor, themeColorDark],

@@ -46,10 +46,7 @@ final router = GoRouter(
         // 인자는 extra로 받는다 ([ScheduleDetailArgs] 참고). extra가 없는 진입
         // (복원·딥링크)에서도 null 단언으로 죽지 않고 안내 화면을 보여준다.
         final args = state.extra as ScheduleDetailArgs?;
-        return ScheduleDetail(
-          imageURL: args?.imageURL,
-          name: args?.name,
-        );
+        return ScheduleDetail(imageURL: args?.imageURL, name: args?.name);
       },
     ),
     GoRoute(
@@ -59,10 +56,7 @@ final router = GoRouter(
         final group =
             Group.fromId(state.uri.queryParameters['group']) ?? Group.honeyz;
         final memberKey = state.uri.queryParameters['key'] ?? '';
-        return StreamerDetail(
-          group: group,
-          memberKey: memberKey,
-        );
+        return StreamerDetail(group: group, memberKey: memberKey);
       },
     ),
   ],

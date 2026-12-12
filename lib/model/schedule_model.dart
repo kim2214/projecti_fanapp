@@ -7,10 +7,7 @@ class ScheduleModel {
   /// `schedule_updated_at`으로 남긴다 — 그 전에 등록된 문서에는 없다.
   final DateTime? updatedAt;
 
-  ScheduleModel({
-    required this.scheduleURL,
-    this.updatedAt,
-  });
+  ScheduleModel({required this.scheduleURL, this.updatedAt});
 
   factory ScheduleModel.fromJson(Map<String, dynamic> json) {
     final updatedAt = json["schedule_updated_at"];
@@ -24,8 +21,6 @@ class ScheduleModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      "schedule_image": scheduleURL,
-    };
+    return {"schedule_image": scheduleURL};
   }
 }

@@ -5,13 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:projecti_fan_app/model/streamer_model.dart';
 
 StreamerModel withBirthday(String? birthday) => StreamerModel(
-      name: 'x',
-      profileName: 'x',
-      youtube: null,
-      chzzk: null,
-      twitter: null,
-      birthday: birthday,
-    );
+  name: 'x',
+  profileName: 'x',
+  youtube: null,
+  chzzk: null,
+  twitter: null,
+  birthday: birthday,
+);
 
 void main() {
   group('birthdayLabel', () {
@@ -64,8 +64,10 @@ void main() {
     test('"02-30"·"04-31"은 다음 달로 넘기지 않고 오류(null)', () {
       expect(withBirthday('02-30').birthdayLabel, isNull);
       expect(withBirthday('04-31').birthdayLabel, isNull);
-      expect(withBirthday('02-30').daysUntilBirthdayFrom(DateTime(2026, 1, 1)),
-          isNull);
+      expect(
+        withBirthday('02-30').daysUntilBirthdayFrom(DateTime(2026, 1, 1)),
+        isNull,
+      );
     });
 
     test('2월 29일생은 평년엔 2월 28일, 윤년엔 2월 29일', () {

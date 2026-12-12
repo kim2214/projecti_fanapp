@@ -8,11 +8,11 @@ import 'package:projecti_fan_app/model/live_session_model.dart';
 import 'package:projecti_fan_app/widget/components/peak_viewer_chart.dart';
 
 LiveSessionModel _session(int day, int? peak) => LiveSessionModel.fromJson({
-      'liveTitle': '방송 $day',
-      'startedAt': Timestamp.fromDate(DateTime(2026, 9, day, 20)),
-      'endedAt': Timestamp.fromDate(DateTime(2026, 9, day, 23)),
-      'peakConcurrentUserCount': ?peak,
-    });
+  'liveTitle': '방송 $day',
+  'startedAt': Timestamp.fromDate(DateTime(2026, 9, day, 20)),
+  'endedAt': Timestamp.fromDate(DateTime(2026, 9, day, 23)),
+  'peakConcurrentUserCount': ?peak,
+});
 
 void main() {
   group('PeakViewerChart.pointsOf', () {
@@ -20,7 +20,7 @@ void main() {
       final latestFirst = [
         _session(10, 300),
         _session(9, null),
-        _session(8, 100)
+        _session(8, 100),
       ];
       final points = PeakViewerChart.pointsOf(latestFirst);
       expect(points.map((s) => s.peakConcurrentUserCount), [100, 300]);
@@ -44,15 +44,17 @@ void main() {
   });
 
   testWidgets('점이 2개 이상이면 헤더·최고값·양끝 날짜만 그린다', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: PeakViewerChart(
-          sessions: [_session(10, 2000), _session(9, 1384), _session(8, 500)],
-          color: Colors.pink,
-          colorDark: Colors.red,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PeakViewerChart(
+            sessions: [_session(10, 2000), _session(9, 1384), _session(8, 500)],
+            color: Colors.pink,
+            colorDark: Colors.red,
+          ),
         ),
       ),
-    ));
+    );
 
     expect(find.text('최고 동시 시청자 · 최근 3회'), findsOneWidget);
     expect(find.text('평균 1,294명'), findsOneWidget);
@@ -64,13 +66,15 @@ void main() {
   });
 
   testWidgets('점이 하나면 아무것도 그리지 않는다', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: PeakViewerChart(
-        sessions: [_session(10, 2000), _session(9, null)],
-        color: Colors.pink,
-        colorDark: Colors.red,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PeakViewerChart(
+          sessions: [_session(10, 2000), _session(9, null)],
+          color: Colors.pink,
+          colorDark: Colors.red,
+        ),
       ),
-    ));
+    );
     expect(find.byType(Text), findsNothing);
   });
 
@@ -79,27 +83,31 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(MaterialApp(
-      home: MediaQuery(
-        data: const MediaQueryData(
-            size: Size(360, 640), textScaler: TextScaler.linear(2)),
-        child: Scaffold(
-          body: Padding(
-            // 프로필 화면의 카드 안쪽 여백과 비슷한 폭으로 그린다.
-            padding: const EdgeInsets.symmetric(horizontal: 36),
-            child: PeakViewerChart(
-              sessions: [
-                _session(10, 123456),
-                _session(9, 1384),
-                _session(8, 500)
-              ],
-              color: Colors.pink,
-              colorDark: Colors.red,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 640),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Scaffold(
+            body: Padding(
+              // 프로필 화면의 카드 안쪽 여백과 비슷한 폭으로 그린다.
+              padding: const EdgeInsets.symmetric(horizontal: 36),
+              child: PeakViewerChart(
+                sessions: [
+                  _session(10, 123456),
+                  _session(9, 1384),
+                  _session(8, 500),
+                ],
+                color: Colors.pink,
+                colorDark: Colors.red,
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
 
     expect(tester.takeException(), isNull);
     expect(find.text('123,456'), findsOneWidget);

@@ -15,11 +15,14 @@ void main() {
       expect(imageExtensionOf(bytes([0x89, 0x50, 0x4E, 0x47])), 'png');
       expect(imageExtensionOf(bytes([0x47, 0x49, 0x46, 0x38])), 'gif');
       expect(
-          imageExtensionOf(bytes([
+        imageExtensionOf(
+          bytes([
             0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, //
             0x57, 0x45, 0x42, 0x50,
-          ])),
-          'webp');
+          ]),
+        ),
+        'webp',
+      );
       expect(imageExtensionOf(bytes([0xFF, 0xD8, 0xFF])), 'jpg');
     });
 
@@ -28,11 +31,14 @@ void main() {
       expect(imageExtensionOf(Uint8List.fromList([0x89])), 'jpg');
       // RIFF지만 WEBP가 아님 (예: WAV)
       expect(
-          imageExtensionOf(bytes([
+        imageExtensionOf(
+          bytes([
             0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, //
             0x57, 0x41, 0x56, 0x45,
-          ])),
-          'jpg');
+          ]),
+        ),
+        'jpg',
+      );
     });
   });
 
