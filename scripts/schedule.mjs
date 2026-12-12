@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // 주간 스케줄 등록 도구 — Firebase 콘솔에서 문서를 찾아 고치는 일을 명령 한 줄로 줄인다.
 //
-// 앱은 `schedule/{멤버key}`(허니즈)·`schedule_acaxia/{멤버key}`(아카시아) 문서의
+// 앱은 `schedule/{멤버key}`(허니즈)·`schedule_acaxia/{멤버key}`(아카시아)·
+// `schedule_lymslt/{멤버key}`(라임솔트) 문서의
 // `schedule_image`(이미지 URL)만 읽는다. 이 값이 바뀌면 서버 트리거
 // (functions/index.js handleScheduleWrite)가 등록 시각을 남기고 **그룹 구독자
 // 전원에게 푸시를 보낸다** — 그래서 쓰기 전에 항상 바뀔 내용을 보여 주고 확인을 받는다.

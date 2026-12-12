@@ -4,6 +4,7 @@ import 'package:projecti_fan_app/model/streamer_model.dart';
 import 'package:projecti_fan_app/theme/app_colors.dart';
 import 'package:projecti_fan_app/utils/app_snackbar.dart';
 import 'package:projecti_fan_app/utils/external_link.dart';
+import 'package:projecti_fan_app/widget/youtube_theme.dart';
 
 /// SNS & 채널 섹션 — 치지직·YouTube·X는 항상, 카페·디스코드는 프로필에 값이
 /// 있는 멤버만 표시한다(없는 멤버가 대부분이라 빈 카드를 늘어놓지 않는다).
@@ -32,7 +33,7 @@ class StreamerSocialSection extends StatelessWidget {
         name: 'YouTube',
         icon: 'assets/icons/youtube_icon.png',
         url: streamer.youtube,
-        color: const Color(0xFFFF0000),
+        color: YouTubeTheme.red,
         description: '영상 콘텐츠',
       ),
       SocialLink(

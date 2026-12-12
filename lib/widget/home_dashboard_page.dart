@@ -15,6 +15,7 @@ import 'package:projecti_fan_app/widget/home/home_ended_today_section.dart';
 import 'package:projecti_fan_app/widget/home/home_favorites_section.dart';
 import 'package:projecti_fan_app/widget/home/home_live_section.dart';
 import 'package:projecti_fan_app/widget/home/home_section_title.dart';
+import 'package:projecti_fan_app/widget/youtube_theme.dart';
 
 /// 홈 대시보드: 지금 방송 중 + 주간 스케줄 바로가기 + 최신 영상
 class HomeDashboardWidget extends StatefulWidget {
@@ -160,7 +161,7 @@ class _HomeDashboardWidgetState extends State<HomeDashboardWidget>
                 child: HomeSectionTitle(
                   icon: Icons.play_circle_fill_rounded,
                   title: '최신 영상',
-                  color: const Color(0xFFFF0000),
+                  color: YouTubeTheme.red,
                   trailing: HomeMoreLink(
                     '더보기',
                     onTap: () => widget.onNavigateToTab(3),

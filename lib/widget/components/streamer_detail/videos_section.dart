@@ -8,6 +8,7 @@ import 'package:projecti_fan_app/theme/app_colors.dart';
 import 'package:projecti_fan_app/widget/components/status_message.dart';
 import 'package:projecti_fan_app/widget/components/youtube_video_card.dart';
 import 'package:projecti_fan_app/widget/home/home_section_title.dart';
+import 'package:projecti_fan_app/widget/youtube_theme.dart';
 
 /// 최신 YouTube 영상 섹션 — 상위 3개를 보여주고, "더보기"는 이 멤버를 고른
 /// YouTube 탭으로 넘긴다. 조회 실패 시 [onRetry]로 재시도한다(빈 목록은 재시도
@@ -51,7 +52,7 @@ class StreamerVideosSection extends StatelessWidget {
                 const Icon(
                   Icons.play_circle_fill_rounded,
                   size: 20,
-                  color: Color(0xFFFF0000),
+                  color: YouTubeTheme.red,
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -77,7 +78,7 @@ class StreamerVideosSection extends StatelessWidget {
                   padding: EdgeInsets.symmetric(vertical: 24),
                   child: Center(
                     child: CircularProgressIndicator(
-                      color: Color(0xFFFF0000),
+                      color: YouTubeTheme.red,
                       strokeWidth: 2,
                     ),
                   ),

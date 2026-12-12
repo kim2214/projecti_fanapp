@@ -509,6 +509,13 @@ exports.recordFollowerCounts = onSchedule(
       throw new Error("chzzk open api channels 응답에 유효한 followerCount 없음 (형식 변경 의심)");
     }
 
+    // 일부 멤버만 빠지면(채널 ID 오류·채널 삭제) 그 멤버의 추이만 조용히 끊긴다 —
+    // error로 남겨 알림 정책에 걸리게 한다. 나머지 멤버는 그대로 기록한다.
+    const missing = MEMBER_CATALOG.filter((m) => !(m.key in counts)).map((m) => m.key);
+    if (missing.length > 0) {
+      console.error(`follower count 누락: ${missing.join(", ")} (채널 ID·채널 상태 확인)`);
+    }
+
     const db = getFirestore();
     const dateKey = kstDateKey(new Date());
     const batch = db.batch();
