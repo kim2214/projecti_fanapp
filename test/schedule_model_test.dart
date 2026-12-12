@@ -3,7 +3,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projecti_fan_app/model/schedule_model.dart';
-import 'package:projecti_fan_app/widget/schedule_page.dart';
+import 'package:projecti_fan_app/widget/schedule/schedule_card.dart';
 
 void main() {
   test('schedule_image 문자열을 그대로 읽는다', () {

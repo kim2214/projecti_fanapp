@@ -21,6 +21,9 @@ class YouTubeTheme {
   static const Color textPrimary = Color(0xFF1A3A4A);
   static const Color textSecondary = Color(0xFF5A8A9A);
 
+  // YouTube 브랜드 빨강 (버튼·아이콘·선택 칩)
+  static const Color red = Color(0xFFFF0000);
+
   // 액센트
   static const Color accent = Color(0xFF0D98D0);
 }

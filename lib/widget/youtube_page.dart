@@ -3,13 +3,14 @@ import 'package:projecti_fan_app/theme/app_colors.dart';
 import 'package:get/get.dart';
 import 'package:projecti_fan_app/controllers/global_controller.dart';
 import 'package:projecti_fan_app/controllers/youtube_controller.dart';
-import 'package:projecti_fan_app/model/member.dart';
 import 'package:projecti_fan_app/widget/youtube_theme.dart';
 import 'package:projecti_fan_app/widget/components/video_card_skeleton.dart';
 import 'package:projecti_fan_app/widget/components/youtube_video_card.dart';
 import 'package:projecti_fan_app/utils/external_link.dart';
 import 'package:projecti_fan_app/widget/components/status_message.dart';
-import 'package:projecti_fan_app/widget/components/tap_semantics.dart';
+import 'package:projecti_fan_app/widget/youtube/youtube_error_body.dart';
+import 'package:projecti_fan_app/widget/youtube/youtube_header.dart';
+import 'package:projecti_fan_app/widget/youtube/youtube_member_chip.dart';
 
 class YouTubePageWidget extends StatefulWidget {
   const YouTubePageWidget({super.key});
@@ -24,8 +25,7 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
   final globalController = Get.find<GlobalController>();
   final ScrollController _scrollController = ScrollController();
 
-  // YouTube 브랜드 색상
-  static const Color youtubeRed = Color(0xFFFF0000);
+  static const Color youtubeRed = YouTubeTheme.red;
 
   Worker? _groupChangeWorker;
   Worker? _memberChangeWorker;
@@ -144,7 +144,9 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
           // 멤버 셀렉터
           SliverToBoxAdapter(child: _buildMemberSelector()),
           // 비디오 개수
-          SliverToBoxAdapter(child: _buildVideoCount()),
+          SliverToBoxAdapter(
+            child: YouTubeVideoCount(count: youtubeController.videoList.length),
+          ),
           // 비디오 리스트
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -252,76 +254,15 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
   }
 
   Widget _buildHeader() {
-    final group = globalController.currentGroup;
     final members = youtubeController.currentMembers;
     final selectedKey = youtubeController.effectiveSelectedMemberKey;
     final selectedIndex = members.indexWhere((m) => m.key == selectedKey);
-    final memberName =
-        selectedIndex >= 0 ? members[selectedIndex].name : 'YouTube';
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 40, 24, 20),
-      child: Row(
-        children: [
-          // YouTube 아이콘
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  youtubeRed.withAlpha(30),
-                  youtubeRed.withAlpha(50),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: youtubeRed.withAlpha(30),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.play_circle_filled_rounded,
-              color: youtubeRed,
-              size: 40,
-            ),
-          ),
-          const SizedBox(width: 20),
-          // 정보
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  memberName,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: context.textMain,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${group.label} YouTube',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: context.textSub,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return YouTubeHeader(
+      memberName: selectedIndex >= 0 ? members[selectedIndex].name : 'YouTube',
+      groupLabel: globalController.currentGroup.label,
     );
   }
+
 
   Widget _buildMemberSelector() {
     final members = youtubeController.currentMembers;
@@ -337,99 +278,22 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Row(children: [
           for (final member in members)
-            _buildMemberChip(member, member.key == selectedKey),
+            YouTubeMemberChip(
+              key: member.key == selectedKey ? _selectedChipKey : null,
+              member: member,
+              isSelected: member.key == selectedKey,
+              onTap: () {
+                youtubeController.selectMember(member.key);
+                if (_scrollController.hasClients) {
+                  _scrollController.jumpTo(0);
+                }
+              },
+            ),
         ]),
       ),
     );
   }
 
-  Widget _buildMemberChip(Member member, bool isSelected) {
-    return Padding(
-      key: isSelected ? _selectedChipKey : null,
-      padding: const EdgeInsets.only(right: 10),
-      child: TapSemantics(
-          selected: isSelected,
-          child: GestureDetector(
-            onTap: () {
-              youtubeController.selectMember(member.key);
-              if (_scrollController.hasClients) {
-                _scrollController.jumpTo(0);
-              }
-            },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: isSelected ? youtubeRed : context.surface,
-                borderRadius: BorderRadius.circular(25),
-                border: Border.all(
-                  color: isSelected ? youtubeRed : youtubeRed.withAlpha(50),
-                  width: 1.5,
-                ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: youtubeRed.withAlpha(60),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : [],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircleAvatar(
-                    radius: 14,
-                    backgroundImage: AssetImage(member.profileAssetPath),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    member.name,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : context.textMain,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          )),
-    );
-  }
-
-  Widget _buildVideoCount() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: context.surfaceAlt,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.play_circle_outline_rounded,
-              size: 16,
-              color: youtubeRed,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              '${youtubeController.videoList.length}개 영상',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: context.textMain,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _buildErrorState() {
     // 당겨서 새로고침으로도 다시 시도할 수 있다.
@@ -444,77 +308,14 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
           // 남는 높이를 채우되, 내용이 더 크면 그만큼 늘어나 스크롤된다.
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 100,
-                      height: 100,
-                      decoration: BoxDecoration(
-                        color: context.surfaceAlt,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.error_outline_rounded,
-                        size: 50,
-                        color: context.textSub.withAlpha(100),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      '영상을 불러오지 못했어요',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: context.textMain,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      youtubeController.errorMessage.value,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: context.textSub,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    ElevatedButton.icon(
-                      onPressed: youtubeController.loadVideos,
-                      icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: const Text('다시 시도'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: youtubeRed,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                      ),
-                    ),
-                    // 피드 장애(유튜브 쪽 404/500)는 다시 시도해도 한동안 안 풀린다 —
-                    // 채널 페이지는 열리므로 영상은 거기서 볼 수 있게 한다.
-                    if (youtubeController.currentChannelUrl != null) ...[
-                      const SizedBox(height: 8),
-                      TextButton.icon(
-                        onPressed: _openChannelPage,
-                        icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                        label: const Text('YouTube에서 보기'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: context.textSub,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+            child: YouTubeErrorBody(
+              message: youtubeController.errorMessage.value,
+              onRetry: youtubeController.loadVideos,
+              // 피드 장애(유튜브 쪽 404/500)는 다시 시도해도 한동안 안 풀린다 —
+              // 채널 페이지는 열리므로 영상은 거기서 볼 수 있게 한다.
+              onOpenChannel: youtubeController.currentChannelUrl != null
+                  ? _openChannelPage
+                  : null,
             ),
           ),
         ],

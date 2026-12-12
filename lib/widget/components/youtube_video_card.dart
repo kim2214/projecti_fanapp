@@ -10,7 +10,7 @@ class YouTubeVideoCard extends StatelessWidget {
   final YouTubeVideoModel video;
 
   // YouTube 브랜드 색상
-  static const Color youtubeRed = Color(0xFFFF0000);
+  static const Color youtubeRed = YouTubeTheme.red;
 
   const YouTubeVideoCard({
     super.key,
