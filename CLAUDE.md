@@ -37,5 +37,5 @@ Project I(프로젝트아이) 비공식 팬앱 — Flutter + GetX + Firebase.
 - 멤버 정보는 여러 파일에 흩어져 있음. 한 곳만 고치면 조용히 깨짐 → `add-member`.
 - Firestore는 **클라이언트 읽기 전용**. 새 컬렉션은 `firestore.rules`에 명시 허용 → `firestore-data`.
 - 치지직은 **비공식 API** — 응답 형식 변경 대비 에러 처리 정책 준수 → `chzzk-live-polling`.
-- **CI 없음** — 커밋 전 로컬 `flutter analyze` + `flutter test`가 유일한 검증 (Flutter 3.44.8, functions 수정 시 `npm run lint`·`npm test`도) → `flutter-check`.
+- **CI 없음** — 커밋 전 로컬 `flutter analyze` + `flutter test`가 유일한 검증 (Flutter 3.44.2, functions 수정 시 `npm run lint`·`npm test`도) → `flutter-check`.
 - 음악 기능은 저작권 이슈로 제거됨. 다시 연결하지 않는다.

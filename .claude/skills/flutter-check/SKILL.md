@@ -23,7 +23,7 @@ functions(`functions/`)를 고쳤다면 Node 쪽도 따로 돌린다 (Flutter �
 (cd functions && npm run lint && npm test)
 ```
 
-- 기준 버전: **Flutter 3.44.8 stable** (릴리스 빌드 환경). 버전이 다르면 분석
+- 기준 버전: **Flutter 3.44.2 stable** (릴리스 빌드 환경). 버전이 다르면 분석
   결과가 어긋날 수 있으니 `flutter --version`으로 확인.
 - lint 설정은 `analysis_options.yaml` — `prefer_const_*` 룰이 켜져 있어
   const 누락도 경고로 잡힌다. analyze 경고는 0으로 유지한다.

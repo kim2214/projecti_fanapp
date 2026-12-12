@@ -122,7 +122,7 @@ Project I Fan App은 프로젝트아이 소속 그룹인 **허니즈(Honeyz)**, 
 
 ### 요구 사항
 
-- Flutter SDK 3.44 이상 (개발·릴리스 기준 3.44.8)
+- Flutter SDK 3.44 이상 (개발·릴리스 기준 3.44.2)
 - Firebase 프로젝트 설정 (`lib/default_firebase_options.dart`, `android/app/google-services.json` — 저장소에 포함되지 않음)
 - 서버 함수를 고치거나 배포하려면 Node.js 22와 Firebase CLI
 
