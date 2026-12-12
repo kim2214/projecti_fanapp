@@ -19,7 +19,12 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 2.6.9+27
 
 environment:
+  # sdk 하한은 Dart 언어 버전도 정한다 — 올리면 dart format이 새 스타일로 바뀌어
+  # 전체 파일이 다시 포맷되고 새 린트가 켜지므로, 필요할 때 따로 올린다.
   sdk: '>=3.0.1 <4.0.0'
+  # 플러그인(flutter_local_notifications 23 등)의 실제 요구치. 더 낮은 Flutter로
+  # 빌드하면 의존성 해석 단계에서 이유가 바로 드러난다.
+  flutter: '>=3.44.0'
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
