@@ -449,6 +449,7 @@ class GlobalController extends GetxController {
   Future<List<LiveSessionModel>> fetchRecentSessions(
     String memberKey, {
     int limit = 5,
+    bool forceRefresh = false,
   }) {
     Future<List<LiveSessionModel>> fetch() async {
       final snapshot = await _queryOnline(
@@ -467,6 +468,7 @@ class GlobalController extends GetxController {
     return _sessionsCache.getOrFetch(
       '$memberKey:$limit',
       () => _reportingQueryError('live_history', fetch),
+      forceRefresh: forceRefresh,
     );
   }
 
@@ -477,6 +479,7 @@ class GlobalController extends GetxController {
   Future<List<FollowerPointModel>> fetchFollowerHistory(
     String memberKey, {
     int limit = 30,
+    bool forceRefresh = false,
   }) {
     Future<List<FollowerPointModel>> fetch() async {
       final snapshot = await _queryOnline(
@@ -499,6 +502,7 @@ class GlobalController extends GetxController {
     return _followersCache.getOrFetch(
       '$memberKey:$limit',
       () => _reportingQueryError('follower_history', fetch),
+      forceRefresh: forceRefresh,
     );
   }
 

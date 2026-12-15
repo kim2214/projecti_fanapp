@@ -255,7 +255,8 @@ class _LivePageWidgetState extends State<LivePageWidget> {
     return Center(
       child: StatusMessage(
         icon: unavailable ? Icons.wifi_off_rounded : Icons.nightlight_round,
-        iconColor: AppColors.honeyz.withAlpha(120),
+        // 모든 그룹에 걸친 공통 화면이라 그룹 색 대신 Project I 하늘색을 쓴다.
+        iconColor: AppColors.projectI.withAlpha(150),
         title: unavailable ? '방송 상태를 확인하지 못했어요' : '지금은 방송 중인 멤버가 없어요',
         subtitle: unavailable
             ? '연결을 확인한 뒤 당겨서 새로고침해 주세요'

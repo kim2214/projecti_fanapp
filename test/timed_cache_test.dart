@@ -27,4 +27,24 @@ void main() {
     );
     expect(cache.get('b'), isNull); // 실패는 남지 않아 다음에 재시도
   });
+
+  test('getOrFetch의 forceRefresh는 캐시를 건너뛰고, 실패하면 기존 값을 남긴다', () async {
+    final cache = TimedCache<int>(const Duration(minutes: 10));
+    var calls = 0;
+    Future<int> fetch() async => ++calls;
+
+    expect(await cache.getOrFetch('a', fetch), 1);
+    expect(await cache.getOrFetch('a', fetch, forceRefresh: true), 2);
+    expect(await cache.getOrFetch('a', fetch), 2); // 새 값이 캐시에 남는다
+
+    await expectLater(
+      cache.getOrFetch(
+        'a',
+        () async => throw StateError('네트워크'),
+        forceRefresh: true,
+      ),
+      throwsStateError,
+    );
+    expect(cache.get('a'), 2);
+  });
 }

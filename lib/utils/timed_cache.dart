@@ -22,8 +22,14 @@ class TimedCache<T> {
   }
 
   /// 캐시에 있으면 그대로, 없으면 [fetch] 결과를 저장하고 돌려준다.
-  Future<T> getOrFetch(String key, Future<T> Function() fetch) async {
-    final hit = get(key);
+  /// [forceRefresh]면 캐시를 건너뛰고 새로 받는다 — 실패하면 예외를 던지고
+  /// 기존 값은 그대로 남는다.
+  Future<T> getOrFetch(
+    String key,
+    Future<T> Function() fetch, {
+    bool forceRefresh = false,
+  }) async {
+    final hit = forceRefresh ? null : get(key);
     if (hit != null) return hit;
     final value = await fetch();
     put(key, value);

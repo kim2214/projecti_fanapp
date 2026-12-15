@@ -84,6 +84,47 @@ class _StreamerDetailState extends State<StreamerDetail> {
     });
   }
 
+  /// 당겨서 새로고침 — 프로필·라이브 상태·지난 방송·팔로워 기록을 새로 받는다.
+  /// 영상은 넣지 않는다: 유튜브 피드는 레이트리밋에 민감해 10분 캐시를 지킨다
+  /// (실패했을 때는 섹션의 "다시 시도"가 있다).
+  Future<void> _onRefresh() async {
+    await Future.wait([
+      // 프로필 조회는 선택된 그룹을 대상으로 한다 — 다른 그룹 멤버면 건너뛴다.
+      if (_global.selectedGroup.value == widget.group)
+        _global.loadStreamerFireStore(forceRefresh: true),
+      _global.refreshAllLiveStatus(),
+      _replaceIfLoaded(
+        _global.fetchRecentSessions(
+          widget.memberKey,
+          limit: 10,
+          forceRefresh: true,
+        ),
+        (next) => _sessionsFuture = next,
+      ),
+      _replaceIfLoaded(
+        _global.fetchFollowerHistory(widget.memberKey, forceRefresh: true),
+        (next) => _followersFuture = next,
+      ),
+    ]);
+  }
+
+  /// 새로 받는 데 성공했을 때만 화면의 Future를 바꾼다. 실패(오프라인 등)한
+  /// Future로 바꾸면 보이던 섹션이 사라지므로 이전 내용을 그대로 둔다.
+  Future<void> _replaceIfLoaded<T>(
+    Future<T> next,
+    void Function(Future<T> next) assign,
+  ) async {
+    try {
+      await next;
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      assign(next);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -98,64 +139,69 @@ class _StreamerDetailState extends State<StreamerDetail> {
               memberKey: widget.memberKey,
             ),
             Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  // 프로필·SNS는 스트리머 캐시를 읽으므로 Obx — 데이터가 오기 전에 열어도
-                  // (홈 "내 최애" 타일은 로드 전에 누를 수 있다) 도착하면 채워진다.
-                  SliverToBoxAdapter(
-                    child: Obx(
-                      () => StreamerProfileCard(
-                        group: widget.group,
-                        memberKey: widget.memberKey,
-                        streamer: _streamer,
-                        fallbackName: _member?.name,
+              child: RefreshIndicator(
+                color: context.groupInk(widget.group),
+                onRefresh: _onRefresh,
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    // 프로필·SNS는 스트리머 캐시를 읽으므로 Obx — 데이터가 오기 전에 열어도
+                    // (홈 "내 최애" 타일은 로드 전에 누를 수 있다) 도착하면 채워진다.
+                    SliverToBoxAdapter(
+                      child: Obx(
+                        () => StreamerProfileCard(
+                          group: widget.group,
+                          memberKey: widget.memberKey,
+                          streamer: _streamer,
+                          fallbackName: _member?.name,
+                        ),
                       ),
                     ),
-                  ),
-                  // 실시간 LIVE 상태 (방송 중일 때만)
-                  SliverToBoxAdapter(
-                    child: Obx(
-                      () => StreamerLiveCard(
-                        status: _liveStatus,
+                    // 실시간 LIVE 상태 (방송 중일 때만)
+                    SliverToBoxAdapter(
+                      child: Obx(
+                        () => StreamerLiveCard(
+                          status: _liveStatus,
+                          broadcastId: _member?.chzzkBroadcastId,
+                        ),
+                      ),
+                    ),
+                    // 팔로워 추이 (기록이 있을 때만)
+                    SliverToBoxAdapter(
+                      child: StreamerFollowerSection(
+                        group: widget.group,
+                        future: _followersFuture,
+                      ),
+                    ),
+                    // 지난 방송 (기록이 있을 때만)
+                    SliverToBoxAdapter(
+                      child: StreamerHistorySection(
+                        group: widget.group,
+                        future: _sessionsFuture,
                         broadcastId: _member?.chzzkBroadcastId,
                       ),
                     ),
-                  ),
-                  // 팔로워 추이 (기록이 있을 때만)
-                  SliverToBoxAdapter(
-                    child: StreamerFollowerSection(
-                      group: widget.group,
-                      future: _followersFuture,
-                    ),
-                  ),
-                  // 지난 방송 (기록이 있을 때만)
-                  SliverToBoxAdapter(
-                    child: StreamerHistorySection(
-                      group: widget.group,
-                      future: _sessionsFuture,
-                      broadcastId: _member?.chzzkBroadcastId,
-                    ),
-                  ),
-                  // SNS 링크
-                  SliverToBoxAdapter(
-                    child: Obx(
-                      () => StreamerSocialSection(
-                        group: widget.group,
-                        streamer: _streamer,
+                    // SNS 링크
+                    SliverToBoxAdapter(
+                      child: Obx(
+                        () => StreamerSocialSection(
+                          group: widget.group,
+                          streamer: _streamer,
+                        ),
                       ),
                     ),
-                  ),
-                  // 최신 YouTube 영상
-                  SliverToBoxAdapter(
-                    child: StreamerVideosSection(
-                      group: widget.group,
-                      memberKey: widget.memberKey,
-                      future: _videosFuture,
-                      onRetry: _retryVideos,
+                    // 최신 YouTube 영상
+                    SliverToBoxAdapter(
+                      child: StreamerVideosSection(
+                        group: widget.group,
+                        memberKey: widget.memberKey,
+                        future: _videosFuture,
+                        onRetry: _retryVideos,
+                      ),
                     ),
-                  ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 50)),
-                ],
+                    const SliverToBoxAdapter(child: SizedBox(height: 50)),
+                  ],
+                ),
               ),
             ),
           ],
