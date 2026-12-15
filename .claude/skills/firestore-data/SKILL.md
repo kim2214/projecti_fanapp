@@ -63,8 +63,18 @@ firebase deploy --only firestore:rules
 `GET https://openapi.chzzk.naver.com/open/v1/channels?channelIds=...`(요청당 20채널)로
 전원 팔로워 수를 받아 `follower_history`에 남긴다. 판정은 `functions/follower_logic.js`
 순수 함수. 자격 증명은 Secret Manager(`firebase functions:secrets:set CHZZK_CLIENT_ID` /
-`CHZZK_CLIENT_SECRET`) — 개발자센터(developers.chzzk.naver.com) 앱은 **90일간 호출이
-없으면 삭제**되므로 이 함수를 내리면 앱 등록도 다시 해야 한다.
+`CHZZK_CLIENT_SECRET`).
+
+**등록 앱 유지**: 개발자센터(developers.chzzk.naver.com) 앱은 **90일간 "API Scope
+사용량"이 0이면 삭제**되는데, 위 채널 조회(Client 인증)는 사용량으로 집계되지 않는다
+(26.12 고객센터 답변). 그래서 `recordFollowerCounts`가 기록을 마친 뒤
+`functions/chzzk_app_keepalive.js`로 로그인 토큰을 갱신해 "유저 정보 조회"
+(`GET /open/v1/users/me`)를 한 번 부른다. Refresh Token(30일·일회용, 갱신마다 교체)은
+`server_secrets/chzzk_oauth`(Admin 전용 — `firestore.rules` 추가 불필요)에 둔다.
+로그에 `chzzk app keepalive 실패`가 뜨면 사슬이 끊긴 것이니 `node scripts/chzzk_login.mjs`로
+다시 로그인한다(로그인 주소 출력 → 동의 후 이동한 주소를 인자로 재실행). 앱의 스코프를
+바꾸면 기존 토큰이 무효가 되므로 그때도 다시 로그인한다. 이 함수를 내리면 앱 등록도
+다시 해야 한다.
 
 - 함수 수정 후 배포:
 

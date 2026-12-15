@@ -18,6 +18,7 @@ const {
 } = require("./live_logic");
 const { birthdayKeysOn } = require("./birthday_logic");
 const { kstDateKey, followerCountsByKey } = require("./follower_logic");
+const { keepChzzkAppAlive } = require("./chzzk_app_keepalive");
 
 initializeApp();
 
@@ -465,8 +466,12 @@ exports.birthdayPush = onSchedule(
 // 전원 팔로워 수를 한 번에 조회해 follower_history/{memberKey}/daily/{yyyyMMdd}에
 // 남긴다 (클라 멤버 프로필의 "팔로워 추이"). 공식 API라 비공식 폴링 엔드포인트와
 // 달리 형식 변경 위험이 낮다. 자격 증명은 Secret Manager(CHZZK_CLIENT_ID /
-// CHZZK_CLIENT_SECRET) — 개발자센터 등록 앱은 90일간 호출이 없으면 삭제되므로
-// 이 함수를 내리면 앱 등록도 함께 사라질 수 있다.
+// CHZZK_CLIENT_SECRET).
+//
+// 개발자센터 등록 앱은 90일간 "API Scope 사용량"이 0이면 삭제되는데, 위 채널 조회
+// (Client 인증)는 사용량으로 집계되지 않는다. 그래서 기록을 마친 뒤 로그인 토큰으로
+// 유저 정보 조회를 한 번 부른다(chzzk_app_keepalive.js). 이 함수를 내리면 앱 등록도
+// 함께 사라질 수 있다.
 // ─────────────────────────────────────────────────────────────────────────
 
 const CHZZK_CLIENT_ID = defineSecret("CHZZK_CLIENT_ID");
@@ -527,5 +532,18 @@ exports.recordFollowerCounts = onSchedule(
     }
     await batch.commit();
     console.log(`follower counts recorded: ${dateKey} (${Object.keys(counts).length}명)`);
+
+    // 등록 앱 유지용 호출. 실패해도 throw하지 않는다 — 재시도가 걸리면 팔로워 조회만
+    // 다시 돌 뿐이고, 내일 다시 시도한다. error로 남겨 알림 정책에 걸리게 한다.
+    try {
+      await keepChzzkAppAlive({
+        db,
+        clientId: CHZZK_CLIENT_ID.value(),
+        clientSecret: CHZZK_CLIENT_SECRET.value(),
+      });
+      console.log("chzzk app keepalive ok");
+    } catch (e) {
+      console.error(`chzzk app keepalive 실패 (90일 지속되면 앱 삭제): ${e.message}`);
+    }
   }
 );
