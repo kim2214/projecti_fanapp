@@ -51,22 +51,45 @@ async function checkLiveStatus(now) {
   return problems;
 }
 
-async function checkFollowerHistory(now) {
+/** recordFollowerCounts가 이미 돌았어야 하는 가장 최근 KST 날짜. */
+function expectedDailyKey(now) {
   const kstHour = new Date(now + 9 * 60 * 60 * 1000).getUTCHours();
   const dayMs = 24 * 60 * 60 * 1000;
-  const expected = kstDateKey(kstHour >= FOLLOWER_EXPECT_KST_HOUR ? now : now - dayMs);
+  return kstDateKey(kstHour >= FOLLOWER_EXPECT_KST_HOUR ? now : now - dayMs);
+}
+
+async function checkFollowerHistory(now) {
+  const expected = expectedDailyKey(now);
   const f = await getDoc(`follower_history/${FOLLOWER_PROBE_MEMBER}/daily/${expected}`);
   return f ? [] : [`recordFollowerCounts 기록 없음 — follower_history/${FOLLOWER_PROBE_MEMBER}/daily/${expected}`];
 }
 
+// 치지직 등록 앱 유지 호출(functions/chzzk_app_keepalive.js)은 팔로워 기록과 같은 실행에서
+// 돈다. 실패가 이어지면 Refresh Token(30일)이 만료되고, 90일 뒤 앱이 삭제된다.
+async function checkChzzkAppKeepalive(now) {
+  const f = await getDoc("server_status/chzzk_app");
+  const lastMs = Date.parse(f?.keepaliveAt?.timestampValue ?? "");
+  if (Number.isNaN(lastMs)) return ["치지직 앱 유지 호출 성공 기록 없음 — server_status/chzzk_app"];
+  if (kstDateKey(lastMs) >= expectedDailyKey(now)) return [];
+  const days = Math.floor((now - lastMs) / (24 * 60 * 60 * 1000));
+  return [
+    `치지직 앱 유지 호출 마지막 성공 ${f.keepaliveAt.timestampValue} (${days}일 전) — ` +
+      "30일 넘으면 node scripts/chzzk_login.mjs로 재로그인 필요",
+  ];
+}
+
 const now = Date.now();
-const results = await Promise.allSettled([checkLiveStatus(now), checkFollowerHistory(now)]);
+const results = await Promise.allSettled([
+  checkLiveStatus(now),
+  checkFollowerHistory(now),
+  checkChzzkAppKeepalive(now),
+]);
 const problems = results.flatMap((r) =>
   r.status === "fulfilled" ? r.value : [`점검 요청 실패: ${r.reason?.message ?? r.reason}`]
 );
 
 if (problems.length === 0) {
-  console.log("OK — pollLiveStatus·recordFollowerCounts 정상");
+  console.log("OK — pollLiveStatus·recordFollowerCounts·치지직 앱 유지 호출 정상");
 } else {
   for (const p of problems) console.error(`::error::${p}`);
   process.exitCode = 1;

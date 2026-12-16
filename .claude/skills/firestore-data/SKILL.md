@@ -24,6 +24,7 @@ Admin SDK(Cloud Functions)로만 하며, `firestore.rules`는 클라이언트 �
 | `live_status/current` | 고정 문서 | 서버 폴링 라이브 집계(멤버별 `liveImageUrl` 썸네일 템플릿 포함) + `lastSessions`(멤버별 마지막 세션 요약, 48h 보존 — 홈 "오늘 방송했어요") ([[chzzk-live-polling]]) |
 | `follower_history/{key}/daily/{yyyyMMdd}` | KST 날짜 | 치지직 팔로워 수 일별 기록 (`followerCount`, `recordedAt`). 서버 `recordFollowerCounts`(매일 KST 09:05, 공식 Open API Client 인증, Secret `CHZZK_CLIENT_ID`/`CHZZK_CLIENT_SECRET`)가 기록, 클라 멤버 프로필 "팔로워" 섹션이 `recordedAt` 내림차순 30개를 읽음 (`FollowerPointModel`). **문서 ID(`__name__`) 내림차순 정렬은 복합 인덱스가 필요해 실패하므로 쓰지 않는다** — 하위 컬렉션 정렬은 단일 필드(자동 인덱스)로만 하거나 `firestore.indexes.json`에 인덱스를 추가·배포 |
 | `live_history/{key}/sessions/{id}` | openDate 숫자 | 지난 방송 세션 (제목·카테고리·openDate·startedAt(절대 시각)·peak 시청자·endedAt(마지막 OPEN 관측과 CLOSE 관측의 중간값)). 서버가 방송 종료 시 기록, 클라 멤버 프로필 "지난 방송"이 endedAt 내림차순으로 읽음 (`LiveSessionModel`) |
+| `server_status/chzzk_app` | 고정 문서 | 치지직 앱 유지 호출의 마지막 성공 시각(`keepaliveAt`). 서버가 쓰고 `scripts/health_check.mjs`만 읽는다(앱은 안 읽음). 공개 읽기라 시각 외의 값은 넣지 않는다 |
 
 - `{key}`는 dart 카탈로그(`lib/model/member_catalog.dart`)의 `Member.key`와 동일
   (예: `honeychurros`, `popopopo`). 멤버 추가는 [[add-member]] 참고.
@@ -74,7 +75,9 @@ firebase deploy --only firestore:rules
 로그에 `chzzk app keepalive 실패`가 뜨면 사슬이 끊긴 것이니 `node scripts/chzzk_login.mjs`로
 다시 로그인한다(로그인 주소 출력 → 동의 후 이동한 주소를 인자로 재실행). 앱의 스코프를
 바꾸면 기존 토큰이 무효가 되므로 그때도 다시 로그인한다. 이 함수를 내리면 앱 등록도
-다시 해야 한다.
+다시 해야 한다. 유저 정보 조회까지 성공하면 `server_status/chzzk_app.keepaliveAt`(공개
+읽기 — 시각만 담고 비밀 값은 넣지 않는다)에 시각을 남기고, `node scripts/health_check.mjs`가
+그날 성공했는지 본다.
 
 - 함수 수정 후 배포:
 

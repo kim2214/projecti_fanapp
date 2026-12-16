@@ -9,10 +9,14 @@
 // 끊기면(30일 넘게 미실행·저장 실패·스코프 변경) scripts/chzzk_login.mjs로
 // 다시 로그인해 새 Refresh Token을 넣는다.
 //
+// 유저 정보 조회까지 성공하면 STATUS_DOC(공개 읽기, 시각만 담는다)에 성공 시각을 남긴다.
+// scripts/health_check.mjs가 자격 증명 없이 이 시각의 신선도를 본다.
+//
 // index.js(recordFollowerCounts)에서 호출하고 test/chzzk_app_keepalive.test.js로 검증한다.
 
 const API = "https://openapi.chzzk.naver.com";
 const TOKEN_DOC = "server_secrets/chzzk_oauth";
+const STATUS_DOC = "server_status/chzzk_app";
 const TIMEOUT_MS = 8000;
 
 async function keepChzzkAppAlive({ db, clientId, clientSecret, fetchImpl = fetch }) {
@@ -44,6 +48,7 @@ async function keepChzzkAppAlive({ db, clientId, clientSecret, fetchImpl = fetch
     // 403이면 앱에서 "유저 정보 조회" 스코프가 빠진 것.
     throw new Error(`chzzk 유저 정보 조회 HTTP ${meRes.status}`);
   }
+  await db.doc(STATUS_DOC).set({ keepaliveAt: new Date() });
 }
 
-module.exports = { keepChzzkAppAlive, TOKEN_DOC };
+module.exports = { keepChzzkAppAlive, TOKEN_DOC, STATUS_DOC };

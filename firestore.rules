@@ -56,6 +56,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // 서버가 남기는 상태 표시(시각만 — 비밀 값은 넣지 않는다). 앱은 읽지 않고
+    // scripts/health_check.mjs가 자격 증명 없이 신선도를 본다. 쓰기는 Admin SDK만.
+    match /server_status/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // 그 외 모든 경로는 기본 차단 (새 컬렉션은 명시적으로 허용할 것)
     match /{document=**} {
       allow read, write: if false;
