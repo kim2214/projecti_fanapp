@@ -57,7 +57,7 @@ dependencies:
 
   # YouTube RSS 피드 파싱
   xml: ^7.0.1
-  home_widget: ^0.10.0
+  home_widget: ^0.11.0
   package_info_plus: ^10.2.2
 
   # 스케줄 이미지 공유(시스템 공유 시트)·갤러리 저장
