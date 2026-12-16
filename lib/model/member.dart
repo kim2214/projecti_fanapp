@@ -36,9 +36,9 @@ class Member {
   /// (Member 인스턴스가 없어도 group·key만 있으면 만들 수 있게 static 제공 —
   ///  에셋 경로 규칙을 이 한 곳에 둔다.)
   static String profileAssetPathOf(Group group, String key) =>
-      'assets/${group.id}/${key}_profile.png';
+      'assets/${group.id}/${key}_profile.webp';
 
-  /// 프로필 이미지 에셋 경로 (예: 'assets/honeyz/ohwayo_profile.png')
+  /// 프로필 이미지 에셋 경로 (예: 'assets/honeyz/ohwayo_profile.webp')
   String get profileAssetPath => profileAssetPathOf(group, key);
 
   /// 치지직 라이브 시청 페이지 URL을 broadcastId로 만든다.

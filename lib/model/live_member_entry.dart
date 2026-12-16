@@ -13,7 +13,7 @@ class LiveMemberEntry {
   /// 표시용 멤버 이름 (예: '오화요')
   final String memberName;
 
-  /// 완성된 프로필 에셋 경로 (예: 'assets/honeyz/ohwayo_profile.png')
+  /// 완성된 프로필 에셋 경로 (예: 'assets/honeyz/ohwayo_profile.webp')
   final String assetPath;
 
   /// 치지직 방송 ID (외부 링크 생성용)

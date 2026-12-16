@@ -150,4 +150,13 @@ void main() {
       }
     });
   });
+
+  // 경로는 규칙으로 만들어져 파일이 없어도 컴파일은 된다 — 화면에서만 깨진다.
+  test('모든 멤버의 프로필 이미지 파일이 있다', () {
+    final missing = [
+      for (final m in MemberCatalog.all)
+        if (!File(m.profileAssetPath).existsSync()) m.profileAssetPath,
+    ];
+    expect(missing, isEmpty);
+  });
 }

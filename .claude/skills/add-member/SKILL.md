@@ -24,8 +24,9 @@ description: 멤버 또는 그룹을 추가/수정/삭제할 때 흩어진 동�
 3. **Firestore 데이터** — 멤버 프로필 문서(`<그룹 id>/{key}` — `honeyz`·`acaxia`·`lymslt`)와
    스케줄 문서(`schedule/{key}`(허니즈)·`schedule_acaxia/{key}`·`schedule_lymslt/{key}`). 콘솔/Admin SDK로
    추가. 자세한 스키마는 [[firestore-data]] 참고.
-4. **에셋** — 프로필 이미지가 필요하면 `assets/honeyz/` 등에 추가하고
-   `pubspec.yaml`의 assets 목록 확인.
+4. **에셋** — 프로필 이미지를 `assets/<그룹 id>/{key}_profile.webp`로 추가하고
+   `pubspec.yaml`의 assets 목록 확인. 365×365 WebP(품질 95):
+   `ffmpeg -i 원본.png -vf scale=365:365 -c:v libwebp -preset drawing -quality 95 {key}_profile.webp`
 
 ## 그룹 자체를 추가할 때 (위 항목 + 아래)
 

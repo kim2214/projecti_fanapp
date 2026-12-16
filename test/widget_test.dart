@@ -84,7 +84,7 @@ void main() {
     );
 
     test('profileAssetPath는 그룹/키 기반 경로', () {
-      expect(member.profileAssetPath, 'assets/honeyz/ohwayo_profile.png');
+      expect(member.profileAssetPath, 'assets/honeyz/ohwayo_profile.webp');
     });
 
     test('group / assetName', () {

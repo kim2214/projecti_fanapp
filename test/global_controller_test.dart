@@ -438,7 +438,7 @@ void main() {
       // 카드를 누르면 이 값으로 프로필을 연다.
       expect(result.first.group, Group.honeyz);
       expect(result.first.memberKey, 'ohwayo');
-      expect(result.first.assetPath, 'assets/honeyz/ohwayo_profile.png');
+      expect(result.first.assetPath, 'assets/honeyz/ohwayo_profile.webp');
       expect(result.first.dateLabel, '6월 15일');
     });
 
