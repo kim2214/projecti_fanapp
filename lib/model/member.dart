@@ -55,7 +55,4 @@ class Member {
   ///  하지 않고, 채널 다시보기 목록으로 보낸다 — 방금 끝난 방송이 맨 위에 온다.)
   static String replayUrlOf(String broadcastId) =>
       'https://chzzk.naver.com/$broadcastId/videos';
-
-  /// 이 멤버의 치지직 다시보기 목록 URL
-  String get replayUrl => replayUrlOf(chzzkBroadcastId);
 }

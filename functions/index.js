@@ -17,6 +17,7 @@ const {
   parseLiveImageUrl,
 } = require("./live_logic");
 const { birthdayKeysOn } = require("./birthday_logic");
+const { isExpiredScheduleEvent } = require("./schedule_logic");
 const { kstDateKey, followerCountsByKey } = require("./follower_logic");
 const { keepChzzkAppAlive } = require("./chzzk_app_keepalive");
 
@@ -51,6 +52,10 @@ const GROUP_LABELS = {
  * 스케줄 문서 쓰기 이벤트를 받아, schedule_image가 실제로 새로 들어왔거나
  * 바뀐 경우에만 등록 시각(schedule_updated_at)을 남기고 해당 그룹 토픽으로
  * 푸시를 보낸다.
+ *
+ * 발송에 실패하면 throw해 트리거의 retry로 다시 불리게 한다 — 삼키면 그 주
+ * 스케줄 알림이 통째로 누락된다. 다시 불릴 때의 중복·뒤늦은 발송은 아래의 만료·
+ * 최신 이미지 확인과 schedule_push_log가 막는다.
  */
 async function handleScheduleWrite(group, event) {
   const beforeData = event.data.before.exists ? event.data.before.data() : null;
@@ -74,6 +79,19 @@ async function handleScheduleWrite(group, event) {
     console.warn(`schedule push skipped (unknown member): group=${group} member=${memberKey}`);
     return;
   }
+  if (isExpiredScheduleEvent(event.time, Date.now())) {
+    console.error(`schedule push 포기 (재시도 시간 초과): group=${group} member=${memberKey}`);
+    return;
+  }
+
+  // 재시도를 기다리는 사이 이미지가 또 바뀌었거나 지워졌으면 이 이벤트는 낡았다 —
+  // 새 이미지의 이벤트가 따로 발송하므로, 여기서 보내면 알림이 두 번 간다.
+  const current = (await event.data.after.ref.get()).data();
+  if (current?.schedule_image !== url) {
+    console.log(`schedule push skipped (image changed): group=${group} member=${memberKey}`);
+    return;
+  }
+
   const memberName = member.name;
   const groupLabel = GROUP_LABELS[group];
 
@@ -112,24 +130,31 @@ async function handleScheduleWrite(group, event) {
       },
     });
     console.log(`schedule push sent: group=${group} member=${memberKey}`);
-    await logRef.set({ lastImage: url, sentAt: FieldValue.serverTimestamp() });
   } catch (err) {
     console.error(`schedule push failed: group=${group} member=${memberKey}`, err);
+    throw err;
+  }
+
+  // 발송은 끝났으므로 기록 실패로 throw하지 않는다 — 재시도되면 알림이 두 번 간다.
+  try {
+    await logRef.set({ lastImage: url, sentAt: FieldValue.serverTimestamp() });
+  } catch (err) {
+    console.error(`schedule push log failed: group=${group} member=${memberKey}`, err);
   }
 }
 
 exports.onHoneyzScheduleWrite = onDocumentWritten(
-  { document: "schedule/{memberKey}", region: "asia-northeast3" },
+  { document: "schedule/{memberKey}", region: "asia-northeast3", retry: true },
   (event) => handleScheduleWrite("honeyz", event)
 );
 
 exports.onAcaxiaScheduleWrite = onDocumentWritten(
-  { document: "schedule_acaxia/{memberKey}", region: "asia-northeast3" },
+  { document: "schedule_acaxia/{memberKey}", region: "asia-northeast3", retry: true },
   (event) => handleScheduleWrite("acaxia", event)
 );
 
 exports.onLymsltScheduleWrite = onDocumentWritten(
-  { document: "schedule_lymslt/{memberKey}", region: "asia-northeast3" },
+  { document: "schedule_lymslt/{memberKey}", region: "asia-northeast3", retry: true },
   (event) => handleScheduleWrite("lymslt", event)
 );
 

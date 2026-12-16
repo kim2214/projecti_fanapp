@@ -24,7 +24,7 @@ class ChzzkService {
   }) : _client = client ?? http.Client(),
        _reportError = reportError ?? _reportToCrashlytics;
 
-  /// 앱(포그라운드)용 공유 인스턴스. 클라이언트를 재사용해 2분마다 10개씩
+  /// 앱(포그라운드)용 공유 인스턴스. 클라이언트를 재사용해 2분마다 멤버 수만큼
   /// 나가는 요청이 매번 새 연결을 맺지 않게 한다.
   static final ChzzkService instance = ChzzkService();
 

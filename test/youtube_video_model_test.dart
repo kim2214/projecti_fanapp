@@ -1,4 +1,4 @@
-// 영상 게시일 표기 — 상대 시간(relativeTime)과 절대 날짜(formattedDate).
+// 영상 게시일 표기 — 상대 시간(relativeTime).
 // relativeTime은 now를 주입해 결정적으로, 특히 년/월/주 경계값을 고정한다.
 
 import 'package:flutter_test/flutter_test.dart';
@@ -72,17 +72,6 @@ void main() {
         video(now.subtract(const Duration(days: 366))).relativeTimeFrom(now),
         '1년 전',
       );
-    });
-  });
-
-  group('formattedDate', () {
-    test('YYYY.MM.DD 제로패딩', () {
-      expect(video(DateTime(2026, 3, 5)).formattedDate, '2026.03.05');
-      expect(video(DateTime(2026, 12, 31)).formattedDate, '2026.12.31');
-    });
-
-    test('publishedAt 없으면 빈 문자열', () {
-      expect(video(null).formattedDate, '');
     });
   });
 }

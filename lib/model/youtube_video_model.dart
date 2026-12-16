@@ -40,12 +40,6 @@ class YouTubeVideoModel {
   /// YouTube 앱/웹 URL 생성
   String get youtubeUrl => 'https://www.youtube.com/watch?v=$videoId';
 
-  /// 포맷된 날짜 (YYYY.MM.DD)
-  String get formattedDate {
-    if (publishedAt == null) return '';
-    return '${publishedAt!.year}.${publishedAt!.month.toString().padLeft(2, '0')}.${publishedAt!.day.toString().padLeft(2, '0')}';
-  }
-
   /// 상대적 시간 표시 (예: 3일 전, 2주 전)
   String get relativeTime => relativeTimeFrom(DateTime.now());
 

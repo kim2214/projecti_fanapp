@@ -44,7 +44,7 @@ description: 멤버 또는 그룹을 추가/수정/삭제할 때 흩어진 동�
 - `context.groupSwitchColor`(알림 설정 스위치 색)도 `switch`라 컴파일 오류로
   드러난다 — 브랜드색이 옅으면 글자용 진한 톤을 쓴다.
 - 그룹 선택 화면 카드·상단바 그룹 토글·알림 설정 시트의 그룹별 스위치·스플래시
-  배지·`allMembers`·생일 푸시(`functions`)는 `Group.values`/`GROUP_LABELS`를 따라
+  배지·생일 푸시(`functions`)는 `Group.values`/`GROUP_LABELS`를 따라
   그려지므로 **코드를 따로 고칠 필요가 없다**(26.12.09). 다만 그룹 수가 늘면
   상단바 토글 폭과 그룹 선택 카드 높이를 실기기에서 확인한다.
 - 브랜드색 면 위 글자색은 `AppColors.onGroup`(`switch` — 컴파일 오류로 드러남)에

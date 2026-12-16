@@ -92,8 +92,6 @@ class StreamerModel {
   }
 
   /// 오늘 포함, 가장 가까운 미래의 생일 날짜 (올해 또는 내년). 미설정/오류면 null.
-  DateTime? get nextBirthday => nextBirthdayFrom(DateTime.now());
-
   @visibleForTesting
   DateTime? nextBirthdayFrom(DateTime now) {
     final md = _monthDay;
@@ -119,8 +117,6 @@ class StreamerModel {
     final to = DateTime.utc(date.year, date.month, date.day);
     return to.difference(from).inDays;
   }
-
-  bool get isBirthdayToday => daysUntilBirthday == 0;
 
   /// 표시용 라벨 (예: "3월 15일"). 미설정/오류면 null.
   String? get birthdayLabel {

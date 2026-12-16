@@ -48,6 +48,9 @@ firebase deploy --only firestore:rules
   푸시를 보낸다 (다른 필드 변경/삭제는 무시).
 - 같은 조건에서 문서에 `schedule_updated_at`(서버 시각)을 먼저 남긴다. 이 쓰기로
   트리거가 한 번 더 불리지만 `schedule_image`가 같아 바로 끝난다.
+- 발송이 실패하면 throw하고 트리거의 `retry: true`로 다시 불린다(이벤트 발생 후
+  1시간까지 — `functions/schedule_logic.js`). `schedule_push_log/{group}_{key}`의
+  마지막 발송 이미지와 같거나, 그 사이 문서의 이미지가 또 바뀌었으면 건너뛴다.
 - 알림 문구는 `MEMBER_CATALOG`의 이름과 `GROUP_LABELS`(그룹→라벨) 맵을 쓴다 —
   dart 카탈로그와 동기화 필수.
 

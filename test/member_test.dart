@@ -15,8 +15,10 @@ void main() {
     expect(member.liveUrl, 'https://chzzk.naver.com/live/abc123');
   });
 
-  test('replayUrl은 치지직 채널 다시보기 목록 페이지', () {
-    expect(member.replayUrl, 'https://chzzk.naver.com/abc123/videos');
-    expect(Member.replayUrlOf('abc123'), member.replayUrl);
+  test('replayUrlOf는 치지직 채널 다시보기 목록 페이지', () {
+    expect(
+      Member.replayUrlOf('abc123'),
+      'https://chzzk.naver.com/abc123/videos',
+    );
   });
 }

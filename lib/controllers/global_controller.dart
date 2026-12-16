@@ -256,9 +256,6 @@ class GlobalController extends GetxController {
     return group == null ? const [] : membersOf(group);
   }
 
-  /// 모든 그룹 합본 (통합 LIVE 등)
-  List<Member> get allMembers => MemberCatalog.all;
-
   /// 캐시된 멤버 프로필 (Firestore 문서). 아직 로드 전이거나 문서가 없으면 null.
   StreamerModel? streamerOf(Group group, String key) => streamersOf(group)[key];
 
