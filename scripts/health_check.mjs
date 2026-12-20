@@ -5,6 +5,7 @@
 // 남긴 흔적의 신선도를 본다. 문제가 있으면 exit 1.
 //
 // 로컬 실행: node scripts/health_check.mjs
+// 하루 한 번 자동 실행(Windows 작업 스케줄러, 문제일 때만 창 표시): scripts/health_check_task.ps1
 
 const BASE =
   "https://firestore.googleapis.com/v1/projects/honeyzfanapp/databases/(default)/documents";
