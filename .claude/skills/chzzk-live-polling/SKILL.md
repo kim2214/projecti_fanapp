@@ -120,7 +120,9 @@ chzzk API가 바뀌어 라이브가 안 뜬다는 리포트가 오면 이 Crashl
   (서버 집계·직접 폴링) 끝에서 호출.
 - **즉시 반영(무음 푸시)**: 서버가 방송 중 멤버 집합이 바뀐 주기(`liveSetChanged`,
   순수)에만 전원 구독 토픽 `live_widget`으로 data-only 푸시(`type: widget_refresh`)를
-  집계 쓰기 **뒤에** 보낸다. 클라는 항상 구독(`NotificationController`), 백그라운드면
+  집계 쓰기 **뒤에** 보낸다. 우선순위는 **normal + `collapseKey`** — 알림 없는 high
+  메시지가 반복되면 FCM이 앱의 high 메시지(방송 시작 알림)까지 낮출 수 있다.
+  Doze 중엔 기기가 깨어날 때 마지막 한 건만 온다. 클라는 항상 구독(`NotificationController`), 백그라운드면
   `refreshFromServer()`, 포그라운드면 `GlobalController.refreshAllLiveStatus()`(화면+위젯).
   위젯 미설치 기기는 `HomeWidget.getInstalledWidgets()`가 비어 있으면 건너뛴다.
 - 라이브 FCM 수신(백그라운드): `main._firebaseMessagingBackgroundHandler` →

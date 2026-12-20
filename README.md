@@ -146,6 +146,7 @@ CI를 쓰지 않으므로 커밋 전에 로컬에서 돌립니다.
 ```bash
 flutter analyze && flutter test
 (cd functions && npm run lint && npm test)   # functions를 고쳤을 때
+node --test "scripts/test/*.test.mjs"        # scripts를 고쳤을 때
 ```
 
 ---

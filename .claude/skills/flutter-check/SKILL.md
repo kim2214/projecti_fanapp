@@ -23,6 +23,13 @@ functions(`functions/`)를 고쳤다면 Node 쪽도 따로 돌린다 (Flutter �
 (cd functions && npm run lint && npm test)
 ```
 
+`scripts/`(스케줄 등록 도구 등)를 고쳤다면 그 테스트도 돌린다 — `scripts/schedule.mjs`는
+그룹 구독자 전원에게 푸시를 보내는 도구다:
+
+```bash
+node --test "scripts/test/*.test.mjs"
+```
+
 - 기준 버전: **Flutter 3.44.2 stable** (릴리스 빌드 환경). 버전이 다르면 분석
   결과가 어긋날 수 있으니 `flutter --version`으로 확인.
 - lint 설정은 `analysis_options.yaml` — `prefer_const_*` 룰이 켜져 있어

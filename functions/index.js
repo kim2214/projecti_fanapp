@@ -393,12 +393,17 @@ exports.pollLiveStatus = onSchedule(
     // 홈 위젯 즉시 갱신: 방송 중 멤버 집합이 바뀐 주기에만 전원 구독 토픽으로
     // 무음 data 푸시를 보낸다(알림 표시 없음). 클라는 집계 문서를 다시 읽으므로
     // 반드시 위의 집계 쓰기 뒤에 보낸다. 실패해도 30분 주기 갱신이 폴백.
+    //
+    // 우선순위는 normal — 알림을 띄우지 않는 high 메시지가 반복되면 FCM이 앱의
+    // high 메시지를 normal로 낮출 수 있어 방송 시작 알림까지 늦어진다. normal은
+    // 기기가 깨어 있으면 바로 오고 Doze 중엔 깨어날 때 온다(화면이 꺼져 있으면
+    // 위젯도 안 보인다). 밀린 갱신은 collapseKey로 마지막 한 건만 전달된다.
     if (liveSetChanged(prev, results)) {
       try {
         await getMessaging().send({
           topic: "live_widget",
           data: { type: "widget_refresh" },
-          android: { priority: "high" },
+          android: { priority: "normal", collapseKey: "widget_refresh" },
         });
         console.log("widget refresh push sent");
       } catch (err) {
