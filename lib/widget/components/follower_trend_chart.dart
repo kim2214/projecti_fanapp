@@ -79,39 +79,53 @@ class FollowerTrendChart extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '팔로워',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: context.textSub,
+            // 한 줄에 다 들어가면 양 끝에 두고, 큰 글꼴이면 증감 문구를 다음 줄로
+            // 내린다 — 남는 폭에 말줄임하면 "최근 29…"처럼 증감이 가려졌다.
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: 8,
+                runSpacing: 2,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '팔로워',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: context.textSub,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          '$latest명',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: context.textMain,
+                            height: 1.1,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '$latest명',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: context.textMain,
-                    height: 1.1,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                // 남는 폭만 쓴다 — 큰 글꼴에서 증감 문구가 카드 밖으로 넘치지 않게.
-                Expanded(
-                  child: Text(
-                    delta,
-                    textAlign: TextAlign.end,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: context.textFaint),
-                  ),
-                ),
-              ],
+                  if (delta.isNotEmpty)
+                    Text(
+                      delta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: context.textFaint),
+                    ),
+                ],
+              ),
             ),
             if (points.length >= 2) ...[
               const SizedBox(height: 10),

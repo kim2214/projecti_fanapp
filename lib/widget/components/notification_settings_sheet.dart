@@ -125,7 +125,19 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
                     child: SegmentedButton<LiveNotificationMode>(
                       segments: [
                         for (final mode in LiveNotificationMode.values)
-                          ButtonSegment(value: mode, label: Text(mode.label)),
+                          ButtonSegment(
+                            value: mode,
+                            // 큰 글꼴에서 칸 폭을 넘으면 줄을 바꾸지 않고 글자를
+                            // 줄인다 — "전체 멤 / 버"처럼 끊겨 보였다.
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                mode.label,
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
+                          ),
                       ],
                       selected: {_notificationController.liveMode.value},
                       onSelectionChanged: (selection) =>
