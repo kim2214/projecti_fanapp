@@ -45,7 +45,14 @@ class HomeFavoritesSection extends StatelessWidget {
     ];
     if (favorites.isEmpty) return const SizedBox.shrink();
 
+    // 여기서(Obx 빌드 중에) 읽어야 라이브 맵을 구독한다. 목록의 itemBuilder는
+    // 레이아웃 때 불려 구독되지 않아, 그 안에서 읽으면 방송 시작·종료에도
+    // 배지가 바뀌지 않는다.
     final liveStatus = _globalController.liveStatusOf(group);
+    final liveKeys = {
+      for (final member in favorites)
+        if (liveStatus[member.key]?.isLive == true) member.key,
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,7 +71,7 @@ class HomeFavoritesSection extends StatelessWidget {
             itemBuilder: (context, i) => _buildFavoriteTile(
               context,
               favorites[i],
-              isLive: liveStatus[favorites[i].key]?.isLive == true,
+              isLive: liveKeys.contains(favorites[i].key),
               themeColor: themeColor,
             ),
           ),

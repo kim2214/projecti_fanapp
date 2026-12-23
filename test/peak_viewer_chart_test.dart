@@ -65,6 +65,24 @@ void main() {
     expect(find.text('9/9'), findsNothing);
   });
 
+  testWidgets('최고 시청자가 전부 0명이어도 예외 없이 그린다', (tester) async {
+    // 0÷0(NaN)이 막대 높이로 들어가 레이아웃이 깨지던 경우.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PeakViewerChart(
+            sessions: [_session(10, 0), _session(9, 0)],
+            color: Colors.pink,
+            colorDark: Colors.red,
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('최고 동시 시청자 · 최근 2회'), findsOneWidget);
+  });
+
   testWidgets('점이 하나면 아무것도 그리지 않는다', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

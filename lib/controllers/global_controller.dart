@@ -97,10 +97,10 @@ class GlobalController extends GetxController {
 
   void _startLiveRefreshTimer() {
     _liveRefreshTimer?.cancel();
-    _liveRefreshTimer = Timer.periodic(
-      _liveRefreshInterval,
-      (_) => refreshAllLiveStatus(),
-    );
+    _liveRefreshTimer = Timer.periodic(_liveRefreshInterval, (_) {
+      _syncToday();
+      refreshAllLiveStatus();
+    });
   }
 
   void _stopLiveRefreshTimer() {
@@ -114,6 +114,7 @@ class GlobalController extends GetxController {
   /// 불린다. 그때는 폴링이 계속 돌고 있으므로 갱신·타이머 리셋을 하지 않고,
   /// 실제로 pause돼 타이머가 멈췄던 경우에만 갱신한다.
   void _handleResume() {
+    _syncToday();
     if (_liveRefreshTimer != null) return;
     refreshAllLiveStatus();
     // 앱을 최근 앱에 둔 채 며칠 뒤 열어도 지난 스케줄이 남지 않게 한다
@@ -123,6 +124,17 @@ class GlobalController extends GetxController {
     unawaited(loadStreamerFireStore());
     _startLiveRefreshTimer();
   }
+
+  /// 오늘 날짜(기기 로컬, yyyyMMdd). 생일 D-day처럼 날짜로 계산하는 화면이
+  /// 읽어 두면 자정을 넘겼을 때 다시 그려진다 — 프로필 캐시가 그대로면 Obx가
+  /// 다시 빌드되지 않아 "D-1"이 "오늘"로 바뀌지 않았다. 앱 복귀와 2분 폴링
+  /// 때 맞춘다(값이 같으면 알림이 가지 않는다).
+  final RxInt today = dayKeyOf(DateTime.now()).obs;
+
+  @visibleForTesting
+  static int dayKeyOf(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
+
+  void _syncToday() => today.value = dayKeyOf(DateTime.now());
 
   /// 백그라운드 진입: 주기 폴링을 멈춰 자원 낭비를 막는다.
   void _handlePause() {
@@ -898,6 +910,7 @@ class GlobalController extends GetxController {
   /// 지정 그룹의 다가오는 생일 (가까운 순). birthday 미설정 멤버는 제외.
   /// Member(이름/에셋)와 StreamerModel(생일)을 member.key로 매칭한다.
   List<BirthdayEntry> upcomingBirthdays(Group group) {
+    today.value; // 날짜가 바뀌면 D-day를 다시 계산하도록 구독한다.
     final streamers = streamersOf(group);
 
     final entries = <BirthdayEntry>[];

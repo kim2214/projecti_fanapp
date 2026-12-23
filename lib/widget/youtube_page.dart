@@ -146,6 +146,8 @@ class _YouTubePageWidgetState extends State<YouTubePageWidget>
       color: youtubeRed,
       child: CustomScrollView(
         controller: _scrollController,
+        // 영상이 없거나 적어 내용이 화면보다 짧아도 당겨서 새로고침이 되게 한다.
+        physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           // 헤더
           SliverToBoxAdapter(child: _buildHeader()),

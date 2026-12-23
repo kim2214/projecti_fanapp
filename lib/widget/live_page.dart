@@ -87,6 +87,13 @@ class _LivePageWidgetState extends State<LivePageWidget> {
                     );
                   }
 
+                  // 한 그룹이라도 상태를 못 받았으면 "없음"이 사실이 아닐 수
+                  // 있다 (Obx 구독을 위해 여기서 읽는다). 머리줄과 본문이 같은
+                  // 판단을 쓴다.
+                  final unavailable =
+                      liveMembers.isEmpty &&
+                      _globalController.liveUnavailableGroups.isNotEmpty;
+
                   return RefreshIndicator(
                     color: AppColors.live,
                     onRefresh: _onRefresh,
@@ -94,18 +101,15 @@ class _LivePageWidgetState extends State<LivePageWidget> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
                         SliverToBoxAdapter(
-                          child: _buildSummary(liveMembers.length),
+                          child: _buildSummary(
+                            liveMembers.length,
+                            unavailable: unavailable,
+                          ),
                         ),
                         if (liveMembers.isEmpty)
                           SliverFillRemaining(
                             hasScrollBody: false,
-                            // 한 그룹이라도 상태를 못 받았으면 "없음"이 사실이
-                            // 아닐 수 있다 (Obx 구독을 위해 여기서 읽는다).
-                            child: _buildEmptyState(
-                              _globalController
-                                  .liveUnavailableGroups
-                                  .isNotEmpty,
-                            ),
+                            child: _buildEmptyState(unavailable),
                           )
                         else
                           SliverPadding(
@@ -199,7 +203,7 @@ class _LivePageWidgetState extends State<LivePageWidget> {
     );
   }
 
-  Widget _buildSummary(int count) {
+  Widget _buildSummary(int count, {required bool unavailable}) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
       // 한 줄에 다 들어가면 양 끝에 두고, 큰 글꼴이면 안내 문구를 다음 줄로 내린다.
@@ -218,6 +222,8 @@ class _LivePageWidgetState extends State<LivePageWidget> {
                 Icon(
                   count > 0
                       ? Icons.fiber_manual_record
+                      : unavailable
+                      ? Icons.wifi_off_rounded
                       : Icons.nightlight_round,
                   size: 16,
                   color: count > 0 ? AppColors.live : context.textFaint,
@@ -225,7 +231,11 @@ class _LivePageWidgetState extends State<LivePageWidget> {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    count > 0 ? '지금 $count명 방송 중' : '방송 중인 멤버 없음',
+                    count > 0
+                        ? '지금 $count명 방송 중'
+                        : unavailable
+                        ? '방송 상태 확인 불가'
+                        : '방송 중인 멤버 없음',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,

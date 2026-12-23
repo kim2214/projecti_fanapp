@@ -289,6 +289,7 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
                 const SizedBox(width: 8),
                 Text(
                   '멤버 $memberCount명',
+                  maxLines: 1,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -300,12 +301,17 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
                 const SizedBox(width: 12),
                 Icon(Icons.touch_app_rounded, size: 16, color: themeColorDark),
                 const SizedBox(width: 8),
-                Text(
-                  '탭하여 상세 정보',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: context.textSub,
+                // 큰 글꼴에서는 화면 폭을 넘는다 — 안내 문구 쪽을 말줄임한다.
+                Flexible(
+                  child: Text(
+                    '탭하여 상세 정보',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: context.textSub,
+                    ),
                   ),
                 ),
               ],

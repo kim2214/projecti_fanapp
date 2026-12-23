@@ -41,6 +41,7 @@ class StreamerSocialSection extends StatelessWidget {
         icon: 'assets/icons/x_icon.png',
         url: streamer.twitter,
         color: const Color(0xFF000000),
+        whiteTileOnDark: true,
         description: '소식 및 업데이트',
       ),
       // 팬 커뮤니티 — Firestore 프로필에 값이 있는 멤버만 표시한다 (기본 3개 링크와
@@ -123,18 +124,23 @@ class _SocialCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: link.url != null && link.url!.isNotEmpty
-              ? () async {
-                  // Firestore 값이라 형식이 보장되지 않는다 — parse 예외가
-                  // onTap 밖으로 새면 fatal로 집계되므로 tryParse로 받는다.
-                  final uri = Uri.tryParse(link.url!);
-                  if (uri == null) {
-                    showAppSnackBar('링크 주소가 올바르지 않습니다.');
-                    return;
-                  }
-                  await openExternalUrl(uri);
-                }
-              : null,
+          onTap: () async {
+            // 프로필을 아직 못 읽었으면(오프라인 등) 주소가 없다 — 카드는 그대로
+            // 보이므로 눌렀을 때 아무 반응이 없지 않게 알린다.
+            final url = link.url;
+            if (url == null || url.isEmpty) {
+              showAppSnackBar('링크를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+              return;
+            }
+            // Firestore 값이라 형식이 보장되지 않는다 — parse 예외가
+            // onTap 밖으로 새면 fatal로 집계되므로 tryParse로 받는다.
+            final uri = Uri.tryParse(url);
+            if (uri == null) {
+              showAppSnackBar('링크 주소가 올바르지 않습니다.');
+              return;
+            }
+            await openExternalUrl(uri);
+          },
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
@@ -143,7 +149,11 @@ class _SocialCard extends StatelessWidget {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: link.color.withAlpha(20),
+                    color:
+                        link.whiteTileOnDark &&
+                            Theme.of(context).brightness == Brightness.dark
+                        ? Colors.white
+                        : link.color.withAlpha(20),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Padding(
@@ -209,6 +219,10 @@ class SocialLink {
   final Color color;
   final String description;
 
+  /// 다크 테마에서 아이콘 칸을 흰색으로 칠한다. 검은 바탕에 글자가 투명하게
+  /// 뚫린 아이콘(X)은 어두운 칸 위에서 바탕도 글자도 보이지 않는다.
+  final bool whiteTileOnDark;
+
   const SocialLink({
     required this.name,
     this.icon,
@@ -216,5 +230,6 @@ class SocialLink {
     required this.url,
     required this.color,
     required this.description,
+    this.whiteTileOnDark = false,
   }) : assert(icon != null || iconData != null);
 }

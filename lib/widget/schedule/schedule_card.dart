@@ -222,8 +222,13 @@ class ScheduleCard extends StatelessWidget {
                       ),
                     )
                   : Container(
-                      height: 150,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      // 높이는 최소만 정한다 — 큰 글꼴에서 넘치지 않게.
+                      width: double.infinity,
+                      constraints: const BoxConstraints(minHeight: 150),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: themeColor.withAlpha(15),
                         borderRadius: const BorderRadius.only(
@@ -232,6 +237,7 @@ class ScheduleCard extends StatelessWidget {
                         ),
                       ),
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(

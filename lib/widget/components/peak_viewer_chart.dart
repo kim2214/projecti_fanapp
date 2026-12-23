@@ -108,7 +108,10 @@ class PeakViewerChart extends StatelessWidget {
                       child: _buildBar(
                         context,
                         points[i],
-                        ratio: points[i].peakConcurrentUserCount! / maxCount,
+                        // 전부 0명이면 0÷0(NaN)이 높이로 들어간다.
+                        ratio: maxCount == 0
+                            ? 0
+                            : points[i].peakConcurrentUserCount! / maxCount,
                         isMax: i == maxIndex,
                         isLatest: i == points.length - 1,
                         showDate: i == 0 || i == points.length - 1,
