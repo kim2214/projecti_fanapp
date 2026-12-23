@@ -62,6 +62,8 @@ firebase deploy --only firestore:rules
 프로필 문서의 `birthday` 필드로 관리한다. 발송이 실패하면 스케줄러가 재시도하고
 (`retryCount: 3`), `birthday_push_log/{group}_{key}`의 발송 날짜로 이미 보낸
 멤버는 건너뛴다(Admin 전용 컬렉션 — `firestore.rules` 추가 불필요).
+유효 시간(`android.ttl`)은 15시간(그날 자정까지) — 다음 날 이후에 "오늘은 생일"이
+뒤늦게 도착하지 않게 한다.
 
 **팔로워 기록**: `recordFollowerCounts`(매일 KST 09:05)가 치지직 공식 Open API
 `GET https://openapi.chzzk.naver.com/open/v1/channels?channelIds=...`(요청당 20채널)로

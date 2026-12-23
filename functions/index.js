@@ -168,6 +168,14 @@ exports.onLymsltScheduleWrite = onDocumentWritten(
 
 const CHZZK_TIMEOUT_MS = 8000;
 
+// 푸시 유효 시간. 지정하지 않으면 FCM이 최대 4주 보관해, 꺼져 있던 폰이 켜질 때
+// 이미 끝난 방송의 "방송 시작!"이나 지난 날의 "오늘은 생일!"이 뒤늦게 도착한다.
+// 그 안에 연결되지 못한 기기에는 알림이 가지 않는다(의도한 동작).
+// 스케줄 등록 알림과 위젯 갱신 무음 푸시는 늦게 와도 유효해 지정하지 않는다.
+const LIVE_PUSH_TTL_MS = 2 * 60 * 60 * 1000;
+// 생일 푸시는 KST 09:00 발송 — 15시간이면 그날 자정까지다.
+const BIRTHDAY_PUSH_TTL_MS = 15 * 60 * 60 * 1000;
+
 /**
  * 단일 멤버의 라이브 상태 조회. 실패 시 { ok: false }.
  * 타임아웃/네트워크 등 일시적 오류는 조용히 실패 처리하고, 호출부에서 직전
@@ -329,6 +337,7 @@ exports.pollLiveStatus = onSchedule(
           data: { type: "live", broadcastId: m.broadcastId, memberKey: m.key },
           android: {
             priority: "high",
+            ttl: LIVE_PUSH_TTL_MS,
             notification: { channelId: "live_channel" },
           },
         });
@@ -474,6 +483,7 @@ exports.birthdayPush = onSchedule(
             data: { type: "birthday", group, memberKey: key },
             android: {
               priority: "high",
+              ttl: BIRTHDAY_PUSH_TTL_MS,
               notification: { channelId: "schedule_channel" },
             },
           });

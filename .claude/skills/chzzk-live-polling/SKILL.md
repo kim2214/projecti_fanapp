@@ -178,7 +178,8 @@ chzzk API가 바뀌어 라이브가 안 뜬다는 리포트가 오면 이 Crashl
   멤버만 30분 넘게 실패하면 CLOSE로 만료한다(세션 종료 기록 포함) — 끝난 방송이
   집계에 영영 OPEN으로 남지 않게. 전원 실패(차단·장애)는 만료하지 않는다.
 - **발송**: 멤버별 토픽 `live_<memberKey>`, 채널 `live_channel`,
-  `data: {type:'live', broadcastId, memberKey}`.
+  `data: {type:'live', broadcastId, memberKey}`. 유효 시간(`android.ttl`)은 2시간 —
+  꺼져 있던 폰이 켜질 때 이미 끝난 방송의 알림이 뒤늦게 오지 않게 한다.
 - **방송 기록**: OPEN 동안 `peakConcurrentUserCount`(세션별 최고 시청자)를
   집계에 누적하고, 종료(OPEN→CLOSE 또는 openDate 변경) 감지 시
   `live_history/{memberKey}/sessions/{openDate숫자}`에 세션 문서를 기록한다
