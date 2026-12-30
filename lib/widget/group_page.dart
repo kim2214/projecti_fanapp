@@ -200,7 +200,7 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
               }, childCount: catalog.length),
             ),
           ),
-          // 졸업 멤버 (있을 때만) — 활동 멤버 아래에 따로 모아 보관한다.
+          // 활동 종료 멤버 (있을 때만) — 활동 멤버 아래에 따로 모아 보관한다.
           if (graduated.isNotEmpty) ...[
             SliverToBoxAdapter(
               child: Padding(
@@ -208,13 +208,13 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
                 child: Row(
                   children: [
                     Icon(
-                      Icons.school_rounded,
+                      Icons.bookmark_rounded,
                       size: 18,
                       color: context.textSub,
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '졸업 멤버',
+                      '활동 종료 멤버',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,

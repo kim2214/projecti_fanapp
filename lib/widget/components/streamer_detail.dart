@@ -57,7 +57,7 @@ class _StreamerDetailState extends State<StreamerDetail> {
   @override
   void initState() {
     super.initState();
-    // 졸업 멤버의 프로필도 연다 (멤버 탭 "졸업 멤버").
+    // 졸업 멤버의 프로필도 연다 (멤버 탭 "활동 종료 멤버").
     final members = [
       ..._global.membersOf(widget.group),
       ..._global.graduatedMembersOf(widget.group),

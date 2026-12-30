@@ -18,8 +18,8 @@ class StreamerCard extends StatelessWidget {
   final Color themeColorDark;
   final Group group;
 
-  /// 졸업 멤버 카드 — 사진을 흑백으로 깔고 "졸업" 배지를 붙인다. 최애 버튼·
-  /// LIVE·생일 배지는 그리지 않는다.
+  /// 활동 종료(졸업) 멤버 카드 — "활동 종료" 배지를 붙이고, 최애 버튼·LIVE·
+  /// 생일 배지는 그리지 않는다.
   final bool graduated;
 
   const StreamerCard({
@@ -108,11 +108,6 @@ class StreamerCard extends StatelessWidget {
                             Image.asset(
                               Member.profileAssetPathOf(group, assetName),
                               fit: BoxFit.cover,
-                              // 졸업 멤버는 흑백으로 가라앉힌다.
-                              color: graduated ? Colors.grey : null,
-                              colorBlendMode: graduated
-                                  ? BlendMode.saturation
-                                  : null,
                             ),
                             if (isLive &&
                                 status.liveTitle != null &&
@@ -182,7 +177,7 @@ class StreamerCard extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  '졸업',
+                                  '활동 종료',
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,

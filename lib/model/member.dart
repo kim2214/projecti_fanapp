@@ -21,7 +21,7 @@ class Member {
   /// YouTube 채널 ID
   final String youtubeChannelId;
 
-  /// 졸업(활동 종료)한 멤버. 멤버 탭의 "졸업 멤버"와 프로필에서만 보이고,
+  /// 졸업(활동 종료)한 멤버. 멤버 탭의 "활동 종료 멤버"와 프로필에서만 보이고,
   /// 라이브·스케줄·생일·알림·위젯·YouTube 탭에서는 빠진다.
   final bool graduated;
 

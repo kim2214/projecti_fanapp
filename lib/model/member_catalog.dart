@@ -139,7 +139,7 @@ abstract final class MemberCatalog {
   /// 생일·알림 토픽·위젯·YouTube 탭이 모두 이 목록을 쓰므로 자동으로 빠진다.
   static List<Member> of(Group group) => _active[group]!;
 
-  /// 그룹별 졸업 멤버 목록 (멤버 탭의 "졸업 멤버"와 프로필 전용)
+  /// 그룹별 졸업 멤버 목록 (멤버 탭의 "활동 종료 멤버"와 프로필 전용)
   static List<Member> graduatedOf(Group group) => _graduated[group]!;
 
   /// 모든 그룹의 활동 멤버 합본 (그룹 순서대로)
