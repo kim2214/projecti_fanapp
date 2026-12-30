@@ -54,8 +54,8 @@ void main() {
 
     test('유효한 키가 선택돼 있으면 그 키를 유지', () {
       final c = controllerForGroup(Group.honeyz);
-      c.selectedMemberKey.value = 'damyui';
-      expect(c.effectiveSelectedMemberKey, 'damyui');
+      c.selectedMemberKey.value = 'ddddragon';
+      expect(c.effectiveSelectedMemberKey, 'ddddragon');
     });
   });
 
@@ -80,11 +80,11 @@ void main() {
   });
 
   group('loadVideos 멤버 전환', () {
-    // honeyz 첫 멤버(허니츄러스)와 다른 멤버(담유이)의 채널 ID
-    final firstChannel = MemberCatalog.honeyzMembers.first.youtubeChannelId;
-    final damyui = MemberCatalog.honeyzMembers.firstWhere(
-      (m) => m.key == 'damyui',
-    );
+    // honeyz 첫 멤버(허니츄러스)와 다른 멤버(디디디용)의 채널 ID
+    final firstChannel = MemberCatalog.of(Group.honeyz).first.youtubeChannelId;
+    final ddddragon = MemberCatalog.of(
+      Group.honeyz,
+    ).firstWhere((m) => m.key == 'ddddragon');
 
     late _FakeYouTubeService service;
     late YouTubeController c;
@@ -108,14 +108,16 @@ void main() {
     test('캐시 없는 멤버로 바꾸면 이전 멤버 목록을 비우고 로딩을 표시', () async {
       await loadFirstMember();
 
-      final load = c.selectMember(damyui.key);
+      final load = c.selectMember(ddddragon.key);
       await pumpEventQueue();
       expect(c.videoList, isEmpty);
       expect(c.isLoading.value, isTrue);
 
-      service.pending[damyui.youtubeChannelId]!.complete(_videos('damyui'));
+      service.pending[ddddragon.youtubeChannelId]!.complete(
+        _videos('ddddragon'),
+      );
       await load;
-      expect(c.videoList.single.videoId, 'damyui_1');
+      expect(c.videoList.single.videoId, 'ddddragon_1');
       expect(c.isLoading.value, isFalse);
     });
 
@@ -123,10 +125,10 @@ void main() {
       await loadFirstMember();
       expect(c.isChannelEmpty.value, isFalse);
 
-      final load = c.selectMember(damyui.key);
+      final load = c.selectMember(ddddragon.key);
       await pumpEventQueue();
       expect(c.isChannelEmpty.value, isFalse); // 로딩 중
-      service.pending[damyui.youtubeChannelId]!.complete([]);
+      service.pending[ddddragon.youtubeChannelId]!.complete([]);
       await load;
 
       expect(c.videoList, isEmpty);
@@ -137,18 +139,20 @@ void main() {
       final reload = c.refresh();
       await pumpEventQueue();
       expect(c.isChannelEmpty.value, isFalse);
-      service.pending[damyui.youtubeChannelId]!.complete(_videos('damyui'));
+      service.pending[ddddragon.youtubeChannelId]!.complete(
+        _videos('ddddragon'),
+      );
       await reload;
-      expect(c.videoList.single.videoId, 'damyui_1');
+      expect(c.videoList.single.videoId, 'ddddragon_1');
       expect(c.isChannelEmpty.value, isFalse);
     });
 
     test('새 멤버 조회가 실패하면 이전 목록 없이 에러 상태', () async {
       await loadFirstMember();
 
-      final load = c.selectMember(damyui.key);
+      final load = c.selectMember(ddddragon.key);
       await pumpEventQueue();
-      service.pending[damyui.youtubeChannelId]!.completeError(
+      service.pending[ddddragon.youtubeChannelId]!.completeError(
         YouTubeServiceException('실패'),
       );
       await load;
@@ -161,7 +165,7 @@ void main() {
     test('늦게 도착한 이전 멤버 응답은 새 멤버의 목록·로딩을 건드리지 않음', () async {
       final firstLoad = c.loadVideos();
       await pumpEventQueue();
-      final secondLoad = c.selectMember(damyui.key);
+      final secondLoad = c.selectMember(ddddragon.key);
       await pumpEventQueue();
 
       service.pending[firstChannel]!.complete(_videos('first'));
@@ -169,9 +173,11 @@ void main() {
       expect(c.videoList, isEmpty);
       expect(c.isLoading.value, isTrue);
 
-      service.pending[damyui.youtubeChannelId]!.complete(_videos('damyui'));
+      service.pending[ddddragon.youtubeChannelId]!.complete(
+        _videos('ddddragon'),
+      );
       await secondLoad;
-      expect(c.videoList.single.videoId, 'damyui_1');
+      expect(c.videoList.single.videoId, 'ddddragon_1');
       expect(c.isLoading.value, isFalse);
     });
   });
@@ -196,10 +202,10 @@ void main() {
     }
 
     final honeyzChannels = [
-      for (final m in MemberCatalog.honeyzMembers) m.youtubeChannelId,
+      for (final m in MemberCatalog.of(Group.honeyz)) m.youtubeChannelId,
     ];
     final acaxiaChannels = [
-      for (final m in MemberCatalog.acaxiaMembers) m.youtubeChannelId,
+      for (final m in MemberCatalog.of(Group.acaxia)) m.youtubeChannelId,
     ];
 
     test('캐시 없는 그룹으로 바꾸면 이전 그룹 영상을 비우고 스켈레톤 유지', () async {
@@ -271,7 +277,7 @@ void main() {
       final after = [for (final v in c.groupLatestVideos) v.videoId];
       expect(after.first, 'new_0');
       // 실패한 채널의 영상이 사라지지 않는다.
-      expect(after, containsAll(['old_4', 'old_3', 'old_2']));
+      expect(after, containsAll(['old_3', 'old_2', 'old_1']));
       expect(after, hasLength(5));
     });
 
@@ -294,7 +300,7 @@ void main() {
 
   group('영속 캐시 복원', () {
     test('깨진 항목이 섞여 있어도 나머지 멤버 캐시는 복원된다', () async {
-      final first = MemberCatalog.honeyzMembers.first;
+      final first = MemberCatalog.of(Group.honeyz).first;
       SharedPreferences.setMockInitialValues({
         'yt_member_cache_v1': jsonEncode({
           'broken': 'not-a-map',

@@ -143,9 +143,17 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
     return _buildContent(group, themeColor, themeColorDark);
   }
 
+  static const _memberGridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 2,
+    mainAxisSpacing: 16,
+    crossAxisSpacing: 16,
+    childAspectRatio: 0.75,
+  );
+
   Widget _buildContent(Group group, Color themeColor, Color themeColorDark) {
     // 카탈로그(membersOf)가 순서·구성의 단일 소스. 프로필/라이브 상태는 key로 조회.
     final catalog = _globalController.membersOf(group);
+    final graduated = _globalController.graduatedMembersOf(group);
     final streamers = _globalController.streamersOf(group);
     final liveStatus = _globalController.liveStatusOf(group);
 
@@ -170,14 +178,14 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
           ),
           // 멤버 그리드
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              graduated.isEmpty ? 100 : 0,
+            ),
             sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                childAspectRatio: 0.75,
-              ),
+              gridDelegate: _memberGridDelegate,
               delegate: SliverChildBuilderDelegate((context, index) {
                 final member = catalog[index];
                 return StreamerCard(
@@ -192,6 +200,51 @@ class _GroupPageWidgetState extends State<GroupPageWidget>
               }, childCount: catalog.length),
             ),
           ),
+          // 졸업 멤버 (있을 때만) — 활동 멤버 아래에 따로 모아 보관한다.
+          if (graduated.isNotEmpty) ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 32, 24, 14),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.school_rounded,
+                      size: 18,
+                      color: context.textSub,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '졸업 멤버',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: context.textSub,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+              sliver: SliverGrid(
+                gridDelegate: _memberGridDelegate,
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final member = graduated[index];
+                  return StreamerCard(
+                    streamer: streamers[member.key] ?? defaultStreamer,
+                    status: defaultLiveStatus,
+                    assetName: member.assetName,
+                    memberName: member.name,
+                    themeColor: themeColor,
+                    themeColorDark: themeColorDark,
+                    group: group,
+                    graduated: true,
+                  );
+                }, childCount: graduated.length),
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -5,6 +5,8 @@ import 'package:projecti_fan_app/model/member.dart';
 /// 키·순서·구성의 단일 소스이며, functions/index.js 의 MEMBER_CATALOG와 반드시
 /// 동기화한다 (test/member_catalog_sync_test.dart가 검사, add-member skill 참고).
 ///
+/// 졸업한 멤버는 지우지 않고 `graduated: true`로 남긴다 (양쪽 카탈로그 모두).
+///
 /// 컨트롤러와 분리돼 있어 GetX 인스턴스 없이 쓸 수 있다 — 알림 토픽 계산,
 /// 백그라운드 isolate의 위젯 갱신 등.
 abstract final class MemberCatalog {
@@ -29,6 +31,7 @@ abstract final class MemberCatalog {
       group: Group.honeyz,
       chzzkBroadcastId: 'b82e8bc2505e37156b2d1140ba1fc05c',
       youtubeChannelId: 'UC_XRkKvydFB_wX1dlr7OHrg',
+      graduated: true,
     ),
     Member(
       key: 'ddddragon',
@@ -115,14 +118,31 @@ abstract final class MemberCatalog {
     ),
   ];
 
-  /// 그룹별 멤버 목록
-  static List<Member> of(Group group) => switch (group) {
+  /// 졸업 멤버까지 포함한 그룹별 전체 목록
+  static List<Member> _everyoneOf(Group group) => switch (group) {
     Group.honeyz => honeyzMembers,
     Group.acaxia => acaxiaMembers,
     Group.lymslt => lymsltMembers,
   };
 
-  /// 모든 그룹 합본 (그룹 순서대로)
+  static final Map<Group, List<Member>> _active = {
+    for (final group in Group.values)
+      group: List.unmodifiable(_everyoneOf(group).where((m) => !m.graduated)),
+  };
+
+  static final Map<Group, List<Member>> _graduated = {
+    for (final group in Group.values)
+      group: List.unmodifiable(_everyoneOf(group).where((m) => m.graduated)),
+  };
+
+  /// 그룹별 활동 멤버 목록. 졸업 멤버는 들어 있지 않다 — 라이브 폴링·스케줄·
+  /// 생일·알림 토픽·위젯·YouTube 탭이 모두 이 목록을 쓰므로 자동으로 빠진다.
+  static List<Member> of(Group group) => _active[group]!;
+
+  /// 그룹별 졸업 멤버 목록 (멤버 탭의 "졸업 멤버"와 프로필 전용)
+  static List<Member> graduatedOf(Group group) => _graduated[group]!;
+
+  /// 모든 그룹의 활동 멤버 합본 (그룹 순서대로)
   static List<Member> get all => [
     for (final group in Group.values) ...of(group),
   ];

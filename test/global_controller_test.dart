@@ -27,7 +27,7 @@ StreamerModel _streamer({String? birthday}) => StreamerModel(
 );
 
 void main() {
-  // honeyzMembers: [허니츄러스, 아야, 담유이, 디디디용, 오화요] (5명)
+  // honeyz 활동 멤버: [허니츄러스, 아야, 디디디용, 오화요] (4명, 담유이는 졸업)
   // acaxiaMembers: [포포포포, 비올레타 모네, 블레어 로즈, 하시요, 류시호] (5명)
 
   // SharedPreferences 목(setMockInitialValues) 사용을 위해 필요.
@@ -66,7 +66,7 @@ void main() {
       // 맵에 없는 멤버 = 비방송. OPEN인 멤버만 넣는다.
       c.liveStatusOf(Group.honeyz).value = {
         'honeychurros': _live(status: 'OPEN', viewers: 100),
-        'damyui': _live(status: 'OPEN', viewers: 500),
+        'ddddragon': _live(status: 'OPEN', viewers: 500),
       };
       c.liveStatusOf(Group.acaxia).value = {
         'popopopo': _live(status: 'OPEN', viewers: 300),
@@ -75,7 +75,7 @@ void main() {
       final result = c.liveMembersAcrossGroups;
 
       expect(result.map((e) => e.memberName).toList(), [
-        '담유이',
+        '디디디용',
         '포포포포',
         '허니츄러스',
       ]);
@@ -125,9 +125,9 @@ void main() {
   group('liveStatusFromAggregate', () {
     test('key로 매칭해 상태를 파싱하고, 문서에 없는 멤버는 맵에서 제외', () {
       final c = GlobalController();
-      // honeyz 5명 중 담유이만 방송 중
+      // honeyz 5명 중 디디디용만 방송 중
       final members = <String, dynamic>{
-        'damyui': {
+        'ddddragon': {
           'status': 'OPEN',
           'liveTitle': '방송 제목',
           'concurrentUserCount': 1234,
@@ -140,10 +140,10 @@ void main() {
 
       // 문서에 있는 멤버만 맵에 들어간다 (없음 = 소비 측에서 비방송 처리)
       expect(result.length, 1);
-      expect(result['damyui']!.isLive, isTrue);
-      expect(result['damyui']!.liveTitle, '방송 제목');
-      expect(result['damyui']!.concurrentUserCount, 1234);
-      expect(result['damyui']!.liveCategoryValue, 'Just Chatting');
+      expect(result['ddddragon']!.isLive, isTrue);
+      expect(result['ddddragon']!.liveTitle, '방송 제목');
+      expect(result['ddddragon']!.concurrentUserCount, 1234);
+      expect(result['ddddragon']!.liveCategoryValue, 'Just Chatting');
       expect(result['honeychurros'], isNull);
     });
 
@@ -185,7 +185,7 @@ void main() {
     test('한 그룹만 채워진 members도 null — 나머지 그룹이 영구 스피너가 되지 않게', () {
       final c = GlobalController();
       final members = <String, dynamic>{
-        'damyui': {'status': 'OPEN'},
+        'ddddragon': {'status': 'OPEN'},
       };
       expect(c.liveCachesFromAggregate(members), isNull);
     });
@@ -193,13 +193,13 @@ void main() {
     test('모든 그룹이 있으면 그룹별 캐시를 반환', () {
       final c = GlobalController();
       final members = <String, dynamic>{
-        'damyui': {'status': 'OPEN', 'concurrentUserCount': 10},
+        'ddddragon': {'status': 'OPEN', 'concurrentUserCount': 10},
         'popopopo': {'status': 'CLOSE'},
         'ziyu': {'status': 'CLOSE'},
       };
 
       final caches = c.liveCachesFromAggregate(members)!;
-      expect(caches[Group.honeyz]!['damyui']!.isLive, isTrue);
+      expect(caches[Group.honeyz]!['ddddragon']!.isLive, isTrue);
       expect(caches[Group.acaxia]!['popopopo']!.isLive, isFalse);
       expect(caches[Group.lymslt]!['ziyu']!.isLive, isFalse);
     });
@@ -208,7 +208,7 @@ void main() {
       // functions 배포 전의 집계에는 새 그룹 멤버가 없다.
       final c = GlobalController();
       final members = <String, dynamic>{
-        'damyui': {'status': 'OPEN'},
+        'ddddragon': {'status': 'OPEN'},
         'popopopo': {'status': 'CLOSE'},
       };
       expect(c.liveCachesFromAggregate(members), isNull);
@@ -216,7 +216,7 @@ void main() {
   });
 
   group('mergeDirectPoll (직접 폴링 실패 처리)', () {
-    const members = MemberCatalog.honeyzMembers;
+    final members = MemberCatalog.of(Group.honeyz);
     final now = DateTime.utc(2026, 10, 29, 12);
     // 모든 멤버를 방금 확인한 상태 (직전 값 유지 대상)
     final fresh = {for (final m in members) m.key: now};
@@ -239,7 +239,8 @@ void main() {
       final results = <LiveCheckModel?>[
         _live(status: 'OPEN', viewers: 10), // honeychurros
         null, // ayauke 실패
-        _live(), null, _live(),
+        null, // ddddragon 실패 (직전 값 없음)
+        _live(),
       ];
 
       final merged = merge(results, previous);
@@ -253,14 +254,14 @@ void main() {
 
     test('전원 실패면 allFailed — 직전 캐시가 그대로 남는다', () {
       final previous = {for (final m in members) m.key: _live()}
-        ..['damyui'] = _live(status: 'OPEN', viewers: 7);
+        ..['ddddragon'] = _live(status: 'OPEN', viewers: 7);
 
       final merged = merge(
         List<LiveCheckModel?>.filled(members.length, null),
         previous,
       );
       expect(merged.allFailed, isTrue);
-      expect(merged.statuses['damyui']!.isLive, isTrue);
+      expect(merged.statuses['ddddragon']!.isLive, isTrue);
     });
 
     test('첫 폴링부터 전원 실패면 전원 CLOSE + allFailed (확인 불가 표시용)', () {
@@ -283,7 +284,7 @@ void main() {
       // 한 멤버만 계속 실패하면 끝난 방송이 "방송 중"으로 남지 않게 한다.
       final previous = {
         'ayauke': _live(status: 'OPEN', viewers: 50),
-        'damyui': _live(status: 'OPEN', viewers: 7),
+        'ddddragon': _live(status: 'OPEN', viewers: 7),
       };
       final results = List<LiveCheckModel?>.filled(members.length, null);
       results[0] = _live(); // 하나는 성공 (전원 실패와 무관하게 만료되는지)
@@ -295,21 +296,21 @@ void main() {
           ...fresh,
           // 기준(5분)과 같으면 유지, 넘으면 만료
           'ayauke': now.subtract(GlobalController.serverStatusMaxAge),
-          'damyui': now.subtract(
+          'ddddragon': now.subtract(
             GlobalController.serverStatusMaxAge + const Duration(seconds: 1),
           ),
         },
       );
       expect(merged.statuses['ayauke']!.isLive, isTrue);
-      expect(merged.statuses['damyui']!.isLive, isFalse);
+      expect(merged.statuses['ddddragon']!.isLive, isFalse);
     });
 
     test('확인 시각 기록이 없는 직전 값은 믿지 않는다', () {
       final merged = merge(List<LiveCheckModel?>.filled(members.length, null), {
-        'damyui': _live(status: 'OPEN', viewers: 7),
+        'ddddragon': _live(status: 'OPEN', viewers: 7),
       }, observedAt: {});
       expect(merged.allFailed, isTrue);
-      expect(merged.statuses['damyui']!.isLive, isFalse);
+      expect(merged.statuses['ddddragon']!.isLive, isFalse);
     });
   });
 
@@ -327,15 +328,15 @@ void main() {
 
     test('집계 lastSessions를 모델 맵으로 변환하고, 없거나 형식이 다르면 빈 맵', () {
       final parsed = GlobalController.lastSessionsFromAggregate({
-        'damyui': {
+        'ddddragon': {
           'liveTitle': '제목',
           'startedAt': ts(DateTime(2026, 8, 28, 18, 0)),
           'endedAt': ts(DateTime(2026, 8, 28, 21, 0)),
         },
         'weird': 'not-a-map',
       });
-      expect(parsed.keys, ['damyui']);
-      expect(parsed['damyui']!.durationLabel, '3시간 0분');
+      expect(parsed.keys, ['ddddragon']);
+      expect(parsed['ddddragon']!.durationLabel, '3시간 0분');
 
       expect(GlobalController.lastSessionsFromAggregate(null), isEmpty);
       expect(GlobalController.lastSessionsFromAggregate('x'), isEmpty);
@@ -345,24 +346,24 @@ void main() {
       final c = GlobalController();
       c.lastSessions.value = {
         // 오늘 21:00 종료 → 포함
-        'damyui': LiveSessionModel(endedAt: DateTime(2026, 8, 28, 21, 0)),
-        // 오늘 15:00 종료 → 포함 (damyui보다 뒤)
-        'ayauke': LiveSessionModel(endedAt: DateTime(2026, 8, 28, 15, 0)),
+        'hasiyo': LiveSessionModel(endedAt: DateTime(2026, 8, 28, 21, 0)),
+        // 오늘 15:00 종료 → 포함 (hasiyo보다 뒤)
+        'violetaMone': LiveSessionModel(endedAt: DateTime(2026, 8, 28, 15, 0)),
         // 어제 종료 → 제외
-        'ohwayo': LiveSessionModel(endedAt: DateTime(2026, 8, 27, 23, 50)),
+        'ryushiho': LiveSessionModel(endedAt: DateTime(2026, 8, 27, 23, 50)),
         // 오늘 종료했지만 지금 다시 방송 중 → 제외 (지금 방송 중 카드가 담당)
-        'honeychurros': LiveSessionModel(endedAt: DateTime(2026, 8, 28, 12, 0)),
-        // 다른 그룹 → honeyz 결과에 없어야 함
-        'popopopo': LiveSessionModel(endedAt: DateTime(2026, 8, 28, 20, 0)),
+        'popopopo': LiveSessionModel(endedAt: DateTime(2026, 8, 28, 12, 0)),
+        // 다른 그룹 → acaxia 결과에 없어야 함
+        'honeychurros': LiveSessionModel(endedAt: DateTime(2026, 8, 28, 20, 0)),
         // 종료 시각 없음 → 제외
-        'ddddragon': LiveSessionModel(),
+        'blaireRose': LiveSessionModel(),
       };
-      c.liveStatusOf(Group.honeyz).value = {
-        'honeychurros': LiveCheckModel(status: 'OPEN'),
+      c.liveStatusOf(Group.acaxia).value = {
+        'popopopo': LiveCheckModel(status: 'OPEN'),
       };
 
-      final result = c.endedTodaySessions(Group.honeyz, now: now);
-      expect(result.map((e) => e.member.name).toList(), ['담유이', '아야']);
+      final result = c.endedTodaySessions(Group.acaxia, now: now);
+      expect(result.map((e) => e.member.name).toList(), ['하시요', '비올레타 모네']);
     });
 
     test('기록이 없으면 빈 목록 — 구버전 서버/신규 배포 직후', () {
@@ -374,7 +375,7 @@ void main() {
   group('scheduleImageUrlsOf', () {
     test('문서가 없는 멤버가 있어도 카탈로그와 길이·순서가 일치한다', () {
       final c = GlobalController();
-      // honeyz 5명 중 아야(1번)·오화요(4번)만 스케줄 문서가 있다.
+      // honeyz 4명 중 아야(1번)·오화요(3번)만 스케줄 문서가 있다.
       c.schedulesOf(Group.honeyz).value = {
         'ayauke': ScheduleModel(scheduleURL: 'https://example.com/aya.png'),
         'ohwayo': ScheduleModel(scheduleURL: 'https://example.com/ohwayo.png'),
@@ -383,11 +384,10 @@ void main() {
       final urls = c.scheduleImageUrlsOf(Group.honeyz);
 
       // 앞의 멤버가 빠져도 뒤 멤버들이 밀리지 않아야 한다.
-      expect(urls.length, MemberCatalog.honeyzMembers.length);
+      expect(urls.length, MemberCatalog.of(Group.honeyz).length);
       expect(urls, [
         '',
         'https://example.com/aya.png',
-        '',
         '',
         'https://example.com/ohwayo.png',
       ]);
@@ -406,7 +406,7 @@ void main() {
       final c = GlobalController();
       final urls = c.scheduleImageUrlsOf(Group.acaxia);
 
-      expect(urls.length, MemberCatalog.acaxiaMembers.length);
+      expect(urls.length, MemberCatalog.of(Group.acaxia).length);
       expect(urls.every((u) => u.isEmpty), isTrue);
     });
 
@@ -447,7 +447,7 @@ void main() {
       c.streamersOf(Group.honeyz).value = {
         'honeychurros': _streamer(birthday: '01-01'),
         'ayauke': _streamer(birthday: '12-31'),
-        'damyui': _streamer(birthday: '06-15'),
+        'ddddragon': _streamer(birthday: '06-15'),
       };
 
       final result = c.upcomingBirthdays(Group.honeyz);
@@ -472,7 +472,7 @@ void main() {
 
   group('hasRecentObservation (위젯에 쓰기 전 그룹별 최근 확인 여부)', () {
     final now = DateTime.utc(2026, 11, 30, 3);
-    final members = MemberCatalog.acaxiaMembers;
+    final members = MemberCatalog.of(Group.acaxia);
 
     test('한 명이라도 최근에 확인했으면 true', () {
       // 한 멤버만 계속 실패해도 그룹 자체는 방금 조회한 것이다.

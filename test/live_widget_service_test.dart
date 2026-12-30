@@ -25,7 +25,7 @@ void main() {
   group('LiveWidgetService.buildPayload', () {
     test('방송 중인 멤버만, 시청자 수 내림차순, 네이티브가 읽는 필드 포함', () {
       final payload = LiveWidgetService.buildPayload(members, {
-        'damyui': LiveCheckModel(
+        'ddddragon': LiveCheckModel(
           status: 'OPEN',
           liveTitle: '저챗',
           concurrentUserCount: 500,
@@ -41,7 +41,7 @@ void main() {
       expect(payload['updatedAt'], now.millisecondsSinceEpoch);
       expect(payload['stale'], isFalse);
       final live = payload['live'] as List;
-      expect(live.map((e) => e['name']).toList(), ['포포포포', '담유이']);
+      expect(live.map((e) => e['name']).toList(), ['포포포포', '디디디용']);
       expect(live.first['group'], 'acaxia');
       expect(live.first['title'], '게임');
       expect(live.first['viewers'], 900);
@@ -83,7 +83,7 @@ void main() {
     Map<String, dynamic> aggregate(DateTime updatedAt) => {
       'updatedAt': Timestamp.fromDate(updatedAt),
       'members': {
-        'damyui': {'status': 'OPEN', 'liveTitle': '저챗'},
+        'ddddragon': {'status': 'OPEN', 'liveTitle': '저챗'},
       },
     };
 
@@ -93,8 +93,8 @@ void main() {
         now,
       );
       expect(result.stale, isFalse);
-      expect(result.status['damyui']!.isLive, isTrue);
-      expect(result.status['damyui']!.liveTitle, '저챗');
+      expect(result.status['ddddragon']!.isLive, isTrue);
+      expect(result.status['ddddragon']!.liveTitle, '저챗');
     });
 
     test('오래된 집계는 stale=true + 빈 맵 — 얼어붙은 방송 중을 그리지 않는다', () {
@@ -120,20 +120,20 @@ void main() {
     final old = Timestamp.fromDate(now.subtract(const Duration(hours: 1)));
     late int chzzkRequests;
 
-    // 치지직 응답: damyui만 방송 중, 나머지는 비방송. [fail]이면 전부 연결 오류.
+    // 치지직 응답: ddddragon만 방송 중, 나머지는 비방송. [fail]이면 전부 연결 오류.
     ChzzkService chzzk({bool fail = false}) {
-      final damyuiId = members
-          .firstWhere((m) => m.key == 'damyui')
+      final ddddragonId = members
+          .firstWhere((m) => m.key == 'ddddragon')
           .chzzkBroadcastId;
       return ChzzkService(
         reportError: (error, stack, reason) {},
         client: MockClient((request) async {
           chzzkRequests++;
           if (fail) throw http.ClientException('offline');
-          final isDamyui = request.url.path.contains(damyuiId);
+          final isDdddragon = request.url.path.contains(ddddragonId);
           return http.Response(
             jsonEncode({
-              'content': {'status': isDamyui ? 'OPEN' : 'CLOSE'},
+              'content': {'status': isDdddragon ? 'OPEN' : 'CLOSE'},
             }),
             200,
           );
@@ -171,7 +171,7 @@ void main() {
         now: () => now,
       );
       expect(result!.stale, isFalse);
-      expect(result.status['damyui']!.isLive, isTrue);
+      expect(result.status['ddddragon']!.isLive, isTrue);
       // 얼어붙은 집계의 방송 중 표시는 쓰지 않는다
       expect(result.status['popopopo']!.isLive, isFalse);
       expect(chzzkRequests, members.length);
@@ -188,7 +188,7 @@ void main() {
           now: () => now,
         );
         expect(result!.stale, isFalse);
-        expect(result.status['damyui']!.isLive, isTrue);
+        expect(result.status['ddddragon']!.isLive, isTrue);
       }
     });
 

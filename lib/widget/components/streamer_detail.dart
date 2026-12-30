@@ -57,7 +57,11 @@ class _StreamerDetailState extends State<StreamerDetail> {
   @override
   void initState() {
     super.initState();
-    final members = _global.membersOf(widget.group);
+    // 졸업 멤버의 프로필도 연다 (멤버 탭 "졸업 멤버").
+    final members = [
+      ..._global.membersOf(widget.group),
+      ..._global.graduatedMembersOf(widget.group),
+    ];
     final index = members.indexWhere((m) => m.key == widget.memberKey);
     if (index >= 0) {
       _member = members[index];
@@ -137,6 +141,7 @@ class _StreamerDetailState extends State<StreamerDetail> {
             StreamerDetailAppBar(
               group: widget.group,
               memberKey: widget.memberKey,
+              showFavorite: _member?.graduated != true,
             ),
             Expanded(
               child: RefreshIndicator(
@@ -154,10 +159,11 @@ class _StreamerDetailState extends State<StreamerDetail> {
                           memberKey: widget.memberKey,
                           streamer: _streamer,
                           fallbackName: _member?.name,
+                          graduated: _member?.graduated == true,
                         ),
                       ),
                     ),
-                    // 실시간 LIVE 상태 (방송 중일 때만)
+                    // 실시간 LIVE 상태 (방송 중일 때만 — 졸업 멤버는 상태가 없어 비어 있다)
                     SliverToBoxAdapter(
                       child: Obx(
                         () => StreamerLiveCard(

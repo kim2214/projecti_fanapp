@@ -259,8 +259,12 @@ class GlobalController extends GetxController {
   /// (라이브 현황 자체는 치지직 직접 폴링으로 폴백하므로 영향이 없다.)
   final RxBool pushServiceDown = false.obs;
 
-  /// 그룹별 멤버 목록
+  /// 그룹별 활동 멤버 목록 (졸업 멤버 제외)
   List<Member> membersOf(Group group) => MemberCatalog.of(group);
+
+  /// 그룹별 졸업 멤버 목록
+  List<Member> graduatedMembersOf(Group group) =>
+      MemberCatalog.graduatedOf(group);
 
   /// 선택 그룹의 멤버 목록 (선택 전이면 빈 목록)
   List<Member> get selectedMembers {
@@ -428,8 +432,12 @@ class GlobalController extends GetxController {
         final docsByKey = fetched.docs;
         // member.key로 조회하는 맵으로 보관한다. 문서가 없는 멤버는 맵에 없을 뿐이며,
         // UI는 이름/프로필을 카탈로그에서 가져오므로(group_page) 누락돼도 안전하다.
+        // 졸업 멤버의 프로필도 함께 담는다 — 프로필 화면이 SNS 링크를 보여준다.
         cache.value = {
-          for (final member in membersOf(group))
+          for (final member in [
+            ...membersOf(group),
+            ...graduatedMembersOf(group),
+          ])
             if (docsByKey[member.key] != null)
               member.key: StreamerModel.fromJson(docsByKey[member.key]!),
         };

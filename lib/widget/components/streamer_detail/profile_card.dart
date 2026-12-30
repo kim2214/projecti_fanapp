@@ -12,12 +12,16 @@ class StreamerProfileCard extends StatelessWidget {
   final StreamerModel streamer;
   final String? fallbackName;
 
+  /// 졸업 멤버 — 사진을 흑백으로, 소속 문구를 "졸업"으로, 생일 D-day 칩은 숨긴다.
+  final bool graduated;
+
   const StreamerProfileCard({
     super.key,
     required this.group,
     required this.memberKey,
     required this.streamer,
     this.fallbackName,
+    this.graduated = false,
   });
 
   @override
@@ -62,6 +66,8 @@ class StreamerProfileCard extends StatelessWidget {
                 // 의존하지 않아 필드 누락 시에도 이미지가 깨지지 않는다.
                 Member.profileAssetPathOf(group, memberKey),
                 fit: BoxFit.cover,
+                color: graduated ? Colors.grey : null,
+                colorBlendMode: graduated ? BlendMode.saturation : null,
               ),
             ),
           ),
@@ -105,7 +111,7 @@ class StreamerProfileCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${group.label} 소속',
+                  graduated ? '${group.label} 졸업' : '${group.label} 소속',
                   style: TextStyle(
                     fontSize: 14,
                     color: context.textSub,
@@ -113,7 +119,7 @@ class StreamerProfileCard extends StatelessWidget {
                   ),
                 ),
                 // 생일 D-day 칩 (설정된 경우만)
-                if (birthdayLabel != null && days != null) ...[
+                if (!graduated && birthdayLabel != null && days != null) ...[
                   const SizedBox(height: 14),
                   _BirthdayChip(label: birthdayLabel, days: days),
                 ],

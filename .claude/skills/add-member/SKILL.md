@@ -28,6 +28,21 @@ description: 멤버 또는 그룹을 추가/수정/삭제할 때 흩어진 동�
    `pubspec.yaml`의 assets 목록 확인. 365×365 WebP(품질 95):
    `ffmpeg -i 원본.png -vf scale=365:365 -c:v libwebp -preset drawing -quality 95 {key}_profile.webp`
 
+## 멤버가 졸업(활동 종료)할 때
+
+지우지 않고 **양쪽 카탈로그에 `graduated: true`**를 단다 (`member_catalog.dart`의
+`Member(..., graduated: true)`와 `functions/index.js` `MEMBER_CATALOG` 항목 —
+`member_catalog_sync_test`가 일치를 검사).
+
+- `MemberCatalog.of`/`all`·`GlobalController.membersOf`와 서버의 `ACTIVE_MEMBERS`는
+  활동 멤버만 돌려준다 → 라이브 폴링·푸시(라이브·스케줄·생일)·팔로워 기록·위젯·
+  스케줄 탭·YouTube 탭·홈에서 자동으로 빠진다.
+- 졸업 멤버는 `MemberCatalog.graduatedOf`로만 나온다 — 멤버 탭 아래 "졸업 멤버"
+  구역(흑백 카드)과 프로필(지난 방송·팔로워 추이·SNS·영상 보관).
+- Firestore 프로필 문서(`<그룹 id>/{key}`)와 에셋은 **지우지 않는다** (프로필이 쓴다).
+- 마지막 방송이 끝난 뒤에 적용한다 — 먼저 하면 졸업 방송 시작 알림이 가지 않는다.
+- 테스트에서 그 멤버를 "활동 멤버" 예시로 쓰던 곳과 멤버 수 기대값을 고친다.
+
 ## 그룹 자체를 추가할 때 (위 항목 + 아래)
 
 - **`firestore.rules`** — 새 그룹의 프로필/스케줄 컬렉션 경로에 `allow read: if

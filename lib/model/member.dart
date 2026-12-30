@@ -21,12 +21,17 @@ class Member {
   /// YouTube 채널 ID
   final String youtubeChannelId;
 
+  /// 졸업(활동 종료)한 멤버. 멤버 탭의 "졸업 멤버"와 프로필에서만 보이고,
+  /// 라이브·스케줄·생일·알림·위젯·YouTube 탭에서는 빠진다.
+  final bool graduated;
+
   const Member({
     required this.key,
     required this.name,
     required this.group,
     required this.chzzkBroadcastId,
     required this.youtubeChannelId,
+    this.graduated = false,
   });
 
   /// 에셋 이름 (현재는 key와 동일)

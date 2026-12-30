@@ -10,10 +10,14 @@ class StreamerDetailAppBar extends StatelessWidget {
   final Group group;
   final String memberKey;
 
+  /// 졸업 멤버는 최애로 지정해도 쓰이는 곳이 없어 토글을 숨긴다.
+  final bool showFavorite;
+
   const StreamerDetailAppBar({
     super.key,
     required this.group,
     required this.memberKey,
+    this.showFavorite = true,
   });
 
   @override
@@ -36,7 +40,7 @@ class StreamerDetailAppBar extends StatelessWidget {
             ),
           ),
           // 최애 토글
-          _FavoriteButton(group: group, memberKey: memberKey),
+          if (showFavorite) _FavoriteButton(group: group, memberKey: memberKey),
         ],
       ),
     );

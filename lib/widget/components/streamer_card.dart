@@ -18,6 +18,10 @@ class StreamerCard extends StatelessWidget {
   final Color themeColorDark;
   final Group group;
 
+  /// 졸업 멤버 카드 — 사진을 흑백으로 깔고 "졸업" 배지를 붙인다. 최애 버튼·
+  /// LIVE·생일 배지는 그리지 않는다.
+  final bool graduated;
+
   const StreamerCard({
     super.key,
     required this.streamer,
@@ -27,12 +31,14 @@ class StreamerCard extends StatelessWidget {
     required this.themeColor,
     required this.themeColorDark,
     required this.group,
+    this.graduated = false,
   });
 
   @override
   Widget build(BuildContext context) {
     // 최애 버튼은 카드의 병합 시맨틱(TapSemantics) 밖 형제로 둔다 — 안에 두면
     // 카드 노드에 합쳐져 스크린리더가 버튼에 따로 초점을 줄 수 없다.
+    if (graduated) return _buildCard(context);
     return Stack(
       children: [
         _buildCard(context),
@@ -43,9 +49,10 @@ class StreamerCard extends StatelessWidget {
   }
 
   Widget _buildCard(BuildContext context) {
-    final isLive = status.status == 'OPEN';
+    final isLive = !graduated && status.status == 'OPEN';
     final birthdayDays = streamer.daysUntilBirthday;
-    final showBirthday = birthdayDays != null && birthdayDays <= 7;
+    final showBirthday =
+        !graduated && birthdayDays != null && birthdayDays <= 7;
 
     return TapSemantics(
       child: GestureDetector(
@@ -101,6 +108,11 @@ class StreamerCard extends StatelessWidget {
                             Image.asset(
                               Member.profileAssetPathOf(group, assetName),
                               fit: BoxFit.cover,
+                              // 졸업 멤버는 흑백으로 가라앉힌다.
+                              color: graduated ? Colors.grey : null,
+                              colorBlendMode: graduated
+                                  ? BlendMode.saturation
+                                  : null,
                             ),
                             if (isLive &&
                                 status.liveTitle != null &&
@@ -159,6 +171,25 @@ class StreamerCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
+                            if (graduated)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: context.surfaceAlt,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  '졸업',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: context.textSub,
+                                  ),
+                                ),
+                              ),
                             if (isLive)
                               Container(
                                 padding: const EdgeInsets.symmetric(

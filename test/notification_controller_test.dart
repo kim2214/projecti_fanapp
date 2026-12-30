@@ -102,6 +102,17 @@ void main() {
       );
     });
 
+    test("'favorites'에서 카탈로그에 없는 최애(졸업 멤버)는 구독하지 않는다", () {
+      expect(
+        NotificationController.desiredLiveTopics(
+          LiveNotificationMode.favorites,
+          const {'b', 'graduated'},
+          allKeys,
+        ),
+        {'b'},
+      );
+    });
+
     test("'all'은 최애와 무관하게 전체 멤버", () {
       expect(
         NotificationController.desiredLiveTopics(
@@ -158,36 +169,36 @@ void main() {
     });
 
     test('최애 추가·해제를 저장된 구독 집합과 diff해 필요한 것만 호출', () async {
-      await c.syncLiveSubscriptions({'damyui'});
-      expect(fcm.calls, ['+live_damyui']);
-      expect(await _savedTopics(), ['damyui']);
+      await c.syncLiveSubscriptions({'ddddragon'});
+      expect(fcm.calls, ['+live_ddddragon']);
+      expect(await _savedTopics(), ['ddddragon']);
 
       fcm.calls.clear();
-      await c.syncLiveSubscriptions({'damyui'}); // 변화 없음 → 호출 없음
+      await c.syncLiveSubscriptions({'ddddragon'}); // 변화 없음 → 호출 없음
       expect(fcm.calls, isEmpty);
 
       await c.syncLiveSubscriptions({});
-      expect(fcm.calls, ['-live_damyui']);
+      expect(fcm.calls, ['-live_ddddragon']);
       expect(await _savedTopics(), isEmpty);
     });
 
     test('실행 후 첫 재조정은 저장값이 있어도 다시 구독한다 (기기 이전·복원)', () async {
       // 백업에서 저장값만 복원되고 FCM 토큰은 새로 발급된 상태.
       SharedPreferences.setMockInitialValues({
-        'noti_live_topics': ['damyui', 'ohwayo'],
+        'noti_live_topics': ['ddddragon', 'ohwayo'],
       });
-      await c.syncLiveSubscriptions({'damyui'});
-      expect(fcm.calls, ['+live_damyui', '-live_ohwayo']);
-      expect(await _savedTopics(), ['damyui']);
+      await c.syncLiveSubscriptions({'ddddragon'});
+      expect(fcm.calls, ['+live_ddddragon', '-live_ohwayo']);
+      expect(await _savedTopics(), ['ddddragon']);
 
       fcm.calls.clear();
-      await c.syncLiveSubscriptions({'damyui'}); // 두 번째부터는 diff만
+      await c.syncLiveSubscriptions({'ddddragon'}); // 두 번째부터는 diff만
       expect(fcm.calls, isEmpty);
     });
 
     test('첫 재조정이 실패하면 다음 재조정에서 다시 전부 구독한다', () async {
       SharedPreferences.setMockInitialValues({
-        'noti_live_topics': ['damyui'],
+        'noti_live_topics': ['ddddragon'],
       });
       var fail = true;
       final flaky = NotificationController(
@@ -196,34 +207,34 @@ void main() {
         unsubscribeFromTopic: fcm.unsubscribe,
       );
       await expectLater(
-        flaky.syncLiveSubscriptions({'damyui'}),
+        flaky.syncLiveSubscriptions({'ddddragon'}),
         throwsException,
       );
 
       fail = false;
-      await flaky.syncLiveSubscriptions({'damyui'});
-      expect(fcm.calls, ['+live_damyui']);
+      await flaky.syncLiveSubscriptions({'ddddragon'});
+      expect(fcm.calls, ['+live_ddddragon']);
     });
 
     test('해제 중에 바로 재지정해도 최종 구독이 남는다 (재조정 직렬화)', () async {
-      await c.syncLiveSubscriptions({'damyui'});
+      await c.syncLiveSubscriptions({'ddddragon'});
       fcm.calls.clear();
       fcm.hold = true;
 
       final unfav = c.syncLiveSubscriptions({}); // 해제가 진행 중인 채로
       await pumpEventQueue();
-      final refav = c.syncLiveSubscriptions({'damyui'}); // 바로 재지정
+      final refav = c.syncLiveSubscriptions({'ddddragon'}); // 바로 재지정
       await pumpEventQueue();
-      expect(fcm.calls, ['-live_damyui']); // 두 번째는 첫 번째가 끝나길 기다린다
+      expect(fcm.calls, ['-live_ddddragon']); // 두 번째는 첫 번째가 끝나길 기다린다
 
       fcm.held.removeAt(0).complete();
       await unfav;
       await pumpEventQueue();
-      expect(fcm.calls, ['-live_damyui', '+live_damyui']);
+      expect(fcm.calls, ['-live_ddddragon', '+live_ddddragon']);
 
       fcm.held.removeAt(0).complete();
       await refav;
-      expect(await _savedTopics(), ['damyui']);
+      expect(await _savedTopics(), ['ddddragon']);
     });
 
     test('구독 실패는 호출부로 전달되고, 다음 재조정은 계속 동작한다', () async {
@@ -232,7 +243,7 @@ void main() {
         unsubscribeFromTopic: fcm.unsubscribe,
       );
       await expectLater(
-        failing.syncLiveSubscriptions({'damyui'}),
+        failing.syncLiveSubscriptions({'ddddragon'}),
         throwsException,
       );
       expect(await _savedTopics(), isNull); // 실패하면 저장하지 않아 다음에 재시도

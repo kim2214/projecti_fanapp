@@ -24,11 +24,12 @@ const { keepChzzkAppAlive } = require("./chzzk_app_keepalive");
 initializeApp();
 
 // 멤버 정적 카탈로그 — lib/model/member_catalog.dart 의 Member 카탈로그와
-// 반드시 동기화한다 (key/name/group/broadcastId). add-member skill 참고.
+// 반드시 동기화한다 (key/name/group/broadcastId/graduated). add-member skill 참고.
+// 졸업한 멤버는 지우지 않고 graduated: true로 남긴다 (앱이 프로필을 보관한다).
 const MEMBER_CATALOG = [
   { key: "honeychurros", name: "허니츄러스",     group: "honeyz", broadcastId: "c0d9723cbb75dc223c6aa8a9d4f56002" },
   { key: "ayauke",       name: "아야",           group: "honeyz", broadcastId: "abe8aa82baf3d3ef54ad8468ee73e7fc" },
-  { key: "damyui",       name: "담유이",         group: "honeyz", broadcastId: "b82e8bc2505e37156b2d1140ba1fc05c" },
+  { key: "damyui",       name: "담유이",         group: "honeyz", broadcastId: "b82e8bc2505e37156b2d1140ba1fc05c", graduated: true },
   { key: "ddddragon",    name: "디디디용",       group: "honeyz", broadcastId: "798e100206987b59805cfb75f927e965" },
   { key: "ohwayo",       name: "오화요",         group: "honeyz", broadcastId: "65a53076fe1a39636082dd6dba8b8a4b" },
   { key: "popopopo",     name: "포포포포",       group: "acaxia", broadcastId: "3e3781d3bd20dadc2f6f6d5d30091195" },
@@ -41,6 +42,9 @@ const MEMBER_CATALOG = [
   { key: "kaya",         name: "카야",           group: "lymslt", broadcastId: "ddcb26d75f28402d77bfc943c4aed575" },
   { key: "youngyoung",   name: "영영",           group: "lymslt", broadcastId: "933988403fe8a6b724920aee3e190dfe" },
 ];
+
+// 활동 멤버 — 라이브 폴링·푸시(라이브·스케줄·생일)·팔로워 기록은 이 목록만 쓴다.
+const ACTIVE_MEMBERS = MEMBER_CATALOG.filter((m) => !m.graduated);
 
 const GROUP_LABELS = {
   honeyz: "허니즈",
@@ -74,7 +78,7 @@ async function handleScheduleWrite(group, event) {
   // 카탈로그에 없는 문서(탈퇴 멤버·그룹 단위로 남은 옛 문서)는 발송하지 않는다 —
   // 앱은 카탈로그 멤버의 스케줄만 보여주므로 알림을 눌러도 볼 것이 없다.
   const memberKey = event.params.memberKey;
-  const member = MEMBER_CATALOG.find((m) => m.key === memberKey && m.group === group);
+  const member = ACTIVE_MEMBERS.find((m) => m.key === memberKey && m.group === group);
   if (!member) {
     console.warn(`schedule push skipped (unknown member): group=${group} member=${memberKey}`);
     return;
@@ -268,7 +272,7 @@ exports.pollLiveStatus = onSchedule(
     }
 
     const fetched = await Promise.all(
-      MEMBER_CATALOG.map(async (m) => ({ m, r: await fetchLiveStatus(m.broadcastId) }))
+      ACTIVE_MEMBERS.map(async (m) => ({ m, r: await fetchLiveStatus(m.broadcastId) }))
     );
 
     // 한 멤버만 조회가 오래 실패하면 직전 OPEN을 비방송으로 만료한다
@@ -300,7 +304,7 @@ exports.pollLiveStatus = onSchedule(
     // 방송 시작 세션의 썸네일 URL을 채운다 (방송 중이고 아직 없는 멤버만 —
     // 보통 주기당 0~1건). 클라 라이브 카드가 표시한다.
     await Promise.all(
-      MEMBER_CATALOG.filter((m) => needsLiveImage(nextMembers[m.key])).map(async (m) => {
+      ACTIVE_MEMBERS.filter((m) => needsLiveImage(nextMembers[m.key])).map(async (m) => {
         const imageUrl = await fetchLiveImageUrl(m.broadcastId);
         if (imageUrl) nextMembers[m.key].liveImageUrl = imageUrl;
       })
@@ -462,7 +466,7 @@ exports.birthdayPush = onSchedule(
       for (const key of birthdayKeysOn(now, profiles)) {
         // 카탈로그에 없는 key(탈퇴/오타 문서·다른 그룹 컬렉션에 남은 문서)는
         // 발송하지 않는다.
-        const member = MEMBER_CATALOG.find((m) => m.key === key && m.group === group);
+        const member = ACTIVE_MEMBERS.find((m) => m.key === key && m.group === group);
         if (!member) continue;
         const name = member.name;
 
@@ -534,7 +538,7 @@ exports.recordFollowerCounts = onSchedule(
   async () => {
     // 채널 조회는 요청당 20개까지 — 카탈로그 전원(현재 14명)이 한 번에 들어간다.
     // 멤버가 20명을 넘으면 나눠서 조회해야 한다.
-    const ids = MEMBER_CATALOG.map((m) => m.broadcastId).join(",");
+    const ids = ACTIVE_MEMBERS.map((m) => m.broadcastId).join(",");
     const url = `https://openapi.chzzk.naver.com/open/v1/channels?channelIds=${ids}`;
     const res = await fetch(url, {
       headers: {
@@ -549,14 +553,14 @@ exports.recordFollowerCounts = onSchedule(
       // (자격 증명 문제면 재시도도 실패하지만 호출 3번 더일 뿐이다).
       throw new Error(`chzzk open api channels HTTP ${res.status}`);
     }
-    const counts = followerCountsByKey(MEMBER_CATALOG, (await res.json())?.content?.data);
+    const counts = followerCountsByKey(ACTIVE_MEMBERS, (await res.json())?.content?.data);
     if (Object.keys(counts).length === 0) {
       throw new Error("chzzk open api channels 응답에 유효한 followerCount 없음 (형식 변경 의심)");
     }
 
     // 일부 멤버만 빠지면(채널 ID 오류·채널 삭제) 그 멤버의 추이만 조용히 끊긴다 —
     // error로 남겨 알림 정책에 걸리게 한다. 나머지 멤버는 그대로 기록한다.
-    const missing = MEMBER_CATALOG.filter((m) => !(m.key in counts)).map((m) => m.key);
+    const missing = ACTIVE_MEMBERS.filter((m) => !(m.key in counts)).map((m) => m.key);
     if (missing.length > 0) {
       console.error(`follower count 누락: ${missing.join(", ")} (채널 ID·채널 상태 확인)`);
     }

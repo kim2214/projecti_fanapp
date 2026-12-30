@@ -293,7 +293,10 @@ class NotificationController extends GetxController {
   ) => switch (mode) {
     LiveNotificationMode.off => const {},
     LiveNotificationMode.all => allKeys.toSet(),
-    LiveNotificationMode.favorites => favoriteKeys,
+    // 졸업 등으로 카탈로그에서 빠진 최애는 구독하지 않는다.
+    LiveNotificationMode.favorites => favoriteKeys.intersection(
+      allKeys.toSet(),
+    ),
   };
 
   static List<String> get _allMemberKeys => [

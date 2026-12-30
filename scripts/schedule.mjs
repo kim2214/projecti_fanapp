@@ -45,6 +45,7 @@ const GROUP_IDS = Object.keys(SCHEDULE_COLLECTIONS);
 /**
  * functions/index.js 의 MEMBER_CATALOG 를 파싱한다 (test/member_catalog_sync_test.dart
  * 와 같은 방식). index.js 를 require 하면 Functions 초기화가 돌기 때문에 글자로 읽는다.
+ * 졸업 멤버(graduated: true)는 스케줄 대상이 아니라 넣지 않는다.
  */
 export function parseMemberCatalog(source) {
   const block = /const\s+MEMBER_CATALOG\s*=\s*\[(.*?)\];/s.exec(source);
@@ -54,6 +55,7 @@ export function parseMemberCatalog(source) {
     const fields = Object.fromEntries(
       [...obj[1].matchAll(/(\w+)\s*:\s*"([^"]*)"/g)].map((m) => [m[1], m[2]]),
     );
+    if (/graduated\s*:\s*true/.test(obj[1])) continue;
     if (fields.key) members.push({ key: fields.key, name: fields.name ?? "", group: fields.group ?? "" });
   }
   return members;

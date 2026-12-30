@@ -21,12 +21,14 @@ class _JsMember {
     required this.name,
     required this.group,
     required this.broadcastId,
+    required this.graduated,
   });
 
   final String key;
   final String name;
   final String group;
   final String broadcastId;
+  final bool graduated;
 }
 
 /// functions/index.js에서 `const MEMBER_CATALOG = [ ... ];` 블록을 뽑아
@@ -61,6 +63,7 @@ List<_JsMember> _parseJsCatalog(String source) {
         name: fields['name'] ?? '',
         group: fields['group'] ?? '',
         broadcastId: fields['broadcastId'] ?? '',
+        graduated: RegExp(r'graduated\s*:\s*true').hasMatch(obj.group(1)!),
       ),
     );
   }
@@ -70,7 +73,10 @@ List<_JsMember> _parseJsCatalog(String source) {
 void main() {
   group('멤버 카탈로그 동기화 (Dart ↔ functions/index.js)', () {
     final dartMembers = <Member>[
-      for (final group in Group.values) ...MemberCatalog.of(group),
+      for (final group in Group.values) ...[
+        ...MemberCatalog.of(group),
+        ...MemberCatalog.graduatedOf(group),
+      ],
     ];
 
     late final List<_JsMember> jsMembers;
@@ -141,6 +147,11 @@ void main() {
               '[${dart.key}] group 불일치: Dart "${dart.group.id}" vs JS "${js.group}"',
         );
         expect(
+          js.graduated,
+          dart.graduated,
+          reason: '[${dart.key}] graduated 불일치',
+        );
+        expect(
           js.broadcastId,
           dart.chzzkBroadcastId,
           reason:
@@ -151,10 +162,27 @@ void main() {
     });
   });
 
+  test('졸업 멤버는 활동 목록(of·all)에 없고 graduatedOf에만 있다', () {
+    for (final group in Group.values) {
+      expect(MemberCatalog.of(group).any((m) => m.graduated), isFalse);
+      expect(
+        MemberCatalog.graduatedOf(group).every((m) => m.graduated),
+        isTrue,
+      );
+    }
+    expect(MemberCatalog.all.any((m) => m.key == 'damyui'), isFalse);
+    expect(MemberCatalog.graduatedOf(Group.honeyz).map((m) => m.key), [
+      'damyui',
+    ]);
+  });
+
   // 경로는 규칙으로 만들어져 파일이 없어도 컴파일은 된다 — 화면에서만 깨진다.
   test('모든 멤버의 프로필 이미지 파일이 있다', () {
     final missing = [
-      for (final m in MemberCatalog.all)
+      for (final m in [
+        ...MemberCatalog.all,
+        for (final g in Group.values) ...MemberCatalog.graduatedOf(g),
+      ])
         if (!File(m.profileAssetPath).existsSync()) m.profileAssetPath,
     ];
     expect(missing, isEmpty);
