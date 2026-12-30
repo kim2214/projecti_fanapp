@@ -18,8 +18,8 @@ class StreamerCard extends StatelessWidget {
   final Color themeColorDark;
   final Group group;
 
-  /// 활동 종료(졸업) 멤버 카드 — "활동 종료" 배지를 붙이고, 최애 버튼·LIVE·
-  /// 생일 배지는 그리지 않는다.
+  /// 활동 종료(졸업) 멤버 카드 — "활동 종료" 배지를 붙이고, LIVE·생일 배지는
+  /// 그리지 않는다. 최애 버튼은 이미 최애일 때만 보여 해제만 할 수 있다.
   final bool graduated;
 
   const StreamerCard({
@@ -38,7 +38,6 @@ class StreamerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // 최애 버튼은 카드의 병합 시맨틱(TapSemantics) 밖 형제로 둔다 — 안에 두면
     // 카드 노드에 합쳐져 스크린리더가 버튼에 따로 초점을 줄 수 없다.
-    if (graduated) return _buildCard(context);
     return Stack(
       children: [
         _buildCard(context),
@@ -265,6 +264,8 @@ class StreamerCard extends StatelessWidget {
     // 라벨·아이콘 모두 Obx 안에서 읽어야 토글 즉시 갱신된다 (부모는 최애를 구독하지 않음).
     return Obx(() {
       final isFav = favorites.isFavorite(group, assetName);
+      // 활동 종료 멤버는 새로 지정할 수 없다 — 이미 최애면 해제만 할 수 있다.
+      if (graduated && !isFav) return const SizedBox.shrink();
       return TapSemantics(
         label: isFav ? '최애 해제' : '최애 지정',
         selected: isFav,

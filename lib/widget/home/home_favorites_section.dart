@@ -39,8 +39,12 @@ class HomeFavoritesSection extends StatelessWidget {
     Color themeColor,
     Color themeColorDark,
   ) {
+    // 활동 종료 멤버도 최애로 남아 있으면 뒤에 보여준다 (해제는 프로필·멤버 탭에서).
     final favorites = [
-      for (final member in _globalController.membersOf(group))
+      for (final member in [
+        ..._globalController.membersOf(group),
+        ..._globalController.graduatedMembersOf(group),
+      ])
         if (_favorites.isFavorite(group, member.key)) member,
     ];
     if (favorites.isEmpty) return const SizedBox.shrink();

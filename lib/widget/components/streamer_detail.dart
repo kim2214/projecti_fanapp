@@ -141,7 +141,7 @@ class _StreamerDetailState extends State<StreamerDetail> {
             StreamerDetailAppBar(
               group: widget.group,
               memberKey: widget.memberKey,
-              showFavorite: _member?.graduated != true,
+              canAddFavorite: _member?.graduated != true,
             ),
             Expanded(
               child: RefreshIndicator(
@@ -203,6 +203,8 @@ class _StreamerDetailState extends State<StreamerDetail> {
                         memberKey: widget.memberKey,
                         future: _videosFuture,
                         onRetry: _retryVideos,
+                        // 활동 종료 멤버는 YouTube 탭에 없다.
+                        showMore: _member?.graduated != true,
                       ),
                     ),
                     const SliverToBoxAdapter(child: SizedBox(height: 50)),

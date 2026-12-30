@@ -10,14 +10,15 @@ class StreamerDetailAppBar extends StatelessWidget {
   final Group group;
   final String memberKey;
 
-  /// 졸업 멤버는 최애로 지정해도 쓰이는 곳이 없어 토글을 숨긴다.
-  final bool showFavorite;
+  /// false면(활동 종료 멤버) 새로 지정할 수 없다 — 이미 최애일 때만 별을 보여
+  /// 해제만 할 수 있다.
+  final bool canAddFavorite;
 
   const StreamerDetailAppBar({
     super.key,
     required this.group,
     required this.memberKey,
-    this.showFavorite = true,
+    this.canAddFavorite = true,
   });
 
   @override
@@ -40,7 +41,11 @@ class StreamerDetailAppBar extends StatelessWidget {
             ),
           ),
           // 최애 토글
-          if (showFavorite) _FavoriteButton(group: group, memberKey: memberKey),
+          _FavoriteButton(
+            group: group,
+            memberKey: memberKey,
+            canAdd: canAddFavorite,
+          ),
         ],
       ),
     );
@@ -50,8 +55,13 @@ class StreamerDetailAppBar extends StatelessWidget {
 class _FavoriteButton extends StatelessWidget {
   final Group group;
   final String memberKey;
+  final bool canAdd;
 
-  const _FavoriteButton({required this.group, required this.memberKey});
+  const _FavoriteButton({
+    required this.group,
+    required this.memberKey,
+    required this.canAdd,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +69,7 @@ class _FavoriteButton extends StatelessWidget {
     final favorites = Get.find<FavoritesController>();
     return Obx(() {
       final isFav = favorites.isFavorite(group, memberKey);
+      if (!canAdd && !isFav) return const SizedBox.shrink();
       return RoundIconButton(
         icon: isFav ? Icons.star_rounded : Icons.star_outline_rounded,
         color: isFav ? AppColors.favorite : context.textFaint,

@@ -19,12 +19,16 @@ class StreamerVideosSection extends StatelessWidget {
   final Future<List<YouTubeVideoModel>>? future;
   final VoidCallback onRetry;
 
+  /// "더보기"(YouTube 탭으로 이동) 표시 여부.
+  final bool showMore;
+
   const StreamerVideosSection({
     super.key,
     required this.group,
     required this.memberKey,
     required this.future,
     required this.onRetry,
+    this.showMore = true,
   });
 
   void _openAllVideos() {
@@ -66,7 +70,7 @@ class StreamerVideosSection extends StatelessWidget {
                 const Spacer(),
                 // 여기는 3개만 보인다 — 이 멤버를 고른 YouTube 탭으로 넘긴다.
                 // 그룹 전환·화면 정리는 기본 화면이 맡는다(알림 탭과 같은 경로).
-                HomeMoreLink('더보기', onTap: _openAllVideos),
+                if (showMore) HomeMoreLink('더보기', onTap: _openAllVideos),
               ],
             ),
           ),
